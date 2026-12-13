@@ -688,42 +688,10 @@
               <span>🌴 Phong cách giảng bài Miền Nam sôi nổi, thân thiện</span>
             </label>
 
-            <!-- Studio Southern Vietnamese AI Key Panel (Open by default until key is saved) -->
-            <details id="studioKeyDetails" open class="bg-white/95 rounded-xl border-2 border-indigo-200 px-2.5 py-2">
-              <summary class="cursor-pointer text-[11px] font-extrabold text-indigo-700 flex items-center justify-between select-none">
-                <span>🌟 Bật giọng Miền Nam AI thật 100%</span>
-                <span id="studioKeyBadge" class="px-1.5 py-0.5 rounded-md text-[10px] bg-amber-100 text-amber-800">Cần gắn Key</span>
-              </summary>
-              <div class="mt-2 space-y-2">
-                <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-lg text-[11px] font-extrabold">
-                  <button id="tabGeminiEngine" type="button" class="engine-tab py-1 rounded-md bg-white text-indigo-700 shadow-sm">✨ Gemini Studio</button>
-                  <button id="tabFptEngine" type="button" class="engine-tab py-1 rounded-md text-slate-600 hover:text-indigo-700">🌴 FPT.AI Miền Nam</button>
-                </div>
-
-                <div id="panelGeminiEngine" class="space-y-1.5">
-                  <p class="text-[11px] text-slate-600 leading-snug">
-                    Dán <b>Gemini API Key</b> (miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-indigo-600 underline font-bold">Google AI Studio</a>) → giọng <b>Gemini 2.5 Flash</b> đọc chuẩn chất giọng Miền Nam cực tự nhiên!
-                  </p>
-                  <div class="flex gap-1.5">
-                    <input id="geminiApiKeyInput" type="password" placeholder="Dán AIzaSy... vào đây" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-50 border border-slate-300 focus:outline-none focus:border-indigo-400" />
-                    <button id="saveGeminiKeyBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 transition">Lưu</button>
-                  </div>
-                </div>
-
-                <div id="panelFptEngine" class="hidden space-y-1.5">
-                  <p class="text-[11px] text-slate-600 leading-snug">
-                    Dán <b>FPT.AI API Key</b> (miễn phí tại <a href="https://console.fpt.ai" target="_blank" rel="noopener" class="text-indigo-600 underline font-bold">console.fpt.ai</a>) → giọng <b>Lan Nhi, Mỹ An, Minh Quang, Gia Huy</b> Miền Nam bản xứ 100%!
-                  </p>
-                  <div class="flex gap-1.5">
-                    <input id="fptApiKeyInput" type="password" placeholder="Dán FPT.AI API Key..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-50 border border-slate-300 focus:outline-none focus:border-indigo-400" />
-                    <button id="saveFptKeyBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 transition">Lưu</button>
-                  </div>
-                </div>
-              </div>
-            </details>
-
-            <div id="voiceEngineNote" class="text-[11px] font-semibold text-amber-700 leading-snug">
-              ⚠️ Chrome trên Windows không có sẵn giọng Miền Nam — hãy dán Gemini Key hoặc FPT.AI Key ở trên để nghe giọng Miền Nam thật cực hay nhé!
+            <!-- Clean Built-in Southern Vietnamese AI Voice Status (Key managed securely on Vercel) -->
+            <div id="voiceEngineNote" class="text-[11px] font-bold text-emerald-700 leading-snug bg-emerald-50/90 border border-emerald-200 rounded-xl px-2.5 py-2 flex items-start gap-1.5">
+              <span>✨</span>
+              <span>Đã tích hợp sẵn <b>6 giọng đọc AI Miền Nam</b> (Sài Gòn / Miền Tây) — bấm chọn giọng và nghe giảng ngay!</span>
             </div>
           </div>
 
@@ -881,7 +849,6 @@
 
       return {
         isEnabled: () => enabled,
-        prefetch: prefetchGemini,
         toggle() {
           enabled = !enabled;
           if (enabled) this.pop();
@@ -1159,7 +1126,7 @@
           return [
             { title: 'Bước 1: Tính góc quay α sau t phút', body: `Mỗi vòng quay (360°) mất 30 phút nên sau t = ${p.t} phút, cabin quay được góc:<br><span class="math-chip">α = (${p.t} / 30) · 360° = ${deg.toFixed(0)}°</span>.` },
             { title: 'Bước 2: Lập mô hình lượng giác độ cao', body: `Ban đầu cabin ở vị trí thấp nhất (thấp hơn tâm O một đoạn R). Khi quay góc α, hình chiếu thẳng đứng xuống trục đứng là <span class="math-chip">−R·cos α</span>.` },
-            { title: 'Bước 3: Thay số tính toán', body: `Ta có <span class="math-chip">cos(${deg.toFixed(0)}°) ≈ ${cosA.toFixed(3)}</span>.<br><span class="math-chip">h = ${p.H0} − ${p.R} · (${cosA.toFixed(3)}) = ${hVal.toFixed(2)} m</span>.` },
+            { title: 'Bước 3: Thay số tính toán', body: `Ta có <span class="math-chip">cos(${deg.toFixed(0)}°) ${Math.abs(cosA - Math.round(cosA*2)/2) < 1e-6 ? '=' : '≈'} ${Math.abs(cosA - Math.round(cosA*2)/2) < 1e-6 ? (Math.round(cosA*2)/2) : cosA.toFixed(3)}</span>.<br><span class="math-chip">h = ${p.H0} − ${p.R} · (${cosA.toFixed(3)}) = ${hVal.toFixed(2)} m</span>.` },
             { title: 'Bước 4: Kết luận', body: `Sau ${p.t} phút quay, người ngồi trong cabin đang ở độ cao <b>${hVal.toFixed(2)} m</b> so với mặt đất.` }
           ];
         }
@@ -2616,7 +2583,7 @@
           const ratio = p.dt / 10;
           const vx = p.bx - p.ax, vy = 50, vz = 1;
           const cx = p.bx + ratio * vx, cy = 550 + ratio * vy, cz = 8 + ratio * vz;
-          return `Vectơ dịch chuyển <span class="math-chip">A⃗B = (${vx}; ${vy}; ${vz})</span> (10 phút) ⇒ sau ${p.dt} phút: <span class="math-chip">B⃗C = ${ratio.toFixed(1)}·A⃗B</span> ⇒ <span class="math-chip">C(${cx.toFixed(0)}; ${cy.toFixed(0)}; ${cz.toFixed(1)})</span>.`;
+          return `Vectơ dịch chuyển <span class="math-chip">AB⃗ = (${vx}; ${vy}; ${vz})</span> (10 phút) ⇒ sau ${p.dt} phút: <span class="math-chip">B⃗C = ${ratio.toFixed(1)}·AB⃗</span> ⇒ <span class="math-chip">C(${cx.toFixed(0)}; ${cy.toFixed(0)}; ${cz.toFixed(1)})</span>.`;
         },
         steps: (p) => {
           const ratio = p.dt / 10;
@@ -2624,8 +2591,8 @@
           const bcx = ratio * vx, bcy = ratio * vy, bcz = ratio * vz;
           const cx = p.bx + bcx, cy = 550 + bcy, cz = 8 + bcz;
           return [
-            { title: 'Bước 1: Tính tọa độ vectơ A⃗B (trong 10 phút)', body: `<span class="math-chip">A⃗B = (${p.bx} − ${p.ax}; 550 − 500; 8 − 7) = (${vx}; ${vy}; ${vz})</span>.` },
-            { title: 'Bước 2: Lập tỉ lệ vectơ B⃗C theo thời gian ' + p.dt + ' phút', body: `Vận tốc và hướng không đổi nên <span class="math-chip">B⃗C = (${p.dt}/10)·A⃗B = (${bcx.toFixed(1)}; ${bcy.toFixed(1)}; ${bcz.toFixed(2)})</span>.` },
+            { title: 'Bước 1: Tính tọa độ vectơ AB⃗ (trong 10 phút)', body: `<span class="math-chip">AB⃗ = (${p.bx} − ${p.ax}; 550 − 500; 8 − 7) = (${vx}; ${vy}; ${vz})</span>.` },
+            { title: 'Bước 2: Lập tỉ lệ vectơ B⃗C theo thời gian ' + p.dt + ' phút', body: `Vận tốc và hướng không đổi nên <span class="math-chip">B⃗C = (${p.dt}/10)·AB⃗ = (${bcx.toFixed(1)}; ${bcy.toFixed(1)}; ${bcz.toFixed(2)})</span>.` },
             { title: 'Bước 3: Suy ra tọa độ điểm C', body: `<span class="math-chip">x_C = ${p.bx} + ${bcx.toFixed(1)} = ${cx.toFixed(1)}</span>; <span class="math-chip">y_C = 550 + ${bcy.toFixed(1)} = ${cy.toFixed(1)}</span>; <span class="math-chip">z_C = 8 + ${bcz.toFixed(2)} = ${cz.toFixed(2)}</span>.` },
             { title: 'Bước 4: Kết luận tọa độ trên màn hình ra đa', body: `Sau ${p.dt} phút tiếp theo, máy bay ở tọa độ <b>C(${cx.toFixed(1)}; ${cy.toFixed(1)}; ${cz.toFixed(2)})</b> (độ cao ${cz.toFixed(2)} km)!` }
           ];
@@ -2660,7 +2627,7 @@
           const dist = Math.sqrt(sq);
           return [
             { title: 'Bước 1: Gắn hệ trục Oxyz (Ox: Nam, Oy: Đông, Oz: lên trời)', body: `Chiếc 1 ở <span class="math-chip">A(${p.x1}; 1; ${p.z1})</span>; chiếc 2 (Bắc = −Ox, Tây = −Oy) ở <span class="math-chip">B(−1; −1,5; ${p.z2})</span>.` },
-            { title: 'Bước 2: Tính tọa độ vectơ A⃗B', body: `<span class="math-chip">A⃗B = (${dx.toFixed(1)}; ${dy.toFixed(1)}; ${dz.toFixed(1)})</span>.` },
+            { title: 'Bước 2: Tính tọa độ vectơ AB⃗', body: `<span class="math-chip">AB⃗ = (${dx.toFixed(1)}; ${dy.toFixed(1)}; ${dz.toFixed(1)})</span>.` },
             { title: 'Bước 3: Áp dụng công thức khoảng cách 3D', body: `<span class="math-chip">AB = √[(${dx.toFixed(1)})² + (${dy.toFixed(1)})² + (${dz.toFixed(1)})²] = √${sq.toFixed(2)} ≈ ${dist.toFixed(2)} km</span>.` },
             { title: 'Bước 4: Kết luận', body: `Hai khinh khí cầu đang cách nhau xấp xỉ <b>${dist.toFixed(2)} km</b> trong không gian!` }
           ];
@@ -7867,91 +7834,268 @@
 
       function toSpokenVi(raw) {
         let s = stripHtml(raw);
+        if (!s) return '';
+
+        const LETTER_VI = {
+          A: 'A', B: 'Bê', C: 'Xê', D: 'Đê', E: 'E', F: 'Ép', G: 'Gờ', H: 'Hát',
+          I: 'I', J: 'Gi', K: 'Ca', L: 'E lờ', M: 'Mờ', N: 'Nờ', O: 'Ô', P: 'Pê',
+          Q: 'Quy', R: 'E rờ', S: 'Ét', T: 'Tê', U: 'U', V: 'Vê', W: 'Vê kép',
+          X: 'Ích', Y: 'I', Z: 'Dét'
+        };
+        const KEEP_ACRONYMS = new Set([
+          'AI', 'SGK', 'KNTT', 'THPT', 'THCS', 'GD', 'ĐT', 'GPS', 'LED', 'USD',
+          'VND', 'DNA', 'GDP', 'PDF', 'HTML', 'APP', 'WIFI', 'COVID', 'NASA', 'UNESCO', 'Mbps'
+        ]);
+        const SUP_MAP = {
+          '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9',
+          '⁻':'âm ','⁺':'cộng ','ⁿ':'nờ','ᵗ':'tê','ˣ':'ích','ʸ':'i'
+        };
+        const SUB_MAP = {
+          '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','ₙ':'nờ','ᵢ':'i'
+        };
+
+        const spellLetters = (code) => {
+          return [...code].map(ch => {
+            if (ch === "'" || ch === '′') return 'phẩy';
+            return LETTER_VI[ch.toUpperCase()] || ch;
+          }).join(' ');
+        };
+        const spellVar = (v) => {
+          const t = v.trim();
+          if (t === 'x') return 'ích';
+          if (t === 'y') return 'i';
+          if (t === 'z') return 'dét';
+          if (t === 't') return 'tê';
+          if (t === 'n') return 'nờ';
+          if (t === 's') return 'ét';
+          if (t === 'v') return 'vê';
+          if (t === 'f') return 'ép';
+          if (t === 'g') return 'gờ';
+          if (t === 'h') return 'hát';
+          if (/^[A-Z'′]{1,4}$/.test(t)) return spellLetters(t);
+          return t;
+        };
+
+        // 1. Clean trailing .00 / .0 on numbers (3.00 -> 3, 460.0 -> 460, 0.500 -> 0.5)
+        s = s.replace(/(\d+)\.0+\b/g, '$1');
+        s = s.replace(/(\d+\.\d*[1-9])0+\b/g, '$1');
+
+        // 2. Compound inequalities: "0 ≤ x ≤ 10" -> "ích lớn hơn hoặc bằng 0, nhỏ hơn hoặc bằng 10"
+        s = s.replace(
+          /([−\-]?\d+(?:[.,]\d+)?)\s*(≤|<)\s*([A-Za-z]{1,3})\s*(≤|<)\s*([−\-]?\d+(?:[.,]\d+)?)/g,
+          (_, lo, op1, v, op2, hi) => {
+            const p1 = op1 === '≤' ? 'lớn hơn hoặc bằng' : 'lớn hơn';
+            const p2 = op2 === '≤' ? 'nhỏ hơn hoặc bằng' : 'nhỏ hơn';
+            return `${spellVar(v)} ${p1} ${lo}, ${p2} ${hi}`;
+          }
+        );
+        s = s.replace(
+          /([−\-]?\d+(?:[.,]\d+)?)\s*(≥|>)\s*([A-Za-z]{1,3})\s*(≥|>)\s*([−\-]?\d+(?:[.,]\d+)?)/g,
+          (_, hi, op1, v, op2, lo) => {
+            const p1 = op1 === '≥' ? 'nhỏ hơn hoặc bằng' : 'nhỏ hơn';
+            const p2 = op2 === '≥' ? 'lớn hơn hoặc bằng' : 'lớn hơn';
+            return `${spellVar(v)} ${p1} ${hi}, ${p2} ${lo}`;
+          }
+        );
+
+        // 3. Physical & measurement units BEFORE fraction/letter rules
+        const unitReps = [
+          [/\bkm\/h\b/gi, ' kí lô mét trên giờ '],
+          [/\bkm\/s\b/gi, ' kí lô mét trên giây '],
+          [/\btr\/km\b/gi, ' triệu đồng trên một kí lô mét '],
+          [/m\s*\/\s*s(?:²|\^2)/gi, ' mét trên giây bình phương '],
+          [/\bm\/s\b/gi, ' mét trên giây '],
+          [/W\s*\/\s*m(?:²|\^2)/gi, ' oát trên mét vuông '],
+          [/\bMbps\b/gi, ' mê ga bít trên giây '],
+          [/\bkm(?:²|\^2)/gi, ' kí lô mét vuông '],
+          [/\bkm\b/gi, ' kí lô mét '],
+          [/\bdm(?:³|\^3)/gi, ' đề xi mét khối '],
+          [/\bdm(?:²|\^2)/gi, ' đề xi mét vuông '],
+          [/\bdm\b/gi, ' đề xi mét '],
+          [/\bcm(?:³|\^3)/gi, ' xăng ti mét khối '],
+          [/\bcm(?:²|\^2)/gi, ' xăng ti mét vuông '],
+          [/\bcm\b/gi, ' xăng ti mét '],
+          [/\bmm\b/gi, ' mi li mét '],
+          [/\bm(?:³|\^3)/gi, ' mét khối '],
+          [/\bm(?:²|\^2)/gi, ' mét vuông '],
+          [/(\d)\s*m(?![A-Za-zÀ-ỹ\/²³\^])/g, '$1 mét'],
+          [/\bkg\b/gi, ' kí lô gam '],
+          [/(\d)\s*g(?![A-Za-zÀ-ỹ])/g, '$1 gam'],
+          [/\bml\b/gi, ' mi li lít '],
+          [/\bkWh\b/g, ' kí lô oát giờ '],
+          [/\bkW\b/g, ' kí lô oát '],
+          [/\bdB\b/g, ' đề xi ben '],
+          [/\bHz\b/g, ' héc '],
+          [/\brad\b/gi, ' ra đi an '],
+          [/(\d)\s*N(?![A-Za-zÀ-ỹ])/g, '$1 niu tơn'],
+          [/(\d)\s*J(?![A-Za-zÀ-ỹ])/g, '$1 jun'],
+          [/(\d)\s*trđ\b/gi, '$1 triệu đồng'],
+          [/(\d)\s*tr\b/gi, '$1 triệu đồng'],
+          [/(\d)\s*h\s+(\d+)\s*p\b/g, '$1 giờ $2 phút'],
+          [/(\d)\s*s(?![A-Za-zÀ-ỹ])/g, '$1 giây'],
+          [/₫/g, ' đồng ']
+        ];
+        for (const [re, val] of unitReps) s = s.replace(re, val);
+
+        // 4. Coordinate systems, probability, trig with parens, and function notation
+        const structReps = [
+          [/\bSGK\b/g, 'sách giáo khoa'],
+          [/\bKNTT\b/g, 'Kết nối tri thức'],
+          [/\bTHPT\b/g, 'trung học phổ thông'],
+          [/\bOxyz\b/g, 'Ô Ích I Dét'],
+          [/\bOxy\b/g, 'Ô Ích I'],
+          [/\bOx\b/g, 'Ô Ích'],
+          [/\bOy\b/g, 'Ô I'],
+          [/\bOz\b/g, 'Ô Dét'],
+          [/P\(A\|B\)/g, 'xác suất của A với điều kiện Bê'],
+          [/P\(B\|(?:Ā|Ā)\)/g, 'xác suất của Bê với điều kiện không A'],
+          [/P\(B\|A\)/g, 'xác suất của Bê với điều kiện A'],
+          [/P\((?:Ā|Ā)\)/g, 'xác suất của biến cố đối A'],
+          [/P\(([A-Z])\s*\|\s*([A-Z])\)/g, (_, a, b) => `xác suất của ${spellVar(a)} với điều kiện ${spellVar(b)}`],
+          [/\b(cos|sin|tan|cot)\s*\(([^)]+)\)/gi, (_, fn, arg) => {
+            const m = { cos: 'cốt', sin: 'xin', tan: 'tang', cot: 'cô tang' };
+            return `${m[fn.toLowerCase()]} ${arg}`;
+          }],
+          [/\b([A-Za-z])\s*(?:′′|″|'')\s*\(\s*([A-Za-z])\s*\)/g, (_, fn, arg) => `${spellVar(fn)} hai phẩy ${spellVar(arg)}`],
+          [/\b([A-Za-z])\s*(?:′|')\s*\(\s*([A-Za-z])\s*\)/g, (_, fn, arg) => `${spellVar(fn)} phẩy ${spellVar(arg)}`],
+          [/\b([aCfghsSvVRPTLNQIBH])\s*\(\s*([xtnαθI\d.,]+)\s*\)/g, (_, fn, arg) => {
+            const fnSp = fn === 'f' ? 'ép' : (fn === 'g' ? 'gờ' : (fn === 'h' ? 'hát' : (fn === 'v' ? 'vê' : (fn === 's' ? 'ét' : spellVar(fn)))));
+            const argSp = arg === 'α' ? 'an pha' : (arg === 'θ' ? 'thê ta' : spellVar(arg));
+            return `${fnSp} ${argSp}`;
+          }],
+          [/\b([A-Za-z])_([A-Za-z0-9]+)\b/g, (_, base, sub) => `${spellVar(base)} ${/^[A-Z]+$/.test(sub) ? spellLetters(sub) : sub}`],
+          [/Δ_([A-Za-z0-9]+)/g, (_, sub) => `đen ta ${/^[A-Z]+$/.test(sub) ? spellLetters(sub) : sub}`]
+        ];
+        for (const [re, val] of structReps) s = s.replace(re, val);
+
+        // 5. Geometric segments & uppercase points: MC -> Mờ Xê, AM -> A Mờ, BM -> Bê Mờ, CB -> Xê Bê
+        s = s.replace(/\b([A-Z]['′]?[A-Z]['′]?(?:[A-Z]['′]?){0,2})\b/g, (m) => {
+          if (KEEP_ACRONYMS.has(m)) return m;
+          return spellLetters(m);
+        });
+        s = s.replace(
+          /(điểm nối|điểm|hòn đảo|đảo|đỉnh|tâm|góc|tại|ở|cách|đến|từ|bờ biển|mặt phẳng|đường thẳng|đoạn)\s+([B-DF-HJ-NP-TV-Z])(?![A-Za-zÀ-ỹ])/g,
+          (_, cue, pt) => `${cue} ${LETTER_VI[pt] || pt}`
+        );
+
+        // 6. Roots, powers, Unicode superscripts & subscripts
+        s = s.replace(/(\d+)\s*([xytzn])(?![A-Za-zÀ-ỹ])/g, (_, num, v) => `${num} ${spellVar(v)}`);
+        s = s.replace(/(\d+)\s*√\(/g, '$1 nhân căn bậc hai của ');
+        s = s.replace(/√\(([^)]+)\)/g, ' căn bậc hai của $1 ');
+        s = s.replace(/√(\d+(?:[.,]\d+)?|[A-Za-z])/g, ' căn bậc hai của $1 ');
+        s = s.replace(/∛\(([^)]+)\)/g, ' căn bậc ba của $1 ');
+        s = s.replace(/∛(\d+(?:[.,]\d+)?|[A-Za-z])/g, ' căn bậc ba của $1 ');
+
+        // Multi-char superscripts (e.g. 10⁻¹², 2⁵, x⁴, eˣ)
+        s = s.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿᵗˣʸ]+)/g, (m) => {
+          if (m === '²') return ' bình phương ';
+          if (m === '³') return ' lập phương ';
+          return ' mũ ' + [...m].map(c => SUP_MAP[c] || c).join('') + ' ';
+        });
+        s = s.replace(/\^2\b/g, ' bình phương ');
+        s = s.replace(/\^3\b/g, ' lập phương ');
+        s = s.replace(/\^([−\-]?\d+|[A-Za-z])/g, (_, e) => ` mũ ${e.replace(/[−\-]/, 'âm ')} `);
+        // Subscripts
+        s = s.replace(/([₀₁₂₃₄₅₆₇₈₉ₙᵢ]+)/g, (m) => ' ' + [...m].map(c => SUB_MAP[c] || c).join(''));
+
+        // Decimal comma/dot between digits -> "phẩy"
+        s = s.replace(/(\d),(\d)/g, '$1 phẩy $2');
+        s = s.replace(/(\d)\.(\d)/g, '$1 phẩy $2');
+
+        // 7. Distinguish unary negative ("âm") vs binary minus ("trừ") BEFORE operator replacement
+        s = s.replace(/([=≈≤≥<>⇔⇒(·×,]\s*|[−\-]\s*\(\s*|^)([−\-])\s*(\d)/g, '$1 âm $3');
+        s = s.replace(/([=≈≤≥<>⇔⇒(·×,]\s*|^)([−\-])\s*([A-Za-z])/g, '$1 âm $3');
+        // Clean parentheses around a single negative number like "· ( âm 0 phẩy 5 )"
+        s = s.replace(/\(\s*(âm\s+\d+(?:\s+phẩy\s+\d+)?)\s*\)/g, ' $1 ');
+
+        // 8. Parallel // and math fraction slash / -> "phần"
+        s = s.replace(/\s*\/\/\s*/g, ' song song với ');
+        s = s.replace(/\s*\/\s*/g, ' phần ');
+
+        // 9. Complete math symbol & operator dictionary
         const reps = [
-          [/(\d),(\d)/g, '$1 phẩy $2'],
-          [/(\d)\.(\d)/g, '$1 phẩy $2'],
-          [/m\/s²/g, 'mét trên giây bình phương'],
-          [/m\/s/g, 'mét trên giây'],
-          [/W\/m²/g, 'oát trên mét vuông'],
-          [/dm³/g, 'đề-xi-mét khối'],
-          [/dm²/g, 'đề-xi-mét vuông'],
-          [/cm³/g, 'xăng-ti-mét khối'],
-          [/cm²/g, 'xăng-ti-mét vuông'],
-          [/m³/g, 'mét khối'],
-          [/m²/g, 'mét vuông'],
-          [/km\/h/g, 'ki-lô-mét trên giờ'],
-          [/\bkWh\b/g, 'ki-lô-oát giờ'],
-          [/\bdB\b/g, 'đề-xi-ben'],
-          [/\bOxyz\b/g, 'ô ích y rét'],
-          [/\bOxy\b/g, 'ô ích y'],
-          [/\bOx\b/g, 'ô ích'],
-          [/\bOy\b/g, 'ô y'],
-          [/\bOz\b/g, 'ô rét'],
-          [/P\(A\|B\)/g, 'xác suất của A với điều kiện B'],
-          [/P\(B\|Ā\)/g, 'xác suất của B với điều kiện không A'],
-          [/P\(B\|A\)/g, 'xác suất của B với điều kiện A'],
-          [/P\(Ā\)/g, 'xác suất của biến cố đối A'],
-          [/\b10⁻¹²\b/g, 'mười mũ trừ mười hai'],
-          [/\b10⁻⁷\b/g, 'mười mũ trừ bảy'],
-          [/\b10⁻³\b/g, 'mười mũ trừ ba'],
-          [/x²/g, 'ích bình phương'],
-          [/t²/g, 'tê bình phương'],
-          [/R²/g, 'e-rờ bình phương'],
-          [/R³/g, 'e-rờ lập phương'],
-          [/²/g, ' bình phương'],
-          [/³/g, ' lập phương'],
-          [/ⁿ/g, ' mũ n'],
-          [/ᵗ/g, ' mũ t'],
-          [/₀/g, ' không'],
-          [/₁/g, ' một'],
-          [/₂/g, ' hai'],
-          [/₃/g, ' ba'],
-          [/′′|″/g, ' hai phẩy'],
-          [/′/g, ' phẩy'],
-          [/n⃗/g, 'vectơ pháp tuyến n'],
-          [/k⃗/g, 'vectơ đơn vị k'],
-          [/u⃗/g, 'vectơ u'],
-          [/v⃗/g, 'vectơ v'],
-          [/⃗/g, ' vectơ '],
+          [/±/g, ' cộng trừ '],
+          [/½/g, ' một phần hai '],
+          [/x̄/g, ' ích ngang '],
+          [/Ā|Ā/g, ' biến cố đối của A '],
+          [/′′|″/g, ' hai phẩy'], [/′/g, ' phẩy'],
+          [/n⃗/g, 'véc tơ pháp tuyến nờ'],
+          [/k⃗/g, 'véc tơ đơn vị ca'],
+          [/u⃗/g, 'véc tơ u'],
+          [/v⃗/g, 'véc tơ vê'],
+          [/⃗/g, ' véc tơ '],
           [/≤/g, ' nhỏ hơn hoặc bằng '],
           [/≥/g, ' lớn hơn hoặc bằng '],
+          [/</g, ' nhỏ hơn '],
+          [/>/g, ' lớn hơn '],
           [/≠/g, ' khác '],
-          [/≈/g, ' xấp xỉ '],
+          [/≈/g, ' gần bằng '],
+          [/≡/g, ' đồng nhất với '],
+          [/⋮/g, ' chia hết cho '],
           [/⇔/g, ', tương đương với, '],
           [/⇒/g, ', suy ra, '],
           [/→/g, ' tiến tới '],
           [/∞/g, ' vô cùng '],
           [/√/g, ' căn bậc hai của '],
+          [/∛/g, ' căn bậc ba của '],
           [/∠/g, ' góc '],
+          [/△/g, ' tam giác '],
           [/∥/g, ' song song với '],
           [/⊥/g, ' vuông góc với '],
           [/∪/g, ' hợp '],
           [/∩/g, ' giao '],
+          [/∈/g, ' thuộc '],
+          [/⊄/g, ' không là tập con của '],
+          [/⊂/g, ' là tập con của '],
+          [/ℕ/g, ' tập số tự nhiên '],
+          [/Σ/g, ' tổng xích ma '],
+          [/Ω/g, ' không gian mẫu ô mê ga '],
+          [/σ/g, ' xích ma '],
+          [/δ/g, ' đen ta '],
           [/π/g, ' pi '],
-          [/α/g, ' an-pha '],
-          [/β/g, ' bê-ta '],
+          [/α/g, ' an pha '],
+          [/β/g, ' bê ta '],
           [/φ/g, ' phi '],
-          [/θ/g, ' thê-ta '],
-          [/Δ/g, ' đen-ta '],
+          [/θ/g, ' thê ta '],
+          [/ω/g, ' ô mê ga '],
+          [/Δ/g, ' đen ta '],
           [/°/g, ' độ '],
           [/∫/g, ' tích phân '],
-          [/\blog\b/gi, ' lô-ga-rít '],
-          [/\bln\b/gi, ' lô-ga-rít tự nhiên '],
+          [/\blog\b/gi, ' lô ga rít '],
+          [/\bln\b/gi, ' lô ga rít tự nhiên của '],
           [/\blim\b/gi, ' giới hạn '],
-          [/\bcos\b/gi, ' cô-sin '],
-          [/\bsin\b/gi, ' sin '],
+          [/\bcos\b/gi, ' cốt '],
+          [/\bsin\b/gi, ' xin '],
           [/\btan\b/gi, ' tang '],
-          [/\bSGK\b/g, 'sách giáo khoa'],
-          [/\bKNTT\b/g, 'Kết nối tri thức'],
+          [/\bcot\b/gi, ' cô tang '],
+          [/=/g, ' bằng '],
+          [/\+/g, ' cộng '],
           [/·/g, ' nhân '],
           [/×/g, ' nhân '],
           [/−/g, ' trừ '],
-          [/•/g, '. '],
+          [/\s-\s/g, ' trừ '],
+          [/(?<![A-Za-zÀ-ỹ])x(?![A-Za-zÀ-ỹ])/g, ' ích '],
+          [/[•●▪▫▸▹◦■□◆◇★☆➤➜]/g, ', '],
           [/\|/g, ', '],
-          [/[✅❌🎯🏅🍎🧺🚧🔺🔊🚗💰🚀⚡📐🧭📝🎬✨🛫🛑🏺🛰️👁️🏛️🌍🚪🎤🌟📻📖🌸🎙️💻🔥🎭🌴🌺]/g, '']
+          [/[✅❌🎯🏅🍎🧺🚧🔺🔊🚗💰🚀⚡📐🧭📝🎬✨🛫🛑🏺🛰️👁️🏛️🌍🚪🎤🌟📻📖🌸🎙️💻🔥🎭🌴🌺🎡]/g, '']
         ];
         for (const [re, val] of reps) s = s.replace(re, val);
-        return s.replace(/\s+/g, ' ').trim();
+        // Ngắt nghỉ tự nhiên, không đọc các dấu câu hay dấu chấm đầu dòng
+        s = s
+          .replace(/;\s*/g, ', ')
+          .replace(/:\s*/g, ', ')
+          .replace(/\s*[–—]\s*/g, ', ')
+          .replace(/^\s*[.,;:]+\s*/g, '')
+          .replace(/([.,])\s*[.,]+/g, '$1 ')
+          .replace(/\(\s*/g, ', ')
+          .replace(/\s*\)/g, ', ')
+          .replace(/\s*[.,]\s*[.,]+\s*/g, '. ').replace(/\s*,\s*,+/g, ', ')
+          .replace(/\s+([.,])/g, '$1')
+          .replace(/\s+/g, ' ')
+          .replace(/^,\s*/, '')
+          .replace(/,\s*$/, '')
+          .trim();
+        return s;
       }
 
       function splitChunks(text, maxLen = 155) {
@@ -8018,39 +8162,18 @@
         });
       }
 
+      let serverTtsReady = false;
+      const pendingTtsFetches = new Map();
+
       function updateKeyBadge() {
-        const hasG = !!getGeminiKey();
-        const hasF = !!getFptKey();
-        const badge = document.getElementById('studioKeyBadge');
         const note = document.getElementById('voiceEngineNote');
-        const det = document.getElementById('studioKeyDetails');
-        if (badge) {
-          if (hasF && getEnginePref() === 'fpt') {
-            badge.textContent = '✅ FPT.AI Miền Nam';
-            badge.className = 'px-1.5 py-0.5 rounded-md text-[10px] bg-emerald-100 text-emerald-800';
-          } else if (hasG) {
-            badge.textContent = '✅ Gemini Miền Nam';
-            badge.className = 'px-1.5 py-0.5 rounded-md text-[10px] bg-emerald-100 text-emerald-800';
-          } else if (hasF) {
-            badge.textContent = '✅ FPT.AI Miền Nam';
-            badge.className = 'px-1.5 py-0.5 rounded-md text-[10px] bg-emerald-100 text-emerald-800';
-          } else {
-            badge.textContent = 'Cần gắn Key';
-            badge.className = 'px-1.5 py-0.5 rounded-md text-[10px] bg-amber-100 text-amber-800';
-          }
-        }
-        if (det && (hasG || hasF)) det.open = false;
-        if (note) {
-          if (hasF && (getEnginePref() === 'fpt' || !hasG)) {
-            note.className = 'text-[11px] font-semibold text-emerald-700 leading-snug';
-            note.textContent = '🌴 Đang phát bằng FPT.AI — giọng Miền Nam bản xứ 100% (Lan Nhi, Mỹ An, Minh Quang, Gia Huy)!';
-          } else if (hasG) {
-            note.className = 'text-[11px] font-semibold text-emerald-700 leading-snug';
-            note.textContent = '🌟 Đang phát bằng Gemini 2.5 Flash AI Studio — giọng Miền Nam tự nhiên, sôi động & giàu cảm xúc!';
-          } else {
-            note.className = 'text-[11px] font-semibold text-amber-700 leading-snug';
-            note.textContent = '⚠️ Chưa gắn Key nên đang dùng giọng dự phòng. Dán Gemini Key hoặc FPT.AI Key ở trên để bật giọng Miền Nam thật cực hay nha!';
-          }
+        if (!note) return;
+        if (serverTtsReady) {
+          note.className = 'text-[11px] font-bold text-emerald-700 leading-snug bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-2 flex items-start gap-1.5';
+          note.innerHTML = '<span>🌴</span><span>Đã kết nối <b>6 giọng AI Miền Nam</b> tốc độ cao — sẵn sàng nghe giảng ngay!</span>';
+        } else {
+          note.className = 'text-[11px] font-bold text-emerald-700 leading-snug bg-emerald-50/90 border border-emerald-200 rounded-xl px-2.5 py-2 flex items-start gap-1.5';
+          note.innerHTML = '<span>✨</span><span>Đã tích hợp sẵn <b>6 giọng đọc AI Miền Nam</b> (Sài Gòn / Miền Tây) — bấm chọn giọng và nghe giảng ngay!</span>';
         }
       }
 
@@ -8101,28 +8224,21 @@
         setVisualState(false, enabled ? '🌴 Sẵn sàng đọc giọng Miền Nam tự nhiên' : '🔇 Giọng đọc AI đang tắt');
       }
 
-      let serverTtsReady = false;
-      const pendingTtsFetches = new Map();
-
       async function probeServerTts() {
-        if (typeof location === 'undefined' || location.protocol === 'file:') return;
+        if (typeof location === 'undefined' || location.protocol === 'file:') return false;
         try {
           const r = await fetch('/api/tts?ping=1', { cache: 'no-store' });
           if (r.ok) {
             const j = await r.json();
             if (j && j.hasKey) {
               serverTtsReady = true;
-              const badge = document.getElementById('studioKeyBadge');
-              if (badge) {
-                badge.textContent = '✅ AI Vercel sẵn sàng';
-                badge.className = 'px-1.5 py-0.5 rounded-md text-[10px] bg-emerald-100 text-emerald-800';
-              }
-              const warn = document.getElementById('voiceFallbackHint');
-              if (warn) warn.style.display = 'none';
+              updateKeyBadge();
               setVisualState(false, '🌴 Giọng AI Miền Nam sẵn sàng (tốc độ cao)');
+              return true;
             }
           }
         } catch (_) {}
+        return false;
       }
 
       async function fetchGeminiWavUrl(spokenText, preset) {
@@ -8132,7 +8248,7 @@
         if (audioCache.has(cacheKey)) return audioCache.get(cacheKey);
         if (pendingTtsFetches.has(cacheKey)) return pendingTtsFetches.get(cacheKey);
 
-        const shortStyle = 'Đọc tiếng Việt giọng Miền Nam tự nhiên, rõ ràng, ấm áp:';
+        const shortStyle = 'Đọc như giáo viên Toán Miền Nam đang giảng bài: ấm áp, truyền cảm, ngắt nghỉ tự nhiên ở dấu phẩy và giữa các ý, không đọc tên dấu câu:';
         const job = (async () => {
           let b64 = null, mime = '';
           if (serverTtsReady) {
@@ -8308,7 +8424,7 @@
           if (token !== playToken) return;
           if (idx >= chunks.length) {
             currentAudio = null;
-            setVisualState(false, '💡 Dán Gemini Key hoặc FPT.AI Key để nghe giọng Miền Nam thật!');
+            setVisualState(false, '🌴 Sẵn sàng đọc giọng AI Miền Nam');
             return;
           }
           const part = chunks[idx++];
@@ -8330,7 +8446,7 @@
             audio.playbackRate = effRate;
             if ('preservesPitch' in audio) audio.preservesPitch = preset.preservesPitch;
             audio.onplay = () => {
-              if (token === playToken) setVisualState(true, '🎙️ Giọng dự phòng (gắn Key để nghe giọng Miền Nam thật)...');
+              if (token === playToken) setVisualState(true, '🎙️ Đang đọc thuyết minh Tiếng Việt...');
             };
             audio.onended = () => {
               if (token === playToken) setTimeout(playNext, preset.pauseMs);
@@ -8401,6 +8517,8 @@
       }
 
       return {
+        probeServer: probeServerTts,
+        prefetch: prefetchGemini,
         init() {
           populateVoices();
           probeServerTts();
@@ -8434,6 +8552,180 @@
     // ============================================================
     // 2B. AUTOMATIC LATEX (KaTeX) RENDERER FOR ALL 60 PROBLEMS
     // ============================================================
+    function convertSlashesToFrac(tex) {
+      let s = String(tex || '');
+      // Parallel lines (P_1) // (P_2) -> \parallel
+      s = s.replace(/\s*\/\/\s*/g, ' \\parallel ');
+
+      // Protect unit slashes (km/h, m/s, m/s^2, tr/km, đồng/m, ...)
+      const savedUnits = [];
+      const unitRe = /\\text\{[^}]*\/[^}]*\}|\\mathrm\{[^}]*\/[^}]*\}|\b(?:km|m|cm|mm|dm|W|kW|lít|tr|trđ|triệu|đồng|đ|người|tấn|g|kg)(?:\^\{?\d+\}?)?\/(?:h|s|phút|giờ|ngày|tháng|năm|km|m|cm|mm|kWh|ha)(?:\^\{?\d+\}?)?\b/gi;
+      s = s.replace(unitRe, m => {
+        const idx = savedUnits.length;
+        savedUnits.push(m);
+        return `@@U${idx}@@`;
+      });
+
+      const stripOuterParens = (str) => {
+        let t = str.trim();
+        while (t.startsWith('(') && t.endsWith(')')) {
+          let depth = 0, wrapsAll = true;
+          for (let k = 0; k < t.length; k++) {
+            if (t[k] === '(') depth++;
+            else if (t[k] === ')') depth--;
+            if (depth === 0 && k < t.length - 1) { wrapsAll = false; break; }
+          }
+          if (wrapsAll && depth === 0) t = t.slice(1, -1).trim();
+          else break;
+        }
+        return t;
+      };
+
+      const STOP_OPS = /^(?:\\le|\\ge|\\ne|\\approx|\\Leftrightarrow|\\Rightarrow|\\to|\\in|\\parallel|\\perp|\\cup|\\cap|\\displaystyle)$/;
+      const MULT_OPS = /^(?:\\cdot|\\times)$/;
+
+      // Scan backward from pos to find start of numerator expression
+      const findNumStart = (str, pos) => {
+        let i = pos;
+        while (i >= 0 && str[i] === ' ') i--;
+        const endPos = i;
+        while (i >= 0) {
+          const ch = str[i];
+          if (ch === ')' || ch === '}' || ch === ']') {
+            const closeCh = ch;
+            const openCh = ch === ')' ? '(' : (ch === '}' ? '{' : '[');
+            let depth = 1;
+            i--;
+            while (i >= 0 && depth > 0) {
+              if (str[i] === closeCh) depth++;
+              else if (str[i] === openCh) depth--;
+              i--;
+            }
+            // Also include any immediately preceding LaTeX command or identifier (e.g. \sqrt{...}, \ln(...), n(...))
+            while (i >= 0 && /[A-Za-z0-9_'\\]/.test(str[i])) i--;
+            continue;
+          }
+          if (ch === '|' && i < endPos) {
+            // Find matching opening |
+            let j = i - 1;
+            while (j >= 0 && str[j] !== '|' && !/[=<>]/.test(str[j])) j--;
+            if (j >= 0 && str[j] === '|') { i = j - 1; continue; }
+          }
+          if (ch === '+' || ch === '-' || ch === '=' || ch === '<' || ch === '>' || ch === ';' || ch === ':' || ch === '(' || ch === '[' || ch === '{') {
+            break;
+          }
+          if (ch === ',') {
+            // Keep comma only if it's a Vietnamese decimal comma between digits (e.g., 5,1)
+            if (i > 0 && i + 1 < str.length && /\d/.test(str[i - 1]) && /\d/.test(str[i + 1])) {
+              i--;
+              continue;
+            }
+            break;
+          }
+          if (ch === ' ') {
+            // Peek left token to see if it's a stop operator or binary +/-
+            let j = i - 1;
+            while (j >= 0 && str[j] === ' ') j--;
+            if (j < 0) break;
+            if (/[+\-=<>:;(\[{]/.test(str[j])) break;
+            // Check if left token is a LaTeX command like \le, \Rightarrow
+            let k = j;
+            while (k >= 0 && /[A-Za-z]/.test(str[k])) k--;
+            if (k >= 0 && str[k] === '\\') {
+              const cmd = str.slice(k, j + 1);
+              if (STOP_OPS.test(cmd)) break;
+            }
+            i--;
+            continue;
+          }
+          i--;
+        }
+        let start = i + 1;
+        while (start <= endPos && str[start] === ' ') start++;
+        return start;
+      };
+
+      // Scan forward from pos to find end (exclusive) of denominator expression
+      const findDenEnd = (str, pos) => {
+        let i = pos;
+        const len = str.length;
+        while (i < len && str[i] === ' ') i++;
+        if (i < len && (str[i] === '-' || str[i] === '+')) i++;
+        while (i < len) {
+          const ch = str[i];
+          if (ch === '(' || ch === '{' || ch === '[') {
+            const openCh = ch;
+            const closeCh = ch === '(' ? ')' : (ch === '{' ? '}' : ']');
+            let depth = 1;
+            i++;
+            while (i < len && depth > 0) {
+              if (str[i] === openCh) depth++;
+              else if (str[i] === closeCh) depth--;
+              i++;
+            }
+            continue;
+          }
+          if (ch === '\\') {
+            let j = i + 1;
+            while (j < len && /[A-Za-z]/.test(str[j])) j++;
+            const cmd = str.slice(i, j);
+            if (STOP_OPS.test(cmd) || MULT_OPS.test(cmd)) break;
+            if (cmd === '\\,' || cmd === '\\text' || cmd === '\\mathrm') break;
+            i = j;
+            // For trig/log functions like \sin A or \sin 30^\circ, consume single following argument
+            if (/^\\(?:sin|cos|tan|cot|ln|log)$/.test(cmd)) {
+              while (i < len && str[i] === ' ') i++;
+            }
+            continue;
+          }
+          if (ch === '+' || ch === '-' || ch === '=' || ch === '<' || ch === '>' || ch === '/' || ch === ';' || ch === ':' || ch === ')' || ch === ']' || ch === '}') {
+            break;
+          }
+          if (ch === ',') {
+            if (i > 0 && i + 1 < len && /\d/.test(str[i - 1]) && /\d/.test(str[i + 1])) {
+              i++;
+              continue;
+            }
+            break;
+          }
+          if (ch === ' ') {
+            // Stop denominator at space unless followed by ^, _, or inside trig arg already handled
+            let j = i + 1;
+            while (j < len && str[j] === ' ') j++;
+            if (j >= len) break;
+            if (str[j] === '^' || str[j] === '_') { i = j; continue; }
+            break;
+          }
+          i++;
+        }
+        while (i > pos && str[i - 1] === ' ') i--;
+        return i;
+      };
+
+      for (let guard = 0; guard < 24; guard++) {
+        const slashIdx = s.indexOf('/');
+        if (slashIdx === -1) break;
+        const numStart = findNumStart(s, slashIdx - 1);
+        const denEnd = findDenEnd(s, slashIdx + 1);
+        const rawNum = s.slice(numStart, slashIdx).trim();
+        const rawDen = s.slice(slashIdx + 1, denEnd).trim();
+        if (!rawNum || !rawDen) {
+          // Cannot parse cleanly; protect slash to avoid infinite loop
+          const idx = savedUnits.length;
+          savedUnits.push('/');
+          s = s.slice(0, slashIdx) + `@@U${idx}@@` + s.slice(slashIdx + 1);
+          continue;
+        }
+        const cleanNum = stripOuterParens(rawNum);
+        const cleanDen = stripOuterParens(rawDen);
+        s = s.slice(0, numStart) + `\\dfrac{${cleanNum}}{${cleanDen}}` + s.slice(denEnd);
+      }
+
+      // Restore protected units
+      s = s.replace(/@@U(\d+)@@/g, (_, idx) => savedUnits[Number(idx)] || '/');
+      return s;
+    }
+
     function unicodeToLatex(raw) {
       let s = String(raw || '').trim();
       if (!s) return s;
@@ -8452,8 +8744,8 @@
       });
       // Overline Ā, x̄
       s = s.replace(/([A-Za-z])̄/g, '\\overline{$1}');
-      // Square roots √(...) or √number
-      s = s.replace(/√\(([^)]+)\)/g, '\\sqrt{$1}');
+      // Square roots √(...) or √number (support 1 level of nested parens inside √(...))
+      s = s.replace(/√\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g, '\\sqrt{$1}');
       s = s.replace(/√(\d+(?:[.,]\d+)?|[A-Za-z])/g, '\\sqrt{$1}');
       // Powers with superscripts
       const supMap = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+','ⁿ':'n','ᵗ':'t','ˣ':'x' };
@@ -8463,10 +8755,8 @@
       // Named subscripts like h_max, M_e, M_o, Δ_Q, S_n, u_n, v_0, u_A, P_x
       s = s.replace(/_(max|min|đ|kéo|TB|trung\s*bình)/g, '_{\\text{$1}}');
       s = s.replace(/_([A-Za-z0-9]{2,})/g, '_{$1}');
-      // Common fractions like (4/3), (1/2)
-      s = s.replace(/\((\d+)\/(\d+)\)/g, '\\frac{$1}{$2}');
       // Upright physical & math units right after numbers/expressions (e.g. 1.2983 rad, 8271.7 km, 5 m/s)
-      s = s.replace(/(\d(?:[.,]\d+)?|\))\s*(km\/h|m\/s\^\{2\}|m\/s|rad|km|cm|mm|dm|Hz|dB|kg|lít|đồng|triệu|giây|phút|giờ|m\^\{3\}|m\^\{2\}|cm\^\{3\}|cm\^\{2\})\b/g, (_, num, unit) => {
+      s = s.replace(/(\d(?:[.,]\d+)?|\))\s*(km\/h|km\/s|m\/s\^\{2\}|m\/s|W\/m\^\{2\}|tr\/km|Mbps|kWh|kW|rad|km|cm|mm|dm|Hz|dB|kg|ml|lít|đồng|triệu|nghìn|tấn|giây|phút|giờ|ngày|tháng|năm|người|ghế|dao động|Jun|m\^\{3\}|m\^\{2\}|cm\^\{3\}|cm\^\{2\}|m|s|g|N|J|W|V)(?![A-Za-zÀ-ỹ\^_])/g, (_, num, unit) => {
         if (unit.includes('^')) return `${num}\\,\\mathrm{${unit.replace(/\^\{(\d+)\}/g, '}^{$1}\\mathrm{').replace(/\\mathrm\{\}$/, '')}}`;
         return `${num}\\,\\text{${unit}}`;
       });
@@ -8476,14 +8766,20 @@
         [/⇔/g, ' \\Leftrightarrow '], [/⇒/g, ' \\Rightarrow '], [/→/g, ' \\to '],
         [/∞/g, ' \\infty '], [/·/g, ' \\cdot '], [/×/g, ' \\times '], [/−/g, ' - '],
         [/π/g, ' \\pi '], [/α/g, ' \\alpha '], [/β/g, ' \\beta '], [/φ/g, ' \\varphi '],
-        [/θ/g, ' \\theta '], [/Δ/g, ' \\Delta '], [/°/g, '^\\circ '], [/∠/g, ' \\angle '],
-        [/△/g, ' \\triangle '], [/∥/g, ' \\parallel '], [/⊥/g, ' \\perp '],
+        [/θ/g, ' \\theta '], [/ω/g, ' \\omega '], [/Δ/g, ' \\Delta '], [/°/g, '^\\circ '],
+        [/∠/g, ' \\angle '], [/△/g, ' \\triangle '], [/∥/g, ' \\parallel '], [/⊥/g, ' \\perp '],
         [/∪/g, ' \\cup '], [/∩/g, ' \\cap '], [/∈/g, ' \\in '], [/′/g, "'"],
+        [/±/g, ' \\pm '], [/∛\(([^)]+)\)/g, '\\sqrt[3]{$1}'], [/∛/g, '\\sqrt[3]{}'],
+        [/⋮/g, ' \\vdots '], [/≡/g, ' \\equiv '], [/⊂/g, ' \\subset '], [/⊄/g, ' \\not\\subset '],
+        [/ℕ/g, ' \\mathbb{N} '], [/Σ/g, ' \\Sigma '], [/Ω/g, ' \\Omega '], [/σ/g, ' \\sigma '],
+        [/δ/g, ' \\delta '], [/Ā/g, ' \\overline{A} '], [/½/g, ' \\dfrac{1}{2} '],
         [/\b(sin|cos|tan|cot|log|ln|lim|arccos|arcsin)\b/g, '\\$1 ']
       ];
       for (const [re, rep] of sym) s = s.replace(re, rep);
+      // Convert ALL mathematical fractions (a/b, 50x/\sqrt{x^2+16}, (a+b)/c, ...) into proper LaTeX \dfrac{...}{...}
+      s = convertSlashesToFrac(s);
       // Wrap Vietnamese accented words inside \text{...} if any remain in math-box
-      s = s.replace(/(?<!\\text\{)([A-Za-zÀ-ỹà-ỹ]*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐ][A-Za-zÀ-ỹà-ỹ]*)/g, '\\text{$1}');
+      s = s.replace(/(\\text\{[^}]*\}|\\mathrm\{[^}]*\})|([A-Za-zÀ-ỹà-ỹ]*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐ][A-Za-zÀ-ỹà-ỹ]*)/g, (m, keep, word) => keep ? keep : `\\text{${word}}`);
       return s.replace(/\s+/g, ' ').trim();
     }
 
@@ -8494,7 +8790,7 @@
         if (el.dataset.katexDone === '1') return;
         const raw = el.textContent || '';
         // Skip purely Vietnamese sentence callouts without math operators or symbols
-        if (!/[=≤≥≠≈⇔⇒∫√²³₀₁₂₃πφθαΔ⃗̄⊥∥∠△_]/.test(raw)) return;
+        if (!/[=≤≥≠≈⇔⇒∫√²³₀₁₂₃πφθαωΔ⃗̄⊥∥∠△_/]/.test(raw)) return;
         const isBlock = el.tagName === 'DIV';
         const tex = unicodeToLatex(raw);
         try {
@@ -8503,8 +8799,8 @@
         } catch (_) {}
       });
 
-      // 2. Render inline math expressions in text nodes (including vectors OA⃗, u⃗_A, cos θ = u⃗_A · u⃗_B = 0.2691, v⃗₁ ⊥ v⃗₂)
-      const inlineMathRe = /(?:(?:sin|cos|tan|cot)\s*[φθαβ]\s*(?:=|≈)\s*[A-Za-z0-9.,²³₀₁₂₃πφθα/()·×−+\-^_⃗̄\s]+?(?=[.,;:]?(?:\s+[A-ZÀ-Ỹa-zà-ỹ]{2,}|$)))|(?:[A-Za-z](?:['′])?(?:⃗)?(?:[₀₁₂₃]|_[A-Za-z0-9]+)?(?:\([A-Za-z0-9,|̄]+\))?\s*(?:=|≈|≤|≥|<|>|⇔|⇒|⊥|∥)\s*[-+−]?(?:√\([^)]+\)|[A-Za-z0-9.,²³₀₁₂₃πφθα/()·×−+\-^_⃗̄]+(?:\s*[+−\-·×/]\s*[A-Za-z0-9.,²³₀₁₂₃πφθα/()·×^_⃗̄]+)*)(?:°)?)|(?:x²\s*\+\s*y²(?:\s*\+\s*z²)?\s*=\s*[A-Za-z0-9²]+)|(?:[A-Za-z][A-Za-z0-9'′]{0,3}⃗(?:_[A-Za-z0-9]+|[₀₁₂₃₄₅₆₇₈₉]+)?(?:\s*[·×+−\-⊥∥=]\s*[A-Za-z][A-Za-z0-9'′]{0,3}⃗(?:_[A-Za-z0-9]+|[₀₁₂₃₄₅₆₇₈₉]+)?)*)|(?:[A-Za-z]̄)|(?:[A-Z]'?\([^;)]+;[^;)]+(?:;[^;)]+)?\))|(?:[φθαβΔ]\s*≈?\s*\d+(?:[.,]\d+)?°)|(?:10⁻[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g;
+      // 2. Render inline math expressions in text nodes (compound inequalities 0 ≤ x ≤ 10, multi-letter segments AM = 7.00, vectors OA⃗, etc.)
+      const inlineMathRe = /(?:\b\d+(?:[.,]\d+)?\s*(?:≤|<|≥|>)\s*[A-Za-z]{1,3}\s*(?:≤|<|≥|>)\s*\d+(?:[.,]\d+)?\b)|(?:(?:sin|cos|tan|cot)\s*[φθαβ]\s*(?:=|≈)\s*[A-Za-z0-9.,²³₀₁₂₃πφθαω/()·×−+\-^_⃗̄\s]+?(?=[.,;:]?(?:\s+[A-ZÀ-Ỹa-zà-ỹ]{2,}|$)))|(?:\b[A-Za-z]{1,4}(?:['′])?(?:⃗)?(?:[₀₁₂₃]|_[A-Za-z0-9]+)?(?:\([A-Za-z0-9,|̄]+\))?\s*(?:=|≈|≤|≥|<|>|⇔|⇒|⊥|∥)\s*[-+−]?(?:√\([^)]+\)|[A-Za-z0-9.,²³₀₁₂₃πφθαω/()·×−+\-^_⃗̄]+(?:\s*[+−\-·×/]\s*[A-Za-z0-9.,²³₀₁₂₃πφθαω/()·×^_⃗̄]+)*)(?:°)?)|(?:x²\s*\+\s*y²(?:\s*\+\s*z²)?\s*=\s*[A-Za-z0-9²]+)|(?:[A-Za-z][A-Za-z0-9'′]{0,3}⃗(?:_[A-Za-z0-9]+|[₀₁₂₃₄₅₆₇₈₉]+)?(?:\s*[·×+−\-⊥∥=]\s*[A-Za-z][A-Za-z0-9'′]{0,3}⃗(?:_[A-Za-z0-9]+|[₀₁₂₃₄₅₆₇₈₉]+)?)*)|(?:[A-Za-z]̄)|(?:[A-Z]'?\([^;)]+;[^;)]+(?:;[^;)]+)?\))|(?:[φθαβΔ]\s*≈?\s*\d+(?:[.,]\d+)?°)|(?:10⁻[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g;
 
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
       const textNodes = [];
@@ -8919,6 +9215,50 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
+    function drawStudioBackdrop(w, h, baseHex = '#f8fafc') {
+      const palettes = {
+        '#eff6ff': ['#dbeafe', '#eff6ff', '#f8fafc', 'rgba(59,130,246,0.12)'],
+        '#f0f9ff': ['#bae6fd', '#e0f2fe', '#f8fafc', 'rgba(14,165,233,0.12)'],
+        '#f8fafc': ['#e2e8f0', '#f1f5f9', '#ffffff', 'rgba(99,102,241,0.10)'],
+        '#fefce8': ['#fef08a', '#fef9c3', '#fffbeb', 'rgba(245,158,11,0.12)'],
+        '#fffbeb': ['#fde68a', '#fef3c7', '#fffbeb', 'rgba(245,158,11,0.12)'],
+        '#ecfdf5': ['#a7f3d0', '#d1fae5', '#f0fdf4', 'rgba(16,185,129,0.12)'],
+        '#f0fdf4': ['#bbf7d0', '#dcfce7', '#f0fdf4', 'rgba(34,197,94,0.12)'],
+        '#fdf2f8': ['#fbcfe8', '#fce7f3', '#fff1f2', 'rgba(236,72,153,0.12)'],
+        '#fff1f2': ['#fecdd3', '#ffe4e6', '#fff1f2', 'rgba(244,63,94,0.12)'],
+        '#f5f3ff': ['#ddd6fe', '#ede9fe', '#faf5ff', 'rgba(139,92,246,0.12)'],
+        '#eef2ff': ['#c7d2fe', '#e0e7ff', '#eef2ff', 'rgba(99,102,241,0.12)'],
+        '#fff7ed': ['#fed7aa', '#ffedd5', '#fff7ed', 'rgba(249,115,22,0.12)']
+      };
+      const pal = palettes[String(baseHex).toLowerCase()] || ['#e0f2fe', '#f1f5f9', '#ffffff', 'rgba(99,102,241,0.10)'];
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, pal[0]);
+      g.addColorStop(0.55, pal[1]);
+      g.addColorStop(1, pal[2]);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      // Soft radial ambient light in top-right
+      const rg = ctx.createRadialGradient(w * 0.85, h * 0.16, 10, w * 0.85, h * 0.16, Math.max(w, h) * 0.45);
+      rg.addColorStop(0, pal[3]);
+      rg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Crisp subtle blueprint grid for math precision
+      ctx.save();
+      ctx.strokeStyle = 'rgba(100,116,139,0.09)';
+      ctx.lineWidth = 1;
+      const step = 36;
+      for (let x = step; x < w; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = step; y < h; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     function drawSkyAndGround(w, h, groundY) {
       const grad = ctx.createLinearGradient(0, 0, 0, groundY);
       grad.addColorStop(0, '#bae6fd');
@@ -9276,7 +9616,7 @@
       if (state.viewMode !== 'math') {
         drawSkyAndGround(w, h, groundY);
       } else {
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        drawStudioBackdrop(w, h, '#ffffff');
       }
 
       const cycle = state.simTime % 6.5;
@@ -9350,7 +9690,7 @@
         ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 12px Nunito';
         ctx.fillText(`α=${curDeg.toFixed(0)}°`, cx + 30, cy + 12);
         ctx.fillStyle = '#334155';
-        ctx.fillText(`Tâm O (${p.H0}m)`, cx - 34, cy - 10);
+        ctx.fillText(`Tâm O (${p.H0} m)`, cx - 34, cy - 10);
         ctx.restore();
       }
 
@@ -9385,7 +9725,7 @@
           ctx.stroke();
         }
       } else {
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        drawStudioBackdrop(w, h, '#ffffff');
       }
 
       // Compute triangle vertices A, B, C
@@ -9486,7 +9826,7 @@
       if (state.viewMode !== 'math') {
         drawSkyAndGround(w, h, groundY);
       } else {
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        drawStudioBackdrop(w, h, '#ffffff');
       }
 
       const scaleY = (groundY - 42) / Math.max(hBuild + p.hAnt + 2, 20);
@@ -9587,7 +9927,7 @@
           }
         }
       } else {
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        drawStudioBackdrop(w, h, '#ffffff');
         ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(0, topBank); ctx.lineTo(w, topBank); ctx.moveTo(0, botBank); ctx.lineTo(w, botBank); ctx.stroke();
       }
@@ -9657,7 +9997,7 @@
       if (state.viewMode !== 'math') {
         drawSkyAndGround(w, h, groundY);
       } else {
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        drawStudioBackdrop(w, h, '#ffffff');
       }
 
       const x0 = 60, rampLen = Math.min(w - 130, 360);
@@ -9906,7 +10246,7 @@
       if (state.viewMode !== 'math') {
         drawSkyAndGround(w, h, groundY);
       } else {
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        drawStudioBackdrop(w, h, '#ffffff');
       }
 
       const towerX = w - 85;
@@ -10012,7 +10352,7 @@
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
         ctx.strokeRect(gx - 6, groundY - 36, 26, 36);
       } else {
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        drawStudioBackdrop(w, h, '#ffffff');
       }
 
       if (state.viewMode !== 'real') {
@@ -10181,7 +10521,7 @@
       if (state.viewMode !== 'math') {
         drawSkyAndGround(w, h, groundY);
       } else {
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        drawStudioBackdrop(w, h, '#ffffff');
       }
 
       const segs = [];
@@ -10293,7 +10633,7 @@
       if (state.viewMode !== 'math') {
         drawSkyAndGround(w, h, groundY);
       } else {
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        drawStudioBackdrop(w, h, '#ffffff');
       }
 
       const cycle = state.simTime % (tLand + 1.4);
@@ -10357,7 +10697,7 @@
         ctx.fillStyle = '#f59e0b';
         ctx.beginPath(); ctx.arc(pkx, pky, 5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#b45309'; ctx.font = 'bold 11px Nunito';
-        ctx.fillText(`h_max = ${hMax.toFixed(2)}m (t=${tPeak.toFixed(2)}s)`, pkx - 52, pky - 10);
+        ctx.fillText(`h_max = ${hMax.toFixed(2)} m (t=${tPeak.toFixed(2)}s)`, pkx - 52, pky - 10);
       }
 
       setTelemetry([
@@ -10635,7 +10975,7 @@
         ctx.fillStyle = '#fde68a'; ctx.fillRect(0, shoreY, w, h - shoreY);
         ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, shoreY + 10, w, 16);
       } else {
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        drawStudioBackdrop(w, h, '#ffffff');
         ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(20, shoreY); ctx.lineTo(w - 20, shoreY); ctx.stroke();
       }
@@ -10682,9 +11022,9 @@
 
       // Labels
       ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Nunito';
-      ctx.fillText(`A (Hải đăng, ${p.dSea}km)`, ax + 14, ay - 6);
+      ctx.fillText(`A (Hải đăng, ${p.dSea} km)`, ax + 14, ay - 6);
       ctx.fillText('B (Bến Bính)', bx - 22, shoreY + 38);
-      ctx.fillText(`M (x=${sol.x.toFixed(2)}km)`, mx - 34, shoreY + 38);
+      ctx.fillText(`M (x=${sol.x.toFixed(2)} km)`, mx - 34, shoreY + 38);
       ctx.fillText('C (Thôn Hoành)', cx - 54, shoreY + 38);
 
       setTelemetry([
@@ -11137,7 +11477,7 @@
       const groundY = h - 44;
 
       if (state.viewMode !== 'math') drawSkyAndGround(w, h, groundY);
-      else { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); }
+      else { drawStudioBackdrop(w, h, '#ffffff'); }
 
       const ox = 54, usableW = w - 94, usableH = groundY - 46;
       const sx = usableW / Math.max(Rmax * 1.06, 50);
@@ -11159,7 +11499,7 @@
         }
         ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = '#047857'; ctx.font = 'bold 11px Nunito';
-        ctx.fillText(`Cực đại α=45° (${Rmax.toFixed(0)}m)`, ox + Rmax * sx * 0.52, groundY - (Rmax / 4) * sy - 10);
+        ctx.fillText(`Cực đại α=45° (${Rmax.toFixed(0)} m)`, ox + Rmax * sx * 0.52, groundY - (Rmax / 4) * sy - 10);
         ctx.restore();
       }
 
@@ -12845,7 +13185,7 @@
       });
 
       setTelemetry([
-        { label: 'Vectơ A⃗B (10p)', value: `(${vx}; 50; 1)`, color: 'text-sky-700' },
+        { label: 'Vectơ AB⃗ (10p)', value: `(${vx}; 50; 1)`, color: 'text-sky-700' },
         { label: `B⃗C (${p.dt} phút)`, value: `(${(ratio*vx).toFixed(0)}; ${(ratio*50).toFixed(0)}; ${(ratio).toFixed(1)})`, color: 'text-violet-700' },
         { label: 'Tọa độ C', value: `(${cx3.toFixed(0)}; ${cy3.toFixed(0)}; ${cz3.toFixed(1)})`, color: 'text-rose-700' },
         { label: 'Độ cao mới', value: `${cz3.toFixed(2)} km`, color: 'text-emerald-700' }
@@ -13499,7 +13839,7 @@
 
       // Pillars
       const pA1 = proj(...A1), pB1 = proj(...B1), pC1 = proj(...C1);
-      [[pA, pA1, `A' (${p.h1}m)`], [pB, pB1, `B' (${p.h2}m)`], [pC, pC1, `C' (${p.h3}m)`]].forEach(([b, t, lbl]) => {
+      [[pA, pA1, `A' (${p.h1} m)`], [pB, pB1, `B' (${p.h2} m)`], [pC, pC1, `C' (${p.h3} m)`]].forEach(([b, t, lbl]) => {
         ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 6;
         ctx.beginPath(); ctx.moveTo(...b); ctx.lineTo(...t); ctx.stroke();
         ctx.fillStyle = '#0f172a'; ctx.font = '800 12px Nunito'; ctx.fillText(lbl, t[0] + 8, t[1] - 4);
@@ -13836,7 +14176,7 @@
       const ab = Math.min(p.nAB, p.nA, p.nB);
       const onlyA = p.nA - ab, onlyB = p.nB - ab, union = p.nA + p.nB - ab;
       const none = Math.max(0, p.total - union);
-      ctx.fillStyle = '#f0fdf4'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0fdf4');
       const cx1 = w * 0.41, cx2 = w * 0.59, cy = h * 0.52, r = Math.min(w, h) * 0.30;
       const pulse = 1 + 0.025 * Math.sin(state.simTime * 2.5);
       // Outer class box
@@ -13870,7 +14210,7 @@
 
     function drawFarm10(w, h) {
       const p = state.params;
-      ctx.fillStyle = '#fefce8'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fefce8');
       const padL = 58, padB = 46, padT = 32, padR = 32;
       const gw = w - padL - padR, gh = h - padT - padB;
       const maxAx = Math.max(p.maxArea + 2, 12);
@@ -13920,7 +14260,7 @@
 
     function drawHeight10(w, h) {
       const p = state.params;
-      ctx.fillStyle = '#fff7ed'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fff7ed');
       const a = [-2,-1,0,1,2].map(k => p.mean + k*p.spreadA);
       const b = [-2,-1,0,1,2].map(k => p.mean + k*p.spreadB);
       const sA = Math.sqrt(a.reduce((s,v)=>s+(v-p.mean)**2,0)/5);
@@ -14004,7 +14344,7 @@
     function drawPlate10(w, h) {
       const p = state.params;
       const total = Math.pow(p.letters, p.kLet) * Math.pow(10, p.dDig);
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const pw = Math.min(360, w * 0.78), ph = 155;
       const px = (w - pw) / 2, py = (h - ph) / 2;
       ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 5;
@@ -14033,7 +14373,7 @@
 
     function drawDice10(w, h) {
       const p = state.params;
-      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0f9ff');
       let fav = 0;
       const cell = Math.min((h - 70) / 7, (w * 0.55) / 7);
       const gx = w * 0.42, gy = 38;
@@ -14119,7 +14459,7 @@
       const stepCur = Math.min(p.n, Math.floor((state.simTime * 1.1) % (p.n + 1.5)));
       const curCount = p.u1 * Math.pow(p.q, stepCur);
       const finalCount = p.u1 * Math.pow(p.q, p.n);
-      ctx.fillStyle = '#f0fdf4'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0fdf4');
       // Petri dish on left
       const cx = w * 0.25, cy = h * 0.52, r = Math.min(w * 0.19, h * 0.36);
       ctx.fillStyle = '#dcfce7'; ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 4;
@@ -14160,7 +14500,7 @@
       let acc = 0, idx = 0;
       for (let i = 0; i < 4; i++) { if (acc + freqs[i] >= n / 2) { idx = i; break; } acc += freqs[i]; }
       const me = edges[idx] + ((n / 2 - acc) / freqs[idx]) * 2;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const maxF = Math.max(...freqs, 1);
       const padL = 60, padR = 40, baseY = h - 48, chartH = h - 105;
       const bw = (w - padL - padR) / 4;
@@ -14230,7 +14570,7 @@
     function drawCarbon11(w, h) {
       const p = state.params;
       const age = -p.T * Math.log2(p.pct / 100);
-      ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fffbeb');
       const padL = 56, padR = 32, padT = 36, padB = 46;
       const gw = w - padL - padR, gh = h - padT - padB;
       const maxT = 22000;
@@ -14265,7 +14605,7 @@
       const maxX = 110;
       const cFn = x => p.a * x * x + p.b * x + p.c;
       const maxY = cFn(maxX) * 1.1;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const padL = 56, padR = 30, padT = 34, padB = 44;
       const tx = x => padL + (x / maxX) * (w - padL - padR);
       const ty = y => h - padB - (y / maxY) * (h - padT - padB);
@@ -14299,7 +14639,7 @@
       const maxT = Math.max(12, tMax * 4);
       const tCur = (state.simTime * 1.6) % maxT;
       const cCur = (p.a * tCur) / (tCur * tCur + p.b);
-      ctx.fillStyle = '#fff1f2'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fff1f2');
       const padL = 56, padR = 30, padT = 36, padB = 44;
       const tx = t => padL + (t / maxT) * (w - padL - padR);
       const ty = c => h - padB - (c / (cMax * 1.18)) * (h - padT - padB);
@@ -14330,7 +14670,7 @@
     function drawDrone12(w, h) {
       const p = state.params;
       const dist = Math.hypot(p.bx, p.by, p.bz);
-      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0f9ff');
       const ox = w * 0.36, oy = h * 0.72, sc = Math.min(w, h) / 210;
       const proj = (x, y, z) => [ox + (y - x * 0.55) * sc, oy + (x * 0.35 - z) * sc];
       // Axes Oxyz
@@ -14366,7 +14706,7 @@
     function drawWifi12(w, h) {
       const p = state.params;
       const sA = p.jitterA * 0.82, sB = p.jitterB * 0.82;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const padL = 52, padR = 26, midY = h * 0.52;
       const drawWave = (col, jit, yOff, name) => {
         ctx.strokeStyle = col; ctx.lineWidth = 2.8; ctx.beginPath();
@@ -14392,7 +14732,7 @@
     function drawArch12(w, h) {
       const p = state.params;
       const area = (4 / 3) * p.halfW * p.height;
-      ctx.fillStyle = '#eff6ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#eff6ff');
       const baseY = h - 44, cx = w * 0.5;
       const scX = (w * 0.36) / p.halfW, scY = (h * 0.68) / p.height;
       const sweep = Math.min(1, ((state.simTime * 0.35) % 1.35));
@@ -14428,7 +14768,7 @@
       const p = state.params;
       const num = Math.abs(p.mx + 2 * p.my + 2 * p.mz - 12);
       const dist = num / 3;
-      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0f9ff');
       // Tilted mountain plane (P)
       ctx.fillStyle = 'rgba(16, 185, 129, 0.28)'; ctx.strokeStyle = '#047857'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(w * 0.14, h * 0.82); ctx.lineTo(w * 0.84, h * 0.64); ctx.lineTo(w * 0.72, h * 0.90); ctx.lineTo(w * 0.08, h * 0.92); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -14457,7 +14797,7 @@
       const pb = p.prev / 100, sens = p.sens / 100, fpr = p.fpr / 100;
       const tp = pb * sens, fp = (1 - pb) * fpr, pPos = tp + fp;
       const bayes = pPos > 0 ? tp / pPos : 0;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const sx = w * 0.12, sy = h * 0.50;
       const m1x = w * 0.42, m1y = h * 0.28, m2y = h * 0.72;
       const e1x = w * 0.76, e1y = h * 0.22, e2y = h * 0.66;
@@ -14496,7 +14836,7 @@
     function drawClub10(w, h) {
       const p = state.params;
       const ab = Math.min(p.nAB, p.nA, p.nB), oA = p.nA - ab, oB = p.nB - ab, union = p.nA + p.nB - ab;
-      ctx.fillStyle = '#fefce8'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fefce8');
       const r = Math.min(w, h) * 0.30, cy = h * 0.52, cx1 = w * 0.41, cx2 = w * 0.59;
       const pulse = 1 + 0.02 * Math.sin(state.simTime * 2.5);
       ctx.fillStyle = 'rgba(79,70,229,0.22)'; ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 3;
@@ -14522,7 +14862,7 @@
       const p = state.params;
       const rad = p.angA * Math.PI / 180;
       const bc = Math.sqrt(p.ab*p.ab + p.ac*p.ac - 2*p.ab*p.ac*Math.cos(rad));
-      ctx.fillStyle = '#ecfdf5'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#ecfdf5');
       const ax = w * 0.20, ay = h * 0.78;
       const sc = Math.min(w * 0.55, h * 0.68) / Math.max(p.ab, p.ac, bc, 100);
       const bx = ax + p.ab * sc, by = ay;
@@ -14550,7 +14890,7 @@
       const p = state.params;
       const rad = p.alpha * Math.PI / 180;
       const f = Math.sqrt(p.f1*p.f1 + p.f2*p.f2 + 2*p.f1*p.f2*Math.cos(rad));
-      ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fffbeb');
       const ox = w * 0.24, oy = h * 0.72;
       const sc = Math.min(w * 0.48, h * 0.52) / Math.max(f, 500);
       const x1 = ox + p.f1 * sc, y1 = oy;
@@ -14607,7 +14947,7 @@
       }
       ctx.stroke();
       ctx.fillStyle = '#b91c1c'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText(`Cáp tại x=${xC}m: y = ${yC.toFixed(2)} m`, cx + xC*scX + 8, baseY - yC*scY - 6);
+      ctx.fillText(`Cáp tại x=${xC} m: y = ${yC.toFixed(2)} m`, cx + xC*scX + 8, baseY - yC*scY - 6);
       setTelemetry([
         { label: 'Nhịp cầu (2L)', value: `${2*p.halfL} m`, color: 'text-slate-700' },
         { label: 'Chiều cao tháp H', value: `${p.H} m`, color: 'text-indigo-600' },
@@ -14708,7 +15048,7 @@
     function drawPendulum11(w, h) {
       const p = state.params;
       const ang = (p.amp * Math.PI / 180) * Math.cos((Math.PI * state.simTime) / p.T0);
-      ctx.fillStyle = '#fefce8'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fefce8');
       const px = w * 0.5, py = 36, len = h * 0.68;
       const bx = px + len * Math.sin(ang), by = py + len * Math.cos(ang);
       ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2;
@@ -14727,7 +15067,7 @@
     function drawSavings11(w, h) {
       const p = state.params;
       const un = p.u1 + (p.n - 1) * p.d, sn = (p.n * (p.u1 + un)) / 2;
-      ctx.fillStyle = '#fff1f2'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fff1f2');
       const padL = 50, padR = 30, baseY = h - 42, maxH = h - 90;
       const bw = (w - padL - padR) / p.n;
       const curM = Math.min(p.n, Math.floor((state.simTime * 2) % (p.n + 2)));
@@ -14753,7 +15093,7 @@
       const n = fs.reduce((a,b)=>a+b,0);
       const qVal = (r) => { let acc=0; for(let i=0;i<4;i++){ if(acc+fs[i]>=r*n){ return ed[i]+((r*n-acc)/fs[i])*5; } acc+=fs[i]; } return 170; };
       const q1 = qVal(0.25), q2 = qVal(0.5), q3 = qVal(0.75);
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const padL = 54, padR = 34, baseY = h - 46, maxF = Math.max(...fs, 1), ch = h - 105;
       const bw = (w - padL - padR) / 4;
       fs.forEach((f, i) => {
@@ -14779,7 +15119,7 @@
     function drawTent11(w, h) {
       const p = state.params;
       const hCut = Math.min(p.hCut, p.H), k = hCut / p.H, sCut = p.a * p.a * k * k;
-      ctx.fillStyle = '#f0fdf4'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0fdf4');
       const sx = w * 0.5, sy = 44, baseY = h - 46;
       const bw = Math.min(260, w * 0.52);
       const pts = [[sx - bw*0.5, baseY], [sx + bw*0.5, baseY], [sx + bw*0.35, baseY - 38], [sx - bw*0.35, baseY - 38]];
@@ -14803,7 +15143,7 @@
     function drawZeno11(w, h) {
       const p = state.params;
       const q = 1 / p.ratio, total = p.d0 / (1 - q);
-      ctx.fillStyle = '#f0fdf4'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0fdf4');
       const padL = 46, padR = 46, trackY = h * 0.56, len = w - padL - padR;
       const prog = Math.min(1, (state.simTime * 0.28) % 1.25);
       const xAch = padL + (total * prog / total) * len;
@@ -14850,7 +15190,7 @@
       const p = state.params;
       const ph = Math.max(0, Math.min(14, p.expN - Math.log10(p.coeffA)));
       const hue = (ph / 14) * 270;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       // pH spectrum bar
       const bx = 40, bw = w - 80, by = h * 0.68, bh = 28;
       const grad = ctx.createLinearGradient(bx, 0, bx + bw, 0);
@@ -14876,7 +15216,7 @@
     function drawRamp11(w, h) {
       const p = state.params;
       const rad = p.angle * Math.PI / 180, L = p.hStep / Math.sin(rad), base = p.hStep / Math.tan(rad);
-      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0f9ff');
       const gx = 60, gy = h - 50, rw = w - 140;
       const rh = Math.min(h * 0.56, rw * Math.tan(rad) * 2.2);
       ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + rw, gy); ctx.lineTo(gx + rw, gy - rh); ctx.closePath(); ctx.fill();
@@ -14900,7 +15240,7 @@
       const rOpt = Math.cbrt(p.vol / (2 * Math.PI)), hCur = p.vol / (Math.PI * p.rCur * p.rCur);
       const sCur = 2 * Math.PI * p.rCur * p.rCur + (2 * p.vol) / p.rCur;
       const sMin = 2 * Math.PI * rOpt * rOpt + (2 * p.vol) / rOpt;
-      ctx.fillStyle = '#fff1f2'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fff1f2');
       // Cylinder can on left
       const sc = 12, cw = Math.min(130, p.rCur * 2 * sc), ch = Math.min(h - 90, hCur * sc);
       const cx = w * 0.24, cy = h * 0.54;
@@ -14932,7 +15272,7 @@
     function drawTension12(w, h) {
       const p = state.params;
       const rad = p.alpha * Math.PI / 180, T = p.P / (3 * Math.cos(rad));
-      ctx.fillStyle = '#fefce8'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fefce8');
       const tx = w * 0.5, ty = 32, len = h * 0.48;
       const spread = Math.sin(rad) * 140;
       const ly = ty + Math.cos(rad) * len;
@@ -14957,7 +15297,7 @@
       const p = state.params;
       const R = p.wet - p.dry, q1 = p.dry + 0.18 * R, q3 = p.dry + 0.72 * R;
       const curve = [0.08, 0.0, 0.12, 0.25, 0.55, 0.78, 0.92, 1.0, 0.88, 0.65, 0.35, 0.15];
-      ctx.fillStyle = '#eff6ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#eff6ff');
       const padL = 44, padR = 24, baseY = h - 40, ch = h - 84, bw = (w - padL - padR) / 12;
       curve.forEach((c, i) => {
         const val = p.dry + c * R;
@@ -15174,7 +15514,7 @@
       const p = state.params;
       const pA = p.shareA/100, pB = 1 - pA, eA = p.errA/100, eB = p.errB/100;
       const pErr = pA*eA + pB*eB, bayesA = (pA*eA)/pErr;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const sx = w * 0.12, sy = h * 0.5, mx = w * 0.44, ex = w * 0.76;
       const line = (x1,y1,x2,y2,c,lb) => {
         ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
@@ -15201,7 +15541,7 @@
     function drawMenhde10(w, h) {
       const p = state.params;
       const P = (p.nVal % 6 === 0), Q = (p.nVal % 3 === 0), imp = (!P) || Q;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const box = (x, y, bw, bh, col, bg, title, val) => {
         ctx.fillStyle = bg; ctx.strokeStyle = col; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.roundRect(x, y, bw, bh, 14); ctx.fill(); ctx.stroke();
@@ -15222,7 +15562,7 @@
     function drawDiet10(w, h) {
       const p = state.params;
       const kcal = 200*p.xMeat + 150*p.yRice, ok = kcal >= p.targetE;
-      ctx.fillStyle = '#f0fdf4'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0fdf4');
       const padL = 54, padB = 42, padT = 28, padR = 28, maxAx = 6;
       const tx = x => padL + (x/maxAx)*(w-padL-padR), ty = y => h - padB - (y/maxAx)*(h-padT-padB);
       const xInt = p.targetE / 200, yInt = p.targetE / 150;
@@ -15245,7 +15585,7 @@
     function drawTrig10(w, h) {
       const p = state.params;
       const rad = p.alpha * Math.PI / 180, s = Math.sin(rad), c = Math.cos(rad);
-      ctx.fillStyle = '#eff6ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#eff6ff');
       const cx = w * 0.5, cy = h * 0.78, R = Math.min(w * 0.36, h * 0.62);
       ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI, 0); ctx.stroke();
@@ -15286,7 +15626,7 @@
     function drawWork10(w, h) {
       const p = state.params;
       const A = p.F * p.d * Math.cos(p.alpha * Math.PI / 180);
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const gy = h - 54;
       ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(24, gy); ctx.lineTo(w-24, gy); ctx.stroke();
       const prog = (state.simTime * 0.25) % 1;
@@ -15306,7 +15646,7 @@
     function drawApprox10(w, h) {
       const p = state.params;
       const r1 = (p.d1 / p.a1) * 100, r2 = (p.d2 / p.a2) * 100, maxR = Math.max(r1, r2, 1);
-      ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fffbeb');
       const drawBar = (y, val, col, lbl) => {
         const bw = (val / maxR) * (w * 0.56);
         ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(w*0.26, y, Math.max(12, bw), 36, 10); ctx.fill();
@@ -15327,7 +15667,7 @@
       const p = state.params;
       const costFn = x => x <= 10 ? 6*x : (x <= 20 ? 60 + 7.5*(x-10) : 135 + 9*(x-20));
       const curC = costFn(p.vol);
-      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0f9ff');
       const padL = 56, padB = 42, padT = 30, padR = 30;
       const tx = x => padL + (x/35)*(w-padL-padR), ty = y => h - padB - (y/280)*(h-padT-padB);
       ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
@@ -15396,7 +15736,7 @@
     function drawAngle11(w, h) {
       const p = state.params;
       const rad = (-6 * p.mins) * Math.PI / 180, arc = p.R * Math.abs(rad);
-      ctx.fillStyle = '#fefce8'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fefce8');
       const cx = w*0.5, cy = h*0.5, rPx = Math.min(w, h)*0.36;
       ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, Math.PI*2); ctx.fill(); ctx.stroke();
@@ -15416,7 +15756,7 @@
     function drawAddform11(w, h) {
       const p = state.params;
       const phi = p.phiDeg * Math.PI / 180, amp = 2 * Math.cos(phi / 2);
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const midY = h * 0.5, scY = h * 0.18;
       const plot = (fn, col, lw) => {
         ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
@@ -15441,7 +15781,7 @@
     function drawSeq11(w, h) {
       const p = state.params;
       const f = [1, 1]; for (let i = 2; i < p.n; i++) f.push(f[i-1] + f[i-2]);
-      ctx.fillStyle = '#fefce8'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fefce8');
       const padL = 44, padR = 24, baseY = h - 42, maxV = f[f.length-1], bw = (w - padL - padR) / f.length;
       f.forEach((v, i) => {
         const bh = Math.max(8, (v / maxV) * (h - 90));
@@ -15461,7 +15801,7 @@
     function drawSpace11(w, h) {
       const p = state.params;
       const wobble = p.dz > 0 ? Math.sin(state.simTime * 6) * p.dz * 3 : 0;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const gy = h - 46;
       ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(30, gy); ctx.lineTo(w-30, gy); ctx.stroke();
       // Left: 3-leg stool (stable)
@@ -15478,7 +15818,7 @@
         ctx.beginPath(); ctx.moveTo(dx*0.7, 6); ctx.lineTo(dx, 110 - (idx===3 ? p.dz*12 : 0)); ctx.stroke();
       });
       ctx.restore();
-      ctx.fillStyle = p.dz > 0 ? '#be123c' : '#1d4ed8'; ctx.fillText(p.dz > 0 ? `Ghế 4 chân (lệch ${p.dz}cm): CẬP KÊNH!` : 'Ghế 4 chân đồng phẳng', rx, gy + 24);
+      ctx.fillStyle = p.dz > 0 ? '#be123c' : '#1d4ed8'; ctx.fillText(p.dz > 0 ? `Ghế 4 chân (lệch ${p.dz} cm): CẬP KÊNH!` : 'Ghế 4 chân đồng phẳng', rx, gy + 24);
       setTelemetry([
         { label: 'Số chân tối thiểu', value: '3 chân', color: 'text-emerald-600' },
         { label: 'Độ lệch chân 4 (Δz)', value: `${p.dz} cm`, color: 'text-rose-600' },
@@ -15490,7 +15830,7 @@
     function drawLimit11(w, h) {
       const p = state.params;
       const cur = p.Tp + (p.T0 - p.Tp) * Math.exp(-0.08 * p.tMin);
-      ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fffbeb');
       const padL = 52, padB = 42, padT = 30, padR = 28;
       const tx = t => padL + (t/60)*(w-padL-padR), ty = y => h - padB - (y/105)*(h-padT-padB);
       ctx.strokeStyle = '#059669'; ctx.setLineDash([6,4]); ctx.lineWidth = 2;
@@ -15532,7 +15872,7 @@
     function drawDihedral11(w, h) {
       const p = state.params;
       const rad = p.phi * Math.PI / 180, chord = 2 * p.wDoor * Math.sin(rad / 2);
-      ctx.fillStyle = '#fefce8'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fefce8');
       const ox = w * 0.35, oy = h * 0.72, len = Math.min(w*0.38, h*0.52) * p.wDoor;
       ctx.strokeStyle = '#475569'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + len, oy); ctx.stroke();
       const dx = ox + len * Math.cos(rad), dy = oy - len * Math.sin(rad);
@@ -15550,7 +15890,7 @@
     function drawAccel11(w, h) {
       const p = state.params;
       const s = p.a*p.tCur**3 + p.b*p.tCur**2, v = 3*p.a*p.tCur**2 + 2*p.b*p.tCur, acc = 6*p.a*p.tCur + 2*p.b;
-      ctx.fillStyle = '#eff6ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#eff6ff');
       const trackY = h * 0.74;
       ctx.strokeStyle = '#334155'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(24, trackY); ctx.lineTo(w-24, trackY); ctx.stroke();
       const tAnim = (state.simTime * 1.5) % p.tCur;
@@ -15570,7 +15910,7 @@
     function drawAsymp12(w, h) {
       const p = state.params;
       const avg = p.aUnit + p.Ffix / p.xQty;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const padL = 54, padB = 42, padT = 30, padR = 28, maxY = p.aUnit + p.Ffix/5 + 4;
       const tx = x => padL + (x/100)*(w-padL-padR), ty = y => h - padB - (y/maxY)*(h-padT-padB);
       ctx.strokeStyle = '#059669'; ctx.setLineDash([6,4]); ctx.lineWidth = 2;
@@ -15595,7 +15935,7 @@
       const xOpt = (p.b + Math.sqrt(p.b*p.b + 3*p.c)) / 3;
       const pMax = -(xOpt**3) + p.b*xOpt**2 + p.c*xOpt;
       const maxX = xOpt * 1.8;
-      ctx.fillStyle = '#f0fdf4'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0fdf4');
       const padL = 54, padB = 42, padT = 30, padR = 28;
       const tx = x => padL + (x/maxX)*(w-padL-padR), ty = y => h - padB - Math.max(0, y/(pMax*1.15))*(h-padT-padB);
       ctx.strokeStyle = '#059669'; ctx.lineWidth = 3; ctx.beginPath();
@@ -15636,7 +15976,7 @@
     function drawSalary12(w, h) {
       const p = state.params;
       const iqr = p.q3 - p.q1, fence = p.q3 + 1.5*iqr, isOut = p.boss > fence;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const maxX = Math.max(65, p.boss + 5), padL = 40, padR = 40, cy = h * 0.52;
       const tx = v => padL + (v/maxX)*(w-padL-padR);
       // Box Q1 -> Q3
@@ -15679,7 +16019,7 @@
       const p = state.params;
       const exact = (p.b**3) / 3, dx = p.b / p.nRect;
       let rSum = 0;
-      ctx.fillStyle = '#eff6ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#eff6ff');
       const padL = 50, padB = 42, padT = 30, padR = 30, maxY = p.b*p.b*1.1;
       const tx = x => padL + (x/p.b)*(w-padL-padR), ty = y => h - padB - (y/maxY)*(h-padT-padB);
       for (let i = 0; i < p.nRect; i++) {
@@ -15705,7 +16045,7 @@
     function drawLine3d12(w, h) {
       const p = state.params;
       const mx = 10 + p.vx*p.tFly, my = 20 + p.vy*p.tFly, mz = 5 + p.vz*p.tFly;
-      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0f9ff');
       const tAnim = (state.simTime * 1.4) % p.tFly;
       const sx = w*0.18, sy = h*0.76, ex = w*0.80, ey = h*0.24;
       ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3; ctx.setLineDash([6,4]);
@@ -15754,7 +16094,7 @@
       if (xI >= 0 && yI >= 0) verts.push([xI, yI]);
       let best = verts[0], bestS = -1;
       verts.forEach(v => { const s = 5*v[0]+7*v[1]; if (s>bestS){bestS=s;best=v;} });
-      ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fffbeb');
       const padL = 52, padB = 42, padT = 28, padR = 28, maxAx = 36;
       const tx = x => padL + (x/maxAx)*(w-padL-padR), ty = y => h - padB - (y/maxAx)*(h-padT-padB);
       ctx.fillStyle = 'rgba(245,158,11,0.28)'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.5;
@@ -15768,7 +16108,7 @@
       setTelemetry([
         { label: 'Bánh chưng x', value: `${best[0].toFixed(1)}`, color: 'text-emerald-600' },
         { label: 'Bánh ống y', value: `${best[1].toFixed(1)}`, color: 'text-amber-600' },
-        { label: 'Gạo / Thịt', value: `${p.rice}kg / ${p.meat}kg`, color: 'text-slate-700' },
+        { label: 'Gạo / Thịt', value: `${p.rice} kg / ${p.meat}kg`, color: 'text-slate-700' },
         { label: 'Điểm Max', value: `${bestS.toFixed(1)} đ`, color: 'text-rose-600' }
       ]);
     }
@@ -15777,7 +16117,7 @@
       const p = state.params;
       const angC = 180 - p.angA - p.angB, sinC = Math.sin(angC*Math.PI/180);
       const ac = p.baseC * Math.sin(p.angB*Math.PI/180)/sinC, bc = p.baseC * Math.sin(p.angA*Math.PI/180)/sinC;
-      ctx.fillStyle = '#ecfdf5'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#ecfdf5');
       const ax = w*0.20, ay = h*0.80, bx = w*0.80, by = ay;
       const sc = (bx - ax) / p.baseC;
       const cx = ax + ac*sc*Math.cos(p.angA*Math.PI/180), cy = Math.max(36, ay - ac*sc*Math.sin(p.angA*Math.PI/180));
@@ -15796,7 +16136,7 @@
     function drawLand10(w, h) {
       const p = state.params;
       const valid = (p.a+p.b>p.c)&&(p.a+p.c>p.b)&&(p.b+p.c>p.a);
-      ctx.fillStyle = '#fefce8'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fefce8');
       let area = 0, s = (p.a+p.b+p.c)/2;
       if (valid) {
         area = Math.sqrt(s*(s-p.a)*(s-p.b)*(s-p.c));
@@ -15861,12 +16201,41 @@
     function drawCircle10(w, h) {
       const p = state.params;
       const d = Math.hypot(p.mx, p.my), ok = d <= p.R;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
-      const cx = w*0.5, cy = h*0.5, sc = Math.min(w, h)*0.36 / Math.max(p.R, d, 50);
-      ctx.fillStyle = ok ? 'rgba(16,185,129,0.2)' : 'rgba(244,63,94,0.16)';
+      const tAnim = (state.animTime || 0);
+      drawStudioBackdrop(w, h, '#f0f9ff');
+      const cx = w*0.5, cy = h*0.52, sc = Math.min(w, h)*0.34 / Math.max(p.R, d, 50);
+      // Coordinate axes
+      ctx.save();
+      ctx.strokeStyle = 'rgba(71,85,105,0.45)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(w*0.1, cy); ctx.lineTo(w*0.9, cy); ctx.moveTo(cx, h*0.1); ctx.lineTo(cx, h*0.9); ctx.stroke();
+      // Animated radar/Wi-Fi pulse rings
+      const pulse = (tAnim * 0.7) % 1;
+      ctx.strokeStyle = ok ? `rgba(16,185,129,${0.55*(1-pulse)})` : `rgba(244,63,94,${0.55*(1-pulse)})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, p.R * sc * pulse, 0, Math.PI*2); ctx.stroke();
+      // Coverage circle with soft radial gradient
+      const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, p.R*sc);
+      cg.addColorStop(0, ok ? 'rgba(16,185,129,0.28)' : 'rgba(244,63,94,0.22)');
+      cg.addColorStop(1, ok ? 'rgba(16,185,129,0.06)' : 'rgba(244,63,94,0.05)');
+      ctx.fillStyle = cg;
       ctx.strokeStyle = ok ? '#059669' : '#e11d48'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(cx, cy, p.R*sc, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(cx + p.mx*sc, cy - p.my*sc, 7, 0, Math.PI*2); ctx.fill();
+      // Segment IM
+      const mx = cx + p.mx*sc, my = cy - p.my*sc;
+      ctx.setLineDash([6, 4]); ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(mx, my); ctx.stroke();
+      ctx.setLineDash([]);
+      // Center router I & point M
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(mx, my, 8, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(`I(0; 0) • R = ${p.R} m`, cx + 10, cy + 16);
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillText(`M(${p.mx}; ${p.my}) • IM = ${d.toFixed(1)} m`, mx + 12, my - 8);
+      ctx.fillStyle = ok ? '#059669' : '#e11d48'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(ok ? `✅ IM = ${d.toFixed(1)} m ≤ ${p.R} m → Bắt được sóng Wi-Fi` : `❌ IM = ${d.toFixed(1)} m > ${p.R} m → Ngoài vùng phủ sóng`, cx, h*0.1);
+      ctx.restore();
       setTelemetry([
         { label: 'Bán kính R', value: `${p.R} m`, color: 'text-sky-600' },
         { label: 'Vị trí M', value: `(${p.mx}; ${p.my})`, color: 'text-indigo-600' },
@@ -15878,7 +16247,7 @@
     function drawCommittee10(w, h) {
       const p = state.params;
       const c1 = nCr(p.m, p.k1), c2 = nCr(p.f, p.k2), tot = c1 * c2;
-      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0f9ff');
       const drawGroup = (y, cnt, pick, col, lbl) => {
         ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(lbl, 36, y - 16);
         for (let i = 0; i < cnt; i++) {
@@ -15898,7 +16267,7 @@
 
     function drawCoin10(w, h) {
       const p = state.params;
-      ctx.fillStyle = '#fefce8'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fefce8');
       const padL = 50, padB = 40, padT = 30, padR = 26;
       const tx = n => padL + (n/p.nToss)*(w-padL-padR), ty = f => h - padB - f*(h-padT-padB);
       ctx.strokeStyle = '#059669'; ctx.setLineDash([6,4]); ctx.lineWidth = 2;
@@ -15923,7 +16292,7 @@
     function drawDaylight11(w, h) {
       const p = state.params;
       const hrs = p.amp * Math.sin((2*Math.PI/365)*(p.dayT - 80)) + 12;
-      ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fffbeb');
       const padL = 50, padB = 40, padT = 30, padR = 26;
       const tx = t => padL + (t/365)*(w-padL-padR), ty = y => h - padB - ((y-6)/12)*(h-padT-padB);
       ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; ctx.beginPath();
@@ -15963,7 +16332,7 @@
     function drawChess11(w, h) {
       const p = state.params;
       const sn = Math.pow(2, p.cells) - 1;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const cell = Math.min((h-60)/4, (w-80)/8);
       const gx = (w - cell*8)/2, gy = (h - cell*4)/2;
       for (let i = 0; i < 32; i++) {
@@ -15984,15 +16353,44 @@
 
     function drawHouse11(w, h) {
       const p = state.params;
-      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
-      const rad = p.pitch*Math.PI/180, rh = Math.tan(rad)*90;
-      const ox = w*0.26, oy = h*0.64, dx = 180, dy = -44;
-      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(ox+90, oy-rh); ctx.lineTo(ox+90+dx, oy-rh+dy); ctx.stroke();
-      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox+dx, oy+dy); ctx.moveTo(ox+180, oy); ctx.lineTo(ox+180+dx, oy+dy); ctx.stroke();
-      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox+90, oy-rh); ctx.lineTo(ox+180, oy); ctx.stroke();
+      drawSkyAndGround(w, h, 0.78);
+      const rad = p.pitch*Math.PI/180, rh = Math.tan(rad)*95;
+      const ox = w*0.24, oy = h*0.62, bw = 190, bh = h*0.16, dx = 185, dy = -48;
+      ctx.save();
+      // House body (front + side wall)
+      ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+      ctx.fillRect(ox + 12, oy, bw - 24, bh); ctx.strokeRect(ox + 12, oy, bw - 24, bh);
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.moveTo(ox + bw - 12, oy); ctx.lineTo(ox + bw - 12 + dx, oy + dy);
+      ctx.lineTo(ox + bw - 12 + dx, oy + bh + dy); ctx.lineTo(ox + bw - 12, oy + bh);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Roof plane (P) shaded
+      const rg = ctx.createLinearGradient(ox + bw/2, oy - rh, ox + bw + dx, oy);
+      rg.addColorStop(0, '#f97316'); rg.addColorStop(1, '#ea580c');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(ox + bw/2, oy - rh); ctx.lineTo(ox + bw/2 + dx, oy - rh + dy);
+      ctx.lineTo(ox + bw + dx, oy + dy); ctx.lineTo(ox + bw, oy);
+      ctx.closePath(); ctx.fill();
+      // Front gable triangle
+      ctx.fillStyle = '#fed7aa'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + bw/2, oy - rh); ctx.lineTo(ox + bw, oy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Highlight 3 parallel lines: ridge d (red) and eaves a, b (blue)
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(ox + bw/2, oy - rh); ctx.lineTo(ox + bw/2 + dx, oy - rh + dy); ctx.stroke();
+      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy); ctx.lineTo(ox + dx, oy + dy);
+      ctx.moveTo(ox + bw, oy); ctx.lineTo(ox + bw + dx, oy + dy);
+      ctx.stroke();
+      // Crisp labels
+      ctx.fillStyle = '#b91c1c'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('Đường nóc d = (P) ∩ (Q)', ox + bw/2 + dx*0.35, oy - rh + dy*0.35 - 12);
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillText('Mép mái b (b ∥ a ∥ d)', ox + bw + dx*0.45 + 8, oy + dy*0.45 + 16);
+      ctx.fillText('Mép mái a', ox - 72, oy + 4);
+      ctx.restore();
       setTelemetry([
         { label: 'Đường nóc d', value: 'Giao tuyến (P)∩(Q)', color: 'text-rose-600' },
         { label: 'Hai mép mái', value: 'a ∥ b', color: 'text-blue-600' },
@@ -16004,7 +16402,7 @@
     function drawDrugSteady11(w, h) {
       const p = state.params;
       const q = 1 - p.clearPct/100, lim = p.dose / (1 - q);
-      ctx.fillStyle = '#fff1f2'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fff1f2');
       const padL = 52, padB = 42, padT = 30, padR = 28;
       const tx = d => padL + (d/15)*(w-padL-padR), ty = y => h - padB - (y/(lim*1.15))*(h-padT-padB);
       ctx.strokeStyle = '#059669'; ctx.setLineDash([6,4]); ctx.lineWidth = 2;
@@ -16027,7 +16425,7 @@
     function drawPop11(w, h) {
       const p = state.params;
       const r = p.rate/100, pt = p.p0*Math.exp(r*p.years), t2 = Math.log(2)/r;
-      ctx.fillStyle = '#f0fdf4'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0fdf4');
       const padL = 54, padB = 42, padT = 30, padR = 28, maxY = p.p0*Math.exp(r*50)*1.05;
       const tx = t => padL + (t/50)*(w-padL-padR), ty = y => h - padB - (y/maxY)*(h-padT-padB);
       ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 3; ctx.beginPath();
@@ -16048,7 +16446,7 @@
     function drawRoom11(w, h) {
       const p = state.params;
       const dBase = Math.hypot(p.a, p.b), d3d = Math.hypot(p.a, p.b, p.c), ang = Math.atan2(p.c, dBase)*180/Math.PI;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const ox = w*0.28, oy = h*0.74, sc = 28;
       const proj = (x,y,z) => [ox + (x + y*0.55)*sc, oy - (z + y*0.35)*sc];
       const p000 = proj(0,0,0), p100 = proj(p.a,0,0), p110 = proj(p.a,p.b,0), p010 = proj(0,p.b,0);
@@ -16069,7 +16467,7 @@
     function drawDisease11(w, h) {
       const p = state.params;
       const a = p.p1/100, b = p.p2/100, pOk = 1 - (1-a)*(1-b);
-      ctx.fillStyle = '#fff1f2'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fff1f2');
       const box = (x, y, col, txt, val) => {
         ctx.fillStyle = '#ffffff'; ctx.strokeStyle = col; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.roundRect(x, y, 160, 82, 14); ctx.fill(); ctx.stroke();
@@ -16107,11 +16505,61 @@
     function drawGutter12(w, h) {
       const p = state.params;
       const xC = Math.min(p.xFold, p.W/2 - 1), base = p.W - 2*xC, sCur = xC*base, sMax = (p.W/4)*(p.W/2);
-      ctx.fillStyle = '#eff6ff'; ctx.fillRect(0, 0, w, h);
-      const sc = 4.2, bw = base*sc, bh = xC*sc, cx = w*0.5, gy = h*0.72;
-      ctx.fillStyle = 'rgba(56,189,248,0.45)'; ctx.fillRect(cx - bw/2, gy - bh, bw, bh);
-      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(cx - bw/2, gy - bh); ctx.lineTo(cx - bw/2, gy); ctx.lineTo(cx + bw/2, gy); ctx.lineTo(cx + bw/2, gy - bh); ctx.stroke();
+      const tAnim = (state.animTime || 0);
+      drawStudioBackdrop(w, h, '#eff6ff');
+      const sc = Math.min(w * 0.55 / Math.max(p.W, 1), h * 0.45 / Math.max(p.W/2, 1));
+      const bw = base*sc, bh = xC*sc, cx = w*0.5, gy = h*0.74;
+      const ox = cx - bw/2, oy = gy - bh;
+      // 3D perspective depth extrusion of metal rain gutter
+      const dx = 48, dy = -26;
+      ctx.save();
+      // Back wall
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(ox + dx, oy + dy); ctx.lineTo(ox + dx, gy + dy);
+      ctx.lineTo(ox + bw + dx, gy + dy); ctx.lineTo(ox + bw + dx, oy + dy);
+      ctx.closePath(); ctx.fill();
+      // Animated water volume inside gutter
+      const wg = ctx.createLinearGradient(ox, oy, ox, gy);
+      wg.addColorStop(0, 'rgba(56,189,248,0.75)');
+      wg.addColorStop(1, 'rgba(2,132,199,0.85)');
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy + 6);
+      for (let k = 0; k <= 16; k++) {
+        const px = ox + (bw * k) / 16;
+        const py = oy + 6 + Math.sin(tAnim * 4 + k * 0.7) * 3;
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(ox + bw, gy); ctx.lineTo(ox, gy); ctx.closePath(); ctx.fill();
+      // Water top surface
+      ctx.fillStyle = 'rgba(125,211,252,0.55)';
+      ctx.beginPath();
+      ctx.moveTo(ox, oy + 6); ctx.lineTo(ox + dx, oy + dy + 6);
+      ctx.lineTo(ox + bw + dx, oy + dy + 6); ctx.lineTo(ox + bw, oy + 6);
+      ctx.closePath(); ctx.fill();
+      // Metallic gutter walls (front U-shape + 3D side rim)
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, gy); ctx.lineTo(ox + bw, gy); ctx.lineTo(ox + bw, oy); ctx.stroke();
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy); ctx.lineTo(ox + dx, oy + dy);
+      ctx.moveTo(ox + bw, oy); ctx.lineTo(ox + bw + dx, oy + dy);
+      ctx.moveTo(ox + bw, gy); ctx.lineTo(ox + bw + dx, gy + dy);
+      ctx.stroke();
+      // Dimension arrows & crisp labels
+      drawArrow(ox - 24, gy, ox - 24, oy, '#e11d48', 2);
+      drawArrow(ox, gy + 24, ox + bw, gy + 24, '#2563eb', 2);
+      ctx.fillStyle = '#be123c'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(`x = ${xC} cm`, ox - 32, (oy + gy)/2 + 4);
+      ctx.fillStyle = '#1d4ed8'; ctx.textAlign = 'center';
+      ctx.fillText(`Đáy = ${p.W} − 2x = ${base} cm`, cx, gy + 44);
+      // Optimal badge
+      const isOpt = Math.abs(xC - p.W/4) <= 1;
+      ctx.fillStyle = isOpt ? '#059669' : '#4f46e5';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText(isOpt ? `✨ TIẾT DIỆN CỰC ĐẠI: S = ${sCur.toFixed(0)} cm²` : `Tiết diện hiện tại: S = ${sCur.toFixed(0)} cm² (Tối đa: ${sMax.toFixed(0)} cm²)`, cx, h * 0.14);
+      ctx.restore();
       setTelemetry([
         { label: 'Mép gấp x', value: `${xC} cm`, color: 'text-indigo-600' },
         { label: 'Đáy máng', value: `${base} cm`, color: 'text-sky-600' },
@@ -16124,7 +16572,7 @@
       const p = state.params;
       const xOpt = Math.max(0, (50*p.rooms - 2*p.baseP)/200), rMax = (p.baseP+50*xOpt)*(p.rooms-2*xOpt);
       const rCur = (p.baseP+50*p.stepInc)*Math.max(0, p.rooms-2*p.stepInc);
-      ctx.fillStyle = '#fefce8'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fefce8');
       const padL = 54, padB = 42, padT = 30, padR = 28;
       const tx = x => padL + (x/18)*(w-padL-padR), ty = y => h - padB - (y/(rMax*1.15))*(h-padT-padB);
       ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3; ctx.beginPath();
@@ -16166,7 +16614,7 @@
 
     function drawBattery12(w, h) {
       const p = state.params;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const drawBell = (mu, sig, col, lbl, yLab) => {
         ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath();
         for (let i = 0; i <= 80; i++) {
@@ -16322,7 +16770,7 @@
     function drawPetal12(w, h) {
       const p = state.params;
       const S = (p.a*p.a)/3;
-      ctx.fillStyle = '#fdf2f8'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fdf2f8');
       const padL = 60, padB = 42, sz = Math.min(w - 120, h - 84);
       const tx = x => padL + (x/p.a)*sz, ty = y => h - padB - (y/p.a)*sz;
       ctx.fillStyle = 'rgba(236,72,153,0.35)'; ctx.strokeStyle = '#db2777'; ctx.lineWidth = 3;
@@ -16368,7 +16816,7 @@
       const p = state.params;
       const ps = p.spamPct/100, pks = p.kwSpam/100, pkh = p.kwHam/100;
       const pk = ps*pks + (1-ps)*pkh, bayes = (ps*pks)/pk;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const sx = w*0.12, sy = h*0.5, mx = w*0.44, ex = w*0.76;
       const ln = (x1,y1,x2,y2,c,lb) => {
         ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
@@ -16395,7 +16843,7 @@
       const onlyA = Math.max(0, p.nA - p.ab - p.ca + p.abc);
       const onlyB = Math.max(0, p.nB - p.ab - p.bc + p.abc);
       const onlyC = Math.max(0, p.nC - p.bc - p.ca + p.abc);
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const cx = w * 0.5, cy = h * 0.52, r = Math.min(w, h) * 0.25, d = r * 0.58;
       const pts = [
         { x: cx - d, y: cy - d*0.45, c: 'rgba(59,130,246,0.28)', s: '#2563eb', lbl: `Toán (${p.nA})`, only: onlyA, ox: -r*0.48, oy: -r*0.2 },
@@ -16428,7 +16876,7 @@
       const p = state.params;
       const k = Math.min(p.inter, p.nA, p.nB);
       const onlyA = p.nA - k, onlyB = p.nB - k, union = p.nA + p.nB - k, comp = Math.max(0, p.totalN - union);
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.setLineDash([6,4]);
       ctx.strokeRect(30, 28, w - 60, h - 74); ctx.setLineDash([]);
       ctx.fillStyle = '#475569'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
@@ -16460,7 +16908,7 @@
       addI(30,10,p.sugar, 1,1,p.water); addI(1,1,p.water, 1,4,p.flavor); addI(30,10,p.sugar, 1,4,p.flavor);
       let best = cands[0], maxP = -1;
       cands.forEach(v => { const s = 60*v[0]+80*v[1]; if (s > maxP) { maxP = s; best = v; } });
-      ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fffbeb');
       const ox = 62, oy = h - 52, sx = (w - 110)/14, sy = (h - 96)/12;
       ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(w - 30, oy); ctx.moveTo(ox, oy); ctx.lineTo(ox, 28); ctx.stroke();
@@ -16491,7 +16939,7 @@
           const c = 4*x + 3*y; if (c < bestC) { bestC = c; best = [x, y]; }
         }
       }
-      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0f9ff');
       const ox = 60, oy = h - 50, sx = (w - 110)/11, sy = (h - 90)/10;
       ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(w-30, oy); ctx.moveTo(ox, oy); ctx.lineTo(ox, 28); ctx.stroke();
@@ -16517,7 +16965,7 @@
       const p = state.params;
       const rad = p.angA * Math.PI / 180;
       const R = p.sideA / (2 * Math.sin(rad));
-      ctx.fillStyle = '#ecfdf5'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#ecfdf5');
       const cx = w*0.5, cy = h*0.52, rPx = Math.min(w,h)*0.34;
       ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, Math.PI*2);
       ctx.fillStyle = 'rgba(16,185,129,0.12)'; ctx.fill(); ctx.strokeStyle = '#059669'; ctx.lineWidth = 3; ctx.stroke();
@@ -16542,7 +16990,7 @@
       const p = state.params;
       const rad = p.alpha * Math.PI / 180;
       const T = p.weight / (2 * Math.sin(rad));
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const cx = w*0.5, cy = h*0.52, span = w*0.36;
       const topY = cy - span * Math.tan(Math.min(rad, 1.15)) * 0.45;
       ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
@@ -16569,7 +17017,7 @@
       const p = state.params;
       const dArr = [0.2, 2, 20], plArr = [1, 10, 100];
       const d = dArr[p.prec], pl = plArr[p.prec], rounded = Math.round(p.val / pl) * pl;
-      ctx.fillStyle = '#eff6ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#eff6ff');
       // Mountain silhouette
       ctx.beginPath(); ctx.moveTo(40, h-55); ctx.lineTo(w*0.5, 62); ctx.lineTo(w-40, h-55); ctx.closePath();
       ctx.fillStyle = '#93c5fd'; ctx.fill();
@@ -16591,7 +17039,7 @@
       const p = state.params;
       const sizes = [37, 38, 39, 40, 41, 42], freq = [8, 15, p.s39, p.s40, p.s41, 6];
       const maxF = Math.max(...freq), modeIdx = freq.indexOf(maxF);
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const pad = 55, bw = (w - 2*pad) / 6 - 12, maxH = h - 110;
       sizes.forEach((s, i) => {
         const bh = (freq[i] / Math.max(45, maxF)) * maxH;
@@ -16616,7 +17064,7 @@
       const p = state.params;
       const data = [12, 14, 15, 16, 17, 18, 19, 20, p.dayX];
       const q1 = 14.5, q2 = 17, q3 = 19.5, upper = 27, isOut = p.dayX > upper;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const mapX = (v) => 55 + ((v - 10) / 38) * (w - 110), cy = h * 0.52;
       ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(45, cy + 50); ctx.lineTo(w - 45, cy + 50); ctx.stroke();
@@ -16647,7 +17095,7 @@
       const p = state.params;
       const halfW = p.gateW / 2, a = p.gateH / (halfW * halfW);
       const yAtEdge = -a * Math.pow(p.truckW / 2, 2) + p.gateH, ok = yAtEdge > p.truckH;
-      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0f9ff');
       const cx = w*0.5, gy = h - 46, scale = Math.min((w-120)/12, (h-95)/9);
       ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(30, gy); ctx.lineTo(w-30, gy); ctx.stroke();
@@ -16678,7 +17126,7 @@
       const p = state.params;
       const xOpt = (200 + 5*p.cost)/10, maxL = (xOpt - p.cost)*(200 - 5*xOpt);
       const curL = Math.max(0, (p.price - p.cost)*(200 - 5*p.price));
-      ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fffbeb');
       const ox = 60, oy = h - 46, sx = (w - 110)/40, sy = (h - 95)/Math.max(1200, maxL*1.15);
       ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(w-30, oy); ctx.moveTo(ox, oy); ctx.lineTo(ox, 28); ctx.stroke();
@@ -16706,7 +17154,7 @@
       const n1 = Math.hypot(p.a1, p.b1) || 1, n2 = Math.hypot(p.a2, p.b2) || 1;
       const cosP = Math.min(1, Math.abs(p.a1*p.a2 + p.b1*p.b2)/(n1*n2));
       const deg = Math.acos(cosP)*180/Math.PI;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const cx = w*0.5, cy = h*0.5, L = Math.min(w,h)*0.42;
       const ang1 = Math.atan2(-p.a1, p.b1), ang2 = Math.atan2(-p.a2, p.b2);
       const drawRoad = (ang, col, lbl) => {
@@ -16781,7 +17229,7 @@
     function drawHandshake10(w, h) {
       const p = state.params;
       const matches = p.teams * (p.teams - 1) / 2;
-      ctx.fillStyle = '#ecfdf5'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#ecfdf5');
       const cx = w*0.5, cy = h*0.52, r = Math.min(w,h)*0.35;
       const pts = Array.from({length: p.teams}, (_, i) => {
         const a = -Math.PI/2 + (2*Math.PI*i)/p.teams;
@@ -16832,7 +17280,7 @@
       const p = state.params;
       const c3 = (n) => n*(n-1)*(n-2)/6;
       const omega = c3(12), nA = c3(p.good), prob = nA / omega;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const cols = 4, rows = 3, sp = 56, sx = w*0.5 - 1.5*sp, sy = h*0.44 - sp;
       for (let i = 0; i < 12; i++) {
         const x = sx + (i%cols)*sp, y = sy + Math.floor(i/cols)*sp;
@@ -16910,7 +17358,7 @@
     function drawPipes11(w, h) {
       const p = state.params;
       const un = p.u1 + p.rows - 1, Sn = p.rows*(p.u1 + un)/2;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const r = Math.min(12, (w - 80)/(2*un + 2), (h - 90)/(2*p.rows));
       for (let row = 0; row < p.rows; row++) {
         const cnt = p.u1 + row;
@@ -16936,7 +17384,7 @@
       const p = state.params;
       const fs = [p.f1, p.f2, p.f3, p.f4], lbls = ['[30;60)', '[60;90)', '[90;120)', '[120;150)'];
       const N = fs.reduce((a,b)=>a+b,0), mean = (45*p.f1+75*p.f2+105*p.f3+135*p.f4)/N;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const pad = 60, bw = (w - 2*pad)/4, maxF = Math.max(25, ...fs), maxH = h - 110;
       fs.forEach((v, i) => {
         const bh = (v/maxF)*maxH, x = pad + i*bw, y = h - 55 - bh;
@@ -16961,7 +17409,7 @@
       let idx = 0; for (let i = 1; i < 4; i++) if (m[i] > m[idx]) idx = i;
       const prev = idx>0?m[idx-1]:0, next = idx<3?m[idx+1]:0, den = (m[idx]-prev)+(m[idx]-next);
       const mo = idx + (den>0 ? (m[idx]-prev)/den : 0.5);
-      ctx.fillStyle = '#fff1f2'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fff1f2');
       const pad = 60, bw = (w - 2*pad)/4, maxF = Math.max(30, ...m), maxH = h - 110;
       m.forEach((v, i) => {
         const bh = (v/maxF)*maxH, x = pad + i*bw, y = h - 55 - bh;
@@ -16988,7 +17436,7 @@
       const fA = [4,10,14,p.goodA], fB = [6,12,14,p.goodB], c = [4.75,6.25,7.75,9.25];
       const mA = fA.reduce((s,v,i)=>s+v*c[i],0)/fA.reduce((a,b)=>a+b,0);
       const mB = fB.reduce((s,v,i)=>s+v*c[i],0)/fB.reduce((a,b)=>a+b,0);
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const lbls = ['[4;5.5)','[5.5;7)','[7;8.5)','[8.5;10]'], pad = 55, gw = (w-2*pad)/4, maxH = h-110;
       lbls.forEach((l, i) => {
         const x = pad + i*gw, bw = gw*0.36;
@@ -17011,7 +17459,7 @@
     function drawScaff11(w, h) {
       const p = state.params;
       const rad = p.openDeg*Math.PI/180, dist = p.width*Math.sin(rad);
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       // Wall plane (P)
       ctx.fillStyle = 'rgba(148,163,184,0.22)'; ctx.fillRect(w*0.18, 42, w*0.64, h-92);
       ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.strokeRect(w*0.18, 42, w*0.64, h-92);
@@ -17039,7 +17487,7 @@
       const p = state.params;
       const z = Math.min(p.cutZ, p.height - 0.5);
       const sBase = p.sideA*p.sideA*Math.sqrt(3)/4, ratio = z/p.height;
-      ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fffbeb');
       const cx = w*0.5, botY = h - 48, Hpx = Math.min(180, p.height*12), Wpx = Math.min(180, p.sideA*10);
       const topY = botY - Hpx, cutY = botY - Hpx*ratio;
       // Prism body
@@ -17062,7 +17510,7 @@
     function drawSalinity11(w, h) {
       const p = state.params;
       const ct = (25*p.c0*p.tMin)/(5000 + 25*p.tMin);
-      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0f9ff');
       const ox = 58, oy = h - 46, gw = w - 95, gh = h - 92;
       ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox+gw, oy); ctx.moveTo(ox, oy); ctx.lineTo(ox, 28); ctx.stroke();
@@ -17093,7 +17541,7 @@
     function drawNewtonCool11(w, h) {
       const p = state.params;
       const curT = 25 + (p.t0 - 25)*Math.exp(-p.kRate*p.tMin);
-      ctx.fillStyle = '#fff7ed'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fff7ed');
       const ox = 58, oy = h - 46, gw = w - 95, gh = h - 92;
       ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox+gw, oy); ctx.moveTo(ox, oy); ctx.lineTo(ox, 28); ctx.stroke();
@@ -17122,7 +17570,7 @@
       const p = state.params;
       const r = p.ratePct/100, pow = Math.pow(1+r, p.months);
       const M = p.loan*r*pow/(pow-1), totPay = M*p.months, totInt = totPay - p.loan;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const cx = w*0.35, cy = h*0.52, rad = Math.min(w,h)*0.3;
       const angLoan = (p.loan / totPay) * Math.PI * 2;
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, rad, -Math.PI/2, -Math.PI/2 + angLoan); ctx.closePath(); ctx.fillStyle = '#0284c7'; ctx.fill();
@@ -17143,7 +17591,7 @@
       const p = state.params;
       const rad = p.tiltDeg * Math.PI / 180;
       const offset = p.wallH * Math.tan(Math.abs(rad)) * 100;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const gy = h - 46, cx = w*0.5, wallPx = 180;
       ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(40, gy); ctx.lineTo(w-40, gy); ctx.stroke();
@@ -17184,7 +17632,7 @@
       setTelemetry([
         { label: 'Mặt cắt hình thang', value: `${sTrap.toFixed(1)} m²`, color: 'text-sky-600' },
         { label: 'Thể tích nước V', value: `${vol.toFixed(0)} m³`, color: 'text-emerald-600' },
-        { label: 'Độ sâu nông / sâu', value: `${p.h1}m / ${p.h2}m`, color: 'text-indigo-600' },
+        { label: 'Độ sâu nông / sâu', value: `${p.h1} m / ${p.h2}m`, color: 'text-indigo-600' },
         { label: 'Lượng nước (lít)', value: `${(vol*1000).toLocaleString('vi-VN')} L`, color: 'text-amber-600' }
       ]);
     }
@@ -17193,7 +17641,7 @@
       const p = state.params;
       const nA = Math.floor(p.maxN/2), nB = Math.floor(p.maxN/3), nAB = Math.floor(p.maxN/6);
       const pA = nA/p.maxN, pB = nB/p.maxN, pAB = nAB/p.maxN, indep = Math.abs(pAB - pA*pB) < 1e-9;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const cols = 6, spX = (w - 90)/cols, spY = 38;
       for (let i = 1; i <= p.maxN; i++) {
         const idx = i - 1, x = 55 + (idx%cols)*spX, y = 52 + Math.floor(idx/cols)*spY;
@@ -17216,7 +17664,7 @@
     function drawInterview11(w, h) {
       const p = state.params;
       const both = p.p1*p.p2, one = p.p1*(1-p.p2)+(1-p.p1)*p.p2, none = (1-p.p1)*(1-p.p2);
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const bars = [
         { lbl: 'Đậu cả 2 vòng', val: both, col: '#10b981' },
         { lbl: 'Chỉ đậu 1 vòng', val: one, col: '#f59e0b' },
@@ -17241,7 +17689,7 @@
     function drawCurrent11(w, h) {
       const p = state.params;
       const Q = p.coefA*p.t0*p.t0 + p.coefB*p.t0, I = 2*p.coefA*p.t0 + p.coefB;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const ox = 58, oy = h - 46, gw = w - 95, gh = h - 92;
       const maxQ = p.coefA*64 + p.coefB*8 + 10;
       ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
@@ -17273,7 +17721,7 @@
     function drawBalloonRate11(w, h) {
       const p = state.params;
       const V = (4/3)*Math.PI*Math.pow(p.rCur, 3), dV = 4*Math.PI*p.rCur*p.rCur*p.vRate;
-      ctx.fillStyle = '#fdf2f8'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fdf2f8');
       const cx = w*0.5, cy = h*0.48, rPx = 22 + p.rCur*4.2 + 3*Math.sin(state.t*3);
       const grad = ctx.createRadialGradient(cx - rPx*0.3, cy - rPx*0.3, 6, cx, cy, rPx);
       grad.addColorStop(0, '#fbcfe8'); grad.addColorStop(1, '#db2777');
@@ -17296,7 +17744,7 @@
       const rSafe = Math.min(p.rCur, p.perim/(2+Math.PI) - 0.05);
       const hCur = (p.perim - (2+Math.PI)*rSafe)/2;
       const sCur = 2*rSafe*hCur + 0.5*Math.PI*rSafe*rSafe;
-      ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fffbeb');
       const cx = w*0.5, botY = h - 42, sc = 42;
       const rPx = rSafe*sc, hPx = Math.max(8, hCur*sc);
       // Rectangle + Semicircle window
@@ -17383,7 +17831,7 @@
       const p = state.params;
       const vOpt = Math.cbrt(p.fixA/(2*p.coefB));
       const cOpt = 1000*(p.fixA/vOpt + p.coefB*vOpt*vOpt), cCur = 1000*(p.fixA/p.vCur + p.coefB*p.vCur*p.vCur);
-      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0f9ff');
       const ox = 58, oy = h - 46, gw = w - 95, gh = h - 92;
       const maxC = cOpt * 1.8;
       ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
@@ -17408,7 +17856,7 @@
     function drawCrane3d12(w, h) {
       const p = state.params;
       const F = Math.sqrt(p.fx*p.fx + p.fy*p.fy + p.fz*p.fz);
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const ox = w*0.42, oy = h*0.66, sc = 0.85;
       // Isometric projection of 3D box (fx, fy, fz)
       const proj = (x,y,z) => ({ x: ox + (y - x*0.65)*sc, y: oy + (x*0.35 - z)*sc });
@@ -17431,7 +17879,7 @@
     function drawGreenhouse12(w, h) {
       const p = state.params;
       const hP = Math.max(p.hPeak, p.hWall + 0.5), rafter = Math.hypot(p.widA/2, hP - p.hWall);
-      ctx.fillStyle = '#ecfdf5'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#ecfdf5');
       const cx = w*0.5, botY = h - 42, sc = 24;
       const hw = (p.widA/2)*sc, h1 = p.hWall*sc, h2 = hP*sc;
       ctx.beginPath();
@@ -17451,7 +17899,7 @@
     function drawDelivery12(w, h) {
       const p = state.params;
       const iqrA = 8.0, iqrB = p.spreadB * 1.1;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const mapX = (v) => 60 + (v/50)*(w - 120);
       // Boxplot A
       ctx.fillStyle = 'rgba(16,185,129,0.35)'; ctx.strokeStyle = '#059669'; ctx.lineWidth = 2.5;
@@ -17621,7 +18069,7 @@
       const wMax = 0.5 * p.kSpring * p.dist * p.dist;
       const fAnim = p.kSpring * dAnim;
 
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const splitX = w * 0.54;
 
       // LEFT: Realistic 3D Steel Spring + Wall + Brass Block + Force Vector
@@ -17746,7 +18194,7 @@
     function drawSunRay12(w, h) {
       const p = state.params;
       const t = p.flagH/2, bx = p.ux*t, by = p.uy*t, len = Math.hypot(bx, by);
-      ctx.fillStyle = '#fefce8'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#fefce8');
       const ox = w*0.28, gy = h - 46, sc = 8.5;
       ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(35, gy); ctx.lineTo(w-35, gy); ctx.stroke();
@@ -17777,7 +18225,7 @@
       const n1 = Math.hypot(p.slope1, 1), n2 = Math.hypot(p.slope2, 1);
       const cosP = Math.min(1, Math.abs(-p.slope1*p.slope2 + 1)/(n1*n2));
       const deg = Math.acos(cosP)*180/Math.PI;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const cx = w*0.5, topY = 65, span = 140;
       const yL = topY + p.slope1*span, yR = topY + p.slope2*span;
       ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 5;
@@ -17822,7 +18270,7 @@
     function drawTreeQc12(w, h) {
       const p = state.params;
       const N = p.good + p.bad, p1 = p.good/N, p2g1 = (p.good-1)/(N-1), pBoth = p1*p2g1;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const x0 = 70, x1 = w*0.45, x2 = w*0.8, cy = h*0.5;
       const drawEdge = (ax,ay,bx,by,col,lbl) => {
         ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke();
@@ -17845,7 +18293,7 @@
     function drawPicnic12(w, h) {
       const p = state.params;
       const ps = p.pSun/100, b1 = ps*(p.pOkSun/100), b2 = (1-ps)*(p.pOkRain/100), pTot = b1 + b2;
-      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f0f9ff');
       const pad = 70, bw = (w - 2*pad)/3 - 18, maxH = h - 110;
       const items = [
         { lbl: 'Nhánh Nắng', val: b1, col: '#f59e0b' },
@@ -17871,7 +18319,7 @@
       const p = state.params;
       const wA = 0.40*(p.errA/100), wB = 0.35*(p.errB/100), wC = 0.25*(p.errC/100), pE = wA+wB+wC;
       const probs = [wA/pE, wB/pE, wC/pE], lbls = ['Xưởng A (40%)', 'Xưởng B (35%)', 'Xưởng C (25%)'], cols = ['#3b82f6','#f59e0b','#e11d48'];
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      drawStudioBackdrop(w, h, '#f8fafc');
       const pad = 70, bw = (w - 2*pad)/3 - 18, maxH = h - 110;
       probs.forEach((v, i) => {
         const bh = v*maxH, x = pad + i*(bw+18), y = h - 55 - bh;
@@ -18470,11 +18918,12 @@
     });
 
     // Try playing welcome fanfare + AI greeting on load; if browser blocks autoplay, play on very first user interaction on welcome screen
-    window.addEventListener('load', () => {
+    window.addEventListener('load', async () => {
+      try { if (Narrator.probeServer) await Narrator.probeServer(); } catch (_) {}
       setTimeout(() => {
         if (!state.welcomeMode) return;
         try { playWelcomeIntro(false); } catch (_) {}
-      }, 450);
+      }, 220);
     });
     document.addEventListener('pointerdown', () => {
       if (state.welcomeMode && !welcomeAudioPlayed) {
