@@ -881,6 +881,7 @@
 
       return {
         isEnabled: () => enabled,
+        prefetch: prefetchGemini,
         toggle() {
           enabled = !enabled;
           if (enabled) this.pop();
@@ -8100,38 +8101,101 @@
         setVisualState(false, enabled ? '🌴 Sẵn sàng đọc giọng Miền Nam tự nhiên' : '🔇 Giọng đọc AI đang tắt');
       }
 
-      async function speakGeminiSouthern(spokenText, preset, token) {
+      let serverTtsReady = false;
+      const pendingTtsFetches = new Map();
+
+      async function probeServerTts() {
+        if (typeof location === 'undefined' || location.protocol === 'file:') return;
+        try {
+          const r = await fetch('/api/tts?ping=1', { cache: 'no-store' });
+          if (r.ok) {
+            const j = await r.json();
+            if (j && j.hasKey) {
+              serverTtsReady = true;
+              const badge = document.getElementById('studioKeyBadge');
+              if (badge) {
+                badge.textContent = '✅ AI Vercel sẵn sàng';
+                badge.className = 'px-1.5 py-0.5 rounded-md text-[10px] bg-emerald-100 text-emerald-800';
+              }
+              const warn = document.getElementById('voiceFallbackHint');
+              if (warn) warn.style.display = 'none';
+              setVisualState(false, '🌴 Giọng AI Miền Nam sẵn sàng (tốc độ cao)');
+            }
+          }
+        } catch (_) {}
+      }
+
+      async function fetchGeminiWavUrl(spokenText, preset) {
         const apiKey = getGeminiKey();
-        if (!apiKey) return false;
+        if (!serverTtsReady && !apiKey) return null;
+        const cacheKey = `gem|${preset.geminiVoice}|${spokenText}`;
+        if (audioCache.has(cacheKey)) return audioCache.get(cacheKey);
+        if (pendingTtsFetches.has(cacheKey)) return pendingTtsFetches.get(cacheKey);
+
+        const shortStyle = 'Đọc tiếng Việt giọng Miền Nam tự nhiên, rõ ràng, ấm áp:';
+        const job = (async () => {
+          let b64 = null, mime = '';
+          if (serverTtsReady) {
+            const res = await fetch('/api/tts', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text: spokenText, voiceName: preset.geminiVoice, stylePrompt: shortStyle })
+            });
+            if (!res.ok) throw new Error('Server TTS HTTP ' + res.status);
+            const data = await res.json();
+            b64 = data?.data; mime = data?.mimeType || '';
+          } else {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: `${shortStyle}\n"${spokenText}"` }] }],
+                generationConfig: {
+                  responseModalities: ['AUDIO'],
+                  speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: preset.geminiVoice } } }
+                }
+              })
+            });
+            if (!res.ok) throw new Error('Gemini TTS HTTP ' + res.status);
+            const data = await res.json();
+            const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+            b64 = part?.inlineData?.data; mime = part?.inlineData?.mimeType || '';
+          }
+          if (!b64) throw new Error('No audio returned');
+          const srMatch = mime.match(/rate=(\d+)/);
+          const sampleRate = srMatch ? parseInt(srMatch[1], 10) : 24000;
+          const wavUrl = pcmBase64ToWavUrl(b64, sampleRate);
+          audioCache.set(cacheKey, wavUrl);
+          return wavUrl;
+        })();
+
+        pendingTtsFetches.set(cacheKey, job);
+        try {
+          return await job;
+        } finally {
+          pendingTtsFetches.delete(cacheKey);
+        }
+      }
+
+      function prefetchGemini(text, intro = '') {
+        if (!enabled) return;
+        if (!serverTtsReady && !getGeminiKey()) return;
+        const preset = SOUTHERN_VOICES[selectedVoiceId] || SOUTHERN_VOICES.south_lannhi;
+        const spoken = toSpokenVi((intro ? intro + '. ' : '') + text);
+        if (!spoken) return;
+        fetchGeminiWavUrl(spoken, preset).catch(() => {});
+      }
+
+      async function speakGeminiSouthern(spokenText, preset, token) {
+        if (!serverTtsReady && !getGeminiKey()) return false;
         const cacheKey = `gem|${preset.geminiVoice}|${spokenText}`;
         let wavUrl = audioCache.get(cacheKey);
         if (!wavUrl) {
-          setVisualState(true, `🌴 Đang tạo giọng ${preset.label.split('(')[0].trim()}...`);
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: `${preset.stylePrompt}\n\n"${spokenText}"` }] }],
-              generationConfig: {
-                responseModalities: ['AUDIO'],
-                speechConfig: {
-                  voiceConfig: { prebuiltVoiceConfig: { voiceName: preset.geminiVoice } }
-                }
-              }
-            })
-          });
-          if (!res.ok) throw new Error('Gemini TTS HTTP ' + res.status);
-          const data = await res.json();
-          const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
-          if (!part) throw new Error('No audio returned');
-          const mime = part.inlineData.mimeType || '';
-          const srMatch = mime.match(/rate=(\d+)/);
-          const sampleRate = srMatch ? parseInt(srMatch[1], 10) : 24000;
-          wavUrl = pcmBase64ToWavUrl(part.inlineData.data, sampleRate);
-          audioCache.set(cacheKey, wavUrl);
+          setVisualState(true, `⚡ Đang tải giọng ${preset.label.split('(')[0].trim()}...`);
+          wavUrl = await fetchGeminiWavUrl(spokenText, preset);
         }
-        if (token !== playToken) return true;
+        if (!wavUrl || token !== playToken) return Boolean(wavUrl);
         const audio = new Audio(wavUrl);
         currentAudio = audio;
         audio.playbackRate = Math.max(0.78, Math.min(1.38, rate));
@@ -8313,7 +8377,7 @@
             if (await speakFptSouthern(spoken, preset, myToken)) return;
           } catch (_) {}
         }
-        if (getGeminiKey()) {
+        if (serverTtsReady || getGeminiKey()) {
           try {
             if (await speakGeminiSouthern(spoken, preset, myToken)) return;
           } catch (_) {
@@ -8339,6 +8403,7 @@
       return {
         init() {
           populateVoices();
+          probeServerTts();
           const gInp = document.getElementById('geminiApiKeyInput');
           if (gInp && getGeminiKey()) gInp.value = getGeminiKey();
           const fInp = document.getElementById('fptApiKeyInput');
