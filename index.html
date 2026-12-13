@@ -743,8 +743,24 @@
           if (!AudioCtx) return null;
           ctx = new AudioCtx();
         }
-        if (ctx.state === 'suspended') ctx.resume();
+        if (ctx.state === 'suspended') {
+          try { ctx.resume(); } catch (_) {}
+        }
         return ctx;
+      }
+
+      function unlock() {
+        const c = ensureCtx();
+        if (!c) return false;
+        try {
+          if (c.state === 'suspended') c.resume();
+          const buf = c.createBuffer(1, 1, 22050);
+          const src = c.createBufferSource();
+          src.buffer = buf;
+          src.connect(c.destination);
+          src.start(0);
+        } catch (_) {}
+        return c.state === 'running';
       }
 
       function getNoiseBuffer(c) {
@@ -848,6 +864,7 @@
       }
 
       return {
+        unlock,
         isEnabled: () => enabled,
         toggle() {
           enabled = !enabled;
@@ -7735,6 +7752,31 @@
       let selectedVoiceId = 'south_lannhi';
       let viSystemVoices = [];
       let currentAudio = null;
+      const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      const sharedAudio = (typeof Audio !== 'undefined') ? new Audio() : null;
+      if (sharedAudio) {
+        sharedAudio.playsInline = true;
+        sharedAudio.setAttribute('playsinline', '');
+        sharedAudio.preload = 'auto';
+      }
+      let audioUnlocked = false;
+      function unlockAudio() {
+        if (!sharedAudio) return;
+        try {
+          if (!audioUnlocked && (sharedAudio.paused || !sharedAudio.currentSrc)) {
+            sharedAudio.src = SILENT_WAV;
+            const p = sharedAudio.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                audioUnlocked = true;
+                if (sharedAudio.src === SILENT_WAV) sharedAudio.pause();
+              }).catch(() => {});
+            } else {
+              audioUnlocked = true;
+            }
+          }
+        } catch (_) {}
+      }
       let playToken = 0;
       let onFinishCb = null;
       const audioCache = new Map();
@@ -8300,34 +8342,101 @@
         const preset = SOUTHERN_VOICES[selectedVoiceId] || SOUTHERN_VOICES.south_lannhi;
         const spoken = toSpokenVi((intro ? intro + '. ' : '') + text);
         if (!spoken) return;
-        fetchGeminiWavUrl(spoken, preset).catch(() => {});
+        const chunks = splitFastSentences(spoken);
+        if (chunks.length <= 1) {
+          fetchGeminiWavUrl(spoken, preset).catch(() => {});
+        } else {
+          // Prefetch chunk 1 (instant start) and chunk 2 in background
+          fetchGeminiWavUrl(chunks[0], preset).catch(() => {});
+          if (chunks[1]) fetchGeminiWavUrl(chunks[1], preset).catch(() => {});
+        }
+      }
+
+      function splitFastSentences(text) {
+        const clean = String(text || '').trim();
+        if (!clean) return [];
+        if (clean.length <= 125) return [clean];
+        const parts = clean.split(/(?<=[.!?])\s+|(?<=,)\s+(?=(?:Bước|Ta có|Thay|Suy ra|Tương đương|Độ dài|Khi đó|Vậy|Kết luận))/i).filter(Boolean);
+        const out = [];
+        let buf = '';
+        for (const p of parts) {
+          const limit = out.length === 0 ? 95 : 170; // First chunk short -> starts speaking in ~1s!
+          if (!buf) buf = p;
+          else if ((buf.length + 1 + p.length) <= limit) buf += ' ' + p;
+          else { out.push(buf); buf = p; }
+        }
+        if (buf) out.push(buf);
+        return out.length ? out : [clean];
+      }
+
+      async function playWavOnShared(wavUrl, token, labelText, isLast) {
+        const audio = sharedAudio || new Audio();
+        audio.onplay = null;
+        audio.onended = null;
+        audio.onerror = null;
+        currentAudio = audio;
+        audio.src = wavUrl;
+        audio.playbackRate = Math.max(0.78, Math.min(1.38, rate));
+        return new Promise((resolve, reject) => {
+          audio.onplay = () => {
+            if (token === playToken) setVisualState(true, `🌴 ${labelText}`);
+          };
+          audio.onended = () => {
+            if (token === playToken && isLast) {
+              currentAudio = null;
+              setVisualState(false, '✨ Đã đọc xong • Sẵn sàng');
+              const cb = onFinishCb; onFinishCb = null;
+              if (cb) setTimeout(cb, 80);
+            }
+            resolve(true);
+          };
+          audio.onerror = () => {
+            if (token === playToken) setVisualState(false, '⚠️ Lỗi phát âm thanh Studio');
+            reject(new Error('Audio play error'));
+          };
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') p.catch(err => reject(err));
+        });
       }
 
       async function speakGeminiSouthern(spokenText, preset, token) {
         if (!serverTtsReady && !getGeminiKey()) return false;
-        const cacheKey = `gem|${preset.geminiVoice}|${spokenText}`;
-        let wavUrl = audioCache.get(cacheKey);
-        if (!wavUrl) {
-          setVisualState(true, `⚡ Đang tải giọng ${preset.label.split('(')[0].trim()}...`);
-          wavUrl = await fetchGeminiWavUrl(spokenText, preset);
+        const voiceLabel = preset.label.split('(')[0].trim();
+
+        // Fast path: if full text is already cached (e.g., from prefetch), play IMMEDIATELY (<0.05s)!
+        const fullKey = `gem|${preset.geminiVoice}|${spokenText}`;
+        if (audioCache.has(fullKey)) {
+          if (token !== playToken) return true;
+          await playWavOnShared(audioCache.get(fullKey), token, `${voiceLabel} (AI Miền Nam)`, true);
+          return true;
         }
-        if (!wavUrl || token !== playToken) return Boolean(wavUrl);
-        const audio = new Audio(wavUrl);
-        currentAudio = audio;
-        audio.playbackRate = Math.max(0.78, Math.min(1.38, rate));
-        audio.onplay = () => {
-          if (token === playToken) setVisualState(true, `🌴 ${preset.label.split('(')[0].trim()} (Gemini Miền Nam)`);
-        };
-        audio.onended = () => {
-          if (token === playToken) {
-            currentAudio = null;
-            setVisualState(false, '✨ Đã đọc xong • Sẵn sàng');
+
+        // Streaming path: split into short first sentence + remaining chunks, fetch in parallel!
+        const chunks = splitFastSentences(spokenText);
+        if (chunks.length === 1) {
+          setVisualState(true, `⚡ Đang tải giọng ${voiceLabel}...`);
+          const wavUrl = await fetchGeminiWavUrl(chunks[0], preset);
+          if (!wavUrl || token !== playToken) return Boolean(wavUrl);
+          await playWavOnShared(wavUrl, token, `${voiceLabel} (AI Miền Nam)`, true);
+          return true;
+        }
+
+        setVisualState(true, `⚡ Đang tải giọng ${voiceLabel}...`);
+        // Kick off first 2 chunks in parallel immediately so chunk 2 is ready before chunk 1 ends
+        const promises = chunks.map(() => null);
+        promises[0] = fetchGeminiWavUrl(chunks[0], preset);
+        if (chunks.length > 1) promises[1] = fetchGeminiWavUrl(chunks[1], preset).catch(() => null);
+
+        for (let i = 0; i < chunks.length; i++) {
+          if (token !== playToken) return true;
+          if (!promises[i]) promises[i] = fetchGeminiWavUrl(chunks[i], preset);
+          if (i + 1 < chunks.length && !promises[i + 1]) {
+            promises[i + 1] = fetchGeminiWavUrl(chunks[i + 1], preset).catch(() => null);
           }
-        };
-        audio.onerror = () => {
-          if (token === playToken) setVisualState(false, '⚠️ Lỗi phát âm thanh Studio');
-        };
-        await audio.play();
+          const wavUrl = await promises[i];
+          if (!wavUrl || token !== playToken) return Boolean(wavUrl);
+          await playWavOnShared(wavUrl, token, `${voiceLabel} (AI Miền Nam)`, i === chunks.length - 1);
+        }
         return true;
       }
 
@@ -8441,7 +8550,7 @@
               else setVisualState(false, '⚠️ Cần kết nối mạng để phát giọng AI');
               return;
             }
-            const audio = new Audio(urls[uIdx++]);
+            const audio = sharedAudio || new Audio(); audio.src = urls[uIdx++];
             currentAudio = audio;
             audio.playbackRate = effRate;
             if ('preservesPitch' in audio) audio.preservesPitch = preset.preservesPitch;
@@ -8465,6 +8574,9 @@
           if (typeof onFinished === 'function') setTimeout(onFinished, 20);
           return;
         }
+        // Synchronously unlock mobile audio inside user gesture BEFORE any await!
+        SoundFX.unlock();
+        unlockAudio();
         stop();
         const myToken = ++playToken;
         onFinishCb = (typeof onFinished === 'function') ? onFinished : null;
@@ -8519,6 +8631,7 @@
       return {
         probeServer: probeServerTts,
         prefetch: prefetchGemini,
+        unlockAudio,
         init() {
           populateVoices();
           probeServerTts();
@@ -9033,6 +9146,7 @@
             renderAll();
             resetSim(true);
             setTimeout(() => { resizeCanvas(); drawFrame(); }, 40);
+            setTimeout(prefetchCurrentProblem, 180);
           }
         });
       });
@@ -18620,6 +18734,11 @@
       const cleanTitle = st.title.replace(/^Bước\s*\d+\s*[:.\-–]?\s*/i, '').trim();
       const spokenText = `Bước ${idx + 1}. ${cleanTitle}. ${st.body}`;
       AIVoice.speak(spokenText, '', false, onFinished);
+      // Tải trước bước kế tiếp trong nền để chuyển bước là đọc ngay không phải chờ
+      if (steps[idx + 1] && AIVoice.prefetch) {
+        const nextTitle = String(steps[idx + 1].title || '').replace(/^Bước\s*\d+\s*[:.\-]\s*/i, '');
+        AIVoice.prefetch(`Bước ${idx + 2}. ${nextTitle}. ${steps[idx + 1].body}`);
+      }
     }
 
     ['quickReadProblemBtn', 'aiReadStatementBtn'].forEach(id => {
@@ -18899,16 +19018,39 @@
     let autoStepToken = 0;
 
     let welcomeAudioPlayed = false;
+    const WELCOME_GREETING_TEXT = 'Chào mừng bạn đến với Ứng dụng mô phỏng toán thực tế! Hãy chọn khối Toán 10, Toán 11 hoặc Toán 12 ở mục lục bên trái để bắt đầu khám phá.';
+
+    function prefetchCurrentProblem() {
+      try {
+        const prob = currentProblem();
+        if (!prob || !AIVoice.prefetch) return;
+        AIVoice.prefetch(prob.statement, `${prob.title}. Đề bài thực tế`);
+        const steps = typeof prob.steps === 'function' ? prob.steps(state.params) : [];
+        if (steps[0]) {
+          const t0 = String(steps[0].title || '').replace(/^Bước\s*\d+\s*[:.\-]\s*/i, '');
+          AIVoice.prefetch(`Bước 1. ${t0}. ${steps[0].body}`);
+        }
+        if (steps[1]) {
+          const t1 = String(steps[1].title || '').replace(/^Bước\s*\d+\s*[:.\-]\s*/i, '');
+          AIVoice.prefetch(`Bước 2. ${t1}. ${steps[1].body}`);
+        }
+      } catch (_) {}
+    }
 
     function playWelcomeIntro(force = false) {
       if (welcomeAudioPlayed && !force) return;
+      const unlocked = SoundFX.unlock();
+      AIVoice.unlockAudio();
+      // Nếu trình duyệt chặn tự phát âm thanh khi vừa mở trang (không phải do người dùng bấm),
+      // KHÔNG đánh dấu đã phát để lần chạm/click đầu tiên sẽ tự phát ngay!
+      if (!force && !unlocked) return;
       welcomeAudioPlayed = true;
       if (SoundFX.isEnabled()) SoundFX.welcomeFanfare();
       setTimeout(() => {
         if (state.welcomeMode && AIVoice.isEnabled()) {
-          AIVoice.speak('Chào mừng bạn đến với Ứng dụng mô phỏng toán thực tế! Hãy chọn khối Toán 10, Toán 11 hoặc Toán 12 ở mục lục bên trái để bắt đầu khám phá.');
+          AIVoice.speak(WELCOME_GREETING_TEXT);
         }
-      }, 1150);
+      }, 900);
     }
 
     const playWelcomeBtn = document.getElementById('playWelcomeGreetingBtn');
@@ -18917,19 +19059,30 @@
       playWelcomeIntro(true);
     });
 
-    // Try playing welcome fanfare + AI greeting on load; if browser blocks autoplay, play on very first user interaction on welcome screen
-    window.addEventListener('load', async () => {
-      try { if (Narrator.probeServer) await Narrator.probeServer(); } catch (_) {}
-      setTimeout(() => {
-        if (!state.welcomeMode) return;
-        try { playWelcomeIntro(false); } catch (_) {}
-      }, 220);
-    });
-    document.addEventListener('pointerdown', () => {
+    // Global mobile/desktop audio unlock on very first tap/click/key anywhere
+    const handleFirstUserGesture = () => {
+      SoundFX.unlock();
+      AIVoice.unlockAudio();
       if (state.welcomeMode && !welcomeAudioPlayed) {
-        playWelcomeIntro(false);
+        playWelcomeIntro(true);
       }
-    }, { once: true });
+    };
+    document.addEventListener('touchstart', handleFirstUserGesture, { once: true, passive: true });
+    document.addEventListener('pointerdown', handleFirstUserGesture, { once: true });
+    document.addEventListener('click', handleFirstUserGesture, { once: true });
+    document.addEventListener('keydown', handleFirstUserGesture, { once: true });
+
+    // On page load: connect Vercel /api/tts immediately, prefetch welcome greeting in background, and try autoplay
+    window.addEventListener('load', async () => {
+      try {
+        if (AIVoice.probeServer) await AIVoice.probeServer();
+        if (AIVoice.prefetch) AIVoice.prefetch(WELCOME_GREETING_TEXT);
+      } catch (_) {}
+      setTimeout(() => {
+        if (!state.welcomeMode || welcomeAudioPlayed) return;
+        try { playWelcomeIntro(false); } catch (_) {}
+      }, 260);
+    });
 
     function enterSimulationMode() {
       state.welcomeMode = false;
