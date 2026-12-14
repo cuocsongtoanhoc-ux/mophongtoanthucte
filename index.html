@@ -360,6 +360,19 @@
           <span id="voiceIcon">🎙️</span>
           <span id="voiceLabel">Giọng AI: BẬT</span>
         </button>
+        <!-- User Account / Profile / Admin Controls -->
+        <div id="headerUserBar" class="hidden flex items-center gap-1.5 pl-1 border-l-2 border-slate-200">
+          <button id="openProfileBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-800 border-2 border-indigo-200 hover:bg-indigo-100 transition flex items-center gap-1.5 max-w-[175px]">
+            <span id="headerUserAvatar">👤</span>
+            <span id="headerUserName" class="truncate">Tài khoản</span>
+          </button>
+          <button id="openAdminBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-900 border-2 border-amber-300 hover:bg-amber-200 transition flex items-center gap-1">
+            <span>🛡️</span> Quản trị
+          </button>
+          <button id="logoutBtn" type="button" title="Đăng xuất" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-300 hover:bg-rose-100 hover:text-rose-700 hover:border-rose-300 transition">
+            Đăng xuất
+          </button>
+        </div>
       </div>
     </header>
 
@@ -837,6 +850,201 @@
     </div>
   </div>
 
+
+  
+  <!-- ==================== AUTH LOGIN / REGISTER GATE ==================== -->
+  <div id="authGateOverlay" class="fixed inset-0 z-[60] bg-gradient-to-br from-indigo-950/90 via-slate-900/90 to-violet-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-indigo-200 w-full max-w-md overflow-hidden my-auto">
+      <!-- Brand Header -->
+      <div class="px-6 py-5 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white text-center space-y-1.5">
+        <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl mx-auto shadow-inner">📐</div>
+        <h2 class="text-lg sm:text-xl font-black tracking-tight">Ứng dụng mô phỏng toán thực tế</h2>
+        <p class="text-xs text-indigo-100 font-medium">200 mô phỏng SGK Toán 10–11–12 &amp; Xưởng AI Đa Môn riêng tư</p>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="px-6 pt-4">
+        <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl text-xs font-extrabold">
+          <button id="authTabLogin" type="button" class="py-2 rounded-xl bg-white text-indigo-700 shadow-sm transition">Đăng nhập</button>
+          <button id="authTabRegister" type="button" class="py-2 rounded-xl text-slate-600 hover:text-indigo-700 transition">Đăng ký tài khoản</button>
+        </div>
+      </div>
+
+      <!-- Form Area -->
+      <div class="p-6 space-y-4">
+        <div id="authErrorMsg" class="hidden rounded-xl px-3 py-2 text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200"></div>
+
+        <!-- LOGIN PANEL -->
+        <form id="authLoginForm" class="space-y-3">
+          <div class="space-y-1">
+            <label class="text-xs font-extrabold text-slate-700">Email hoặc Tên đăng nhập</label>
+            <input id="loginIdentifier" type="text" required autocomplete="username" placeholder="Nhập email của bạn..." class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-semibold bg-slate-50" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-extrabold text-slate-700">Mật khẩu</label>
+            <div class="relative">
+              <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu..." class="w-full px-3.5 py-2.5 pr-11 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-semibold bg-slate-50" />
+              <button type="button" data-toggle-pwd="loginPassword" aria-label="Hiện/ẩn mật khẩu" class="pwd-eye-btn absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg hover:bg-slate-200/80 flex items-center justify-center text-slate-500 transition">👁️</button>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:brightness-110 text-white font-black text-sm shadow-md transition active:scale-95">
+            Đăng nhập
+          </button>
+
+          <div class="relative flex items-center py-1">
+            <div class="flex-grow border-t border-slate-200"></div>
+            <span class="px-2.5 text-[11px] font-bold text-slate-400">hoặc vào nhanh</span>
+            <div class="flex-grow border-t border-slate-200"></div>
+          </div>
+
+          <!-- One-Click Social Login (Google & Facebook) -->
+          <div class="space-y-2">
+            <button id="googleQuickLoginBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-slate-300 text-slate-800 font-extrabold text-xs sm:text-sm shadow-sm transition active:scale-95 flex items-center justify-center gap-2.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+              <span>Tiếp tục với Google</span>
+            </button>
+            <button id="facebookQuickLoginBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white font-extrabold text-xs sm:text-sm shadow-sm transition active:scale-95 flex items-center justify-center gap-2.5">
+              <svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.931-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+              <span>Tiếp tục với Facebook</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- REGISTER PANEL -->
+        <form id="authRegisterForm" class="hidden space-y-3">
+          <div class="space-y-1">
+            <label class="text-xs font-extrabold text-slate-700">Họ và tên</label>
+            <input id="regName" type="text" required placeholder="VD: Nguyễn Văn An" class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-semibold bg-slate-50" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-extrabold text-slate-700">Email</label>
+            <input id="regEmail" type="email" required placeholder="email@truonghoc.edu.vn" class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-semibold bg-slate-50" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-1">
+              <label class="text-xs font-extrabold text-slate-700">Vai trò</label>
+              <select id="regRole" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 text-xs font-bold bg-slate-50 focus:outline-none focus:border-indigo-500">
+                <option value="Giáo viên">Giáo viên</option>
+                <option value="Học sinh">Học sinh</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-extrabold text-slate-700">Môn học</label>
+              <input id="regSubject" type="text" placeholder="Toán, Lí, Hóa..." class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 text-xs font-semibold bg-slate-50 focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-extrabold text-slate-700">Mật khẩu</label>
+            <div class="relative">
+              <input id="regPassword" type="password" required minlength="4" placeholder="Tối thiểu 4 ký tự..." class="w-full px-3.5 py-2 pr-11 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-semibold bg-slate-50" />
+              <button type="button" data-toggle-pwd="regPassword" aria-label="Hiện/ẩn mật khẩu" class="pwd-eye-btn absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg hover:bg-slate-200/80 flex items-center justify-center text-slate-500 transition">👁️</button>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 text-white font-black text-sm shadow-md transition active:scale-95">
+            Tạo tài khoản &amp; Bắt đầu
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== SOCIAL ACCOUNT PICKER (GOOGLE / FACEBOOK 1-CLICK) ==================== -->
+  <div id="socialPickerModal" class="hidden fixed inset-0 z-[70] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
+      <div id="socialPickerHeader" class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span id="socialPickerIcon" class="text-xl">🔵</span>
+          <div>
+            <h3 id="socialPickerTitle" class="text-sm font-black text-slate-800">Chọn tài khoản Google</h3>
+            <p class="text-[11px] font-semibold text-slate-500">Bấm chọn để vào ứng dụng ngay (cập nhật hồ sơ sau)</p>
+          </div>
+        </div>
+        <button id="closeSocialPickerBtn" type="button" class="w-7 h-7 rounded-full hover:bg-slate-100 text-slate-500 font-black text-xs">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <!-- Previously used accounts for instant 1-tap re-entry -->
+        <div id="socialSavedAccounts" class="space-y-1.5"></div>
+        <!-- Add / Enter Google or Facebook account -->
+        <form id="socialPickerForm" class="space-y-2.5 pt-1">
+          <div id="socialPickerErr" class="hidden rounded-xl px-3 py-1.5 text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200"></div>
+          <div class="space-y-1">
+            <label id="socialInputLabel" class="text-xs font-extrabold text-slate-700">Địa chỉ Gmail của bạn</label>
+            <input id="socialAccountInput" type="text" required placeholder="ten.giaovien@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-semibold bg-slate-50" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-extrabold text-slate-700">Tên hiển thị (tùy chọn)</label>
+            <input id="socialNameInput" type="text" placeholder="VD: Cô Thảo / Thầy Kiệt..." class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold bg-slate-50" />
+          </div>
+          <button id="socialSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow transition active:scale-95">
+            Tiếp tục vào ứng dụng →
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== USER PROFILE MODAL ==================== -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-indigo-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between">
+        <h3 class="text-base font-black">👤 Hồ sơ cá nhân &amp; Bảo mật</h3>
+        <button id="closeProfileBtn" type="button" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black text-sm">✕</button>
+      </div>
+      <form id="profileForm" class="p-5 space-y-3">
+        <div id="profileMsg" class="hidden rounded-xl px-3 py-2 text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200"></div>
+        <div class="space-y-1">
+          <label class="text-xs font-extrabold text-slate-700">Email tài khoản</label>
+          <input id="profEmail" type="text" disabled class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 text-xs font-bold text-slate-500" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs font-extrabold text-slate-700">Họ và tên</label>
+          <input id="profName" type="text" required class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="space-y-1">
+            <label class="text-xs font-extrabold text-slate-700">Môn dạy / Chuyên môn</label>
+            <input id="profSubject" type="text" placeholder="Toán, Vật lí..." class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-extrabold text-slate-700">Đơn vị / Trường</label>
+            <input id="profSchool" type="text" placeholder="THPT..." class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold" />
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs font-extrabold text-slate-700">Đặt / Đổi mật khẩu mới (bỏ trống nếu giữ nguyên)</label>
+          <div class="relative">
+            <input id="profNewPwd" type="password" placeholder="Nhập mật khẩu mới..." class="w-full px-3 py-2 pr-11 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-semibold" />
+            <button type="button" data-toggle-pwd="profNewPwd" aria-label="Hiện/ẩn mật khẩu" class="pwd-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg hover:bg-slate-200/80 flex items-center justify-center text-slate-500">👁️</button>
+          </div>
+        </div>
+        <div class="pt-1 flex justify-end gap-2">
+          <button id="cancelProfileBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100">Đóng</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-black bg-indigo-600 hover:bg-indigo-700 text-white shadow">Lưu thay đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN MANAGEMENT MODAL ==================== -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-amber-300 w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-black">🛡️ Bảng điều khiển Quản trị viên (Admin)</h3>
+          <p class="text-xs text-amber-100 font-medium">Quản lý tài khoản giáo viên, học sinh &amp; thống kê mô phỏng tự tạo</p>
+        </div>
+        <button id="closeAdminBtn" type="button" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black text-sm">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div id="adminStatsGrid" class="grid grid-cols-3 gap-2 text-center"></div>
+        <div class="space-y-2">
+          <div class="text-xs font-black text-slate-700">Danh sách tài khoản trên hệ thống:</div>
+          <div id="adminUserTable" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     // ============================================================
@@ -4139,14 +4347,18 @@
         ],
         modelHtml: (p) => {
           const t1 = p.T0 / 2;
-          return `Phương trình <span class="math-chip">cos(πt / ${p.T0}) = 0 ⇔ πt / ${p.T0} = π/2 + kπ</span>:<div class="math-box">t = ${t1.toFixed(2)} + k·${p.T0.toFixed(1)} (giây, k ∈ ℕ)</div>`;
+          const arg = Math.abs(p.T0 - 1) < 1e-6 ? 'πt' : `πt / ${p.T0}`;
+          const kTerm = Math.abs(p.T0 - 1) < 1e-6 ? 'k' : `${p.T0.toFixed(1)}k`;
+          return `Phương trình <span class="math-chip">cos(${arg}) = 0 ⇔ ${arg} = π/2 + kπ</span>:<div class="math-box">t = ${t1.toFixed(2)} + ${kTerm} (giây, k ∈ ℕ)</div>`;
         },
         steps: (p) => {
           const t1 = p.T0 / 2;
+          const arg = Math.abs(p.T0 - 1) < 1e-6 ? 'πt' : `πt / ${p.T0}`;
+          const kTerm = Math.abs(p.T0 - 1) < 1e-6 ? 'k' : `${p.T0.toFixed(1)}k`;
           return [
-            { title: 'Bước 1: Đưa về phương trình lượng giác cơ bản', body: `α(t) = 0 ⇔ cos(πt / ${p.T0}) = 0.` },
-            { title: 'Bước 2: Giải nghiệm tổng quát', body: `πt / ${p.T0} = π/2 + kπ ⇔ <b>t = ${t1.toFixed(2)} + k·${p.T0.toFixed(1)} (s)</b>.` },
-            { title: 'Bước 3: Các thời điểm đầu tiên quả lắc qua đáy', body: `t₁ = <b>${t1.toFixed(2)} s</b>, t₂ = <b>${(t1 + p.T0).toFixed(2)} s</b>, t₃ = <b>${(t1 + 2*p.T0).toFixed(2)} s</b>...` }
+            { title: 'Bước 1: Đưa về phương trình lượng giác cơ bản', body: `Quả lắc qua vị trí cân bằng khi <span class="math-chip">α(t) = 0 ⇔ cos(${arg}) = 0</span>.` },
+            { title: 'Bước 2: Giải nghiệm tổng quát', body: `<span class="math-chip">${arg} = π/2 + kπ ⇔ t = ${t1.toFixed(2)} + ${kTerm}</span> (giây, <span class="math-chip">k ∈ ℕ</span>).` },
+            { title: 'Bước 3: Các thời điểm đầu tiên quả lắc qua đáy', body: `<span class="math-chip">t₁ = ${t1.toFixed(2)} s</span>, <span class="math-chip">t₂ = ${(t1 + p.T0).toFixed(2)} s</span>, <span class="math-chip">t₃ = ${(t1 + 2*p.T0).toFixed(2)} s</span>...` }
           ];
         }
       },
@@ -7984,6 +8196,7 @@
           geminiVoice: 'Charon',
           fptVoice: 'minhquang',
           label: '🎤 MC Lại Văn Sâm (MC truyền hình • Trầm ấm, dí dỏm, sâu sắc)',
+          shortStyle: 'Nói bằng giọng nam MC truyền hình Việt Nam trầm ấm, chững chạc, dí dỏm và truyền cảm:',
           stylePrompt: 'Đọc hoàn toàn bằng Tiếng Việt 100% theo phong cách MC dẫn chương trình truyền hình gạo cội Việt Nam (như MC Lại Văn Sâm): giọng nam trầm ấm, chững chạc, truyền cảm, nhấn nhá dí dỏm và sâu sắc, ngắt nghỉ cực kỳ có duyên, tuyệt đối không lai giọng Anh hay Pháp:',
           fallbackRate: 0.96,
           preservesPitch: true,
@@ -7992,9 +8205,10 @@
           sample: 'Kính thưa quý vị và các bạn học sinh thân mến! Toán học không hề khô khan đâu nhé, hãy cùng tôi khám phá bài toán thực tế cực kỳ thú vị ngay sau đây!'
         },
         podcast_nam: {
-          geminiVoice: 'Enceladus',
+          geminiVoice: 'Orus',
           fptVoice: 'minhquang',
           label: '🎧 Podcast Nam Trầm Ấm (Kể chuyện sâu lắng • Chill & Truyền cảm)',
+          shortStyle: 'Nói bằng giọng nam Podcast Việt Nam trầm ấm, nhẹ nhàng, chậm rãi và sâu lắng:',
           stylePrompt: 'Đọc hoàn toàn bằng Tiếng Việt 100% theo phong cách Podcast Nam trầm ấm, gần gũi, nhẹ nhàng, chậm rãi vừa phải, ngắt nghỉ tinh tế như đang trò chuyện tâm tình, âm thanh êm ái dễ nghe, tuyệt đối không lai giọng Anh hay Pháp:',
           fallbackRate: 0.94,
           preservesPitch: true,
@@ -8003,9 +8217,10 @@
           sample: 'Chào bạn, hãy hít một hơi thật sâu và cùng mình lắng nghe câu chuyện toán học thực tế thật nhẹ nhàng, dễ hiểu qua mô phỏng trực quan hôm nay nhé.'
         },
         podcast_nu: {
-          geminiVoice: 'Sulafat',
+          geminiVoice: 'Leda',
           fptVoice: 'lannhi',
           label: '🎧 Podcast Nữ Dịu Dàng (Tâm sự nhẹ nhàng • Êm ái, thư giãn)',
+          shortStyle: 'Nói bằng giọng nữ Podcast Miền Nam Việt Nam dịu dàng, êm ái và truyền cảm:',
           stylePrompt: 'Đọc hoàn toàn bằng Tiếng Việt 100% theo phong cách Podcast Nữ Miền Nam dịu dàng, êm ái, thư thái, giọng trong trẻo ấm áp, ngắt nghỉ mượt mà và truyền cảm, tuyệt đối không lai giọng Anh hay Pháp:',
           fallbackRate: 0.95,
           preservesPitch: true,
@@ -8458,8 +8673,7 @@
         if (audioCache.has(cacheKey)) return audioCache.get(cacheKey);
         if (pendingTtsFetches.has(cacheKey)) return pendingTtsFetches.get(cacheKey);
 
-        const basePersona = preset.stylePrompt || 'Đọc hoàn toàn bằng Tiếng Việt giọng Miền Nam tự nhiên, ấm áp, truyền cảm:';
-        const shortStyle = `[Bắt buộc đọc 100% Tiếng Việt chuẩn, tuyệt đối không dùng giọng tiếng Anh hay tiếng Pháp, không đọc tên dấu câu] ${basePersona}`;
+        const shortStyle = (preset.shortStyle || preset.stylePrompt || 'Đọc bằng giọng Tiếng Việt Miền Nam tự nhiên, ấm áp, rõ ràng:').slice(0, 180);
         const job = (async () => {
           let b64 = null, mime = '';
           if (serverTtsReady) {
@@ -8490,9 +8704,18 @@
             b64 = part?.inlineData?.data; mime = part?.inlineData?.mimeType || '';
           }
           if (!b64) throw new Error('No audio returned');
-          const srMatch = mime.match(/rate=(\d+)/);
-          const sampleRate = srMatch ? parseInt(srMatch[1], 10) : 24000;
-          const wavUrl = pcmBase64ToWavUrl(b64, sampleRate);
+          let wavUrl;
+          if (/mpeg|mp3|wav|ogg/i.test(mime)) {
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const blob = new Blob([bytes], { type: mime.split(';')[0] || 'audio/mpeg' });
+            wavUrl = URL.createObjectURL(blob);
+          } else {
+            const srMatch = mime.match(/rate=(\d+)/);
+            const sampleRate = srMatch ? parseInt(srMatch[1], 10) : 24000;
+            wavUrl = pcmBase64ToWavUrl(b64, sampleRate);
+          }
           audioCache.set(cacheKey, wavUrl);
           return wavUrl;
         })();
@@ -8561,7 +8784,21 @@
             reject(new Error('Audio play error'));
           };
           const p = audio.play();
-          if (p && typeof p.catch === 'function') p.catch(err => reject(err));
+          if (p && typeof p.catch === 'function') {
+            p.catch(err => {
+              // Retry once with a fresh Audio instance in case sharedAudio was busy
+              try {
+                const a2 = new Audio(wavUrl);
+                currentAudio = a2;
+                a2.playbackRate = audio.playbackRate;
+                a2.onplay = audio.onplay;
+                a2.onended = audio.onended;
+                a2.onerror = () => reject(err);
+                const p2 = a2.play();
+                if (p2 && typeof p2.catch === 'function') p2.catch(() => reject(err));
+              } catch (_) { reject(err); }
+            });
+          }
         });
       }
 
@@ -8760,10 +8997,9 @@
           if (typeof onFinished === 'function') setTimeout(onFinished, 20);
           return;
         }
-        // Stop previous speech cleanly FIRST, then unlock mobile audio if not yet unlocked
+        // Stop previous speech cleanly FIRST
         stop();
         SoundFX.unlock();
-        if (!audioUnlocked) unlockAudio();
         const myToken = ++playToken;
         onFinishCb = (typeof onFinished === 'function') ? onFinished : null;
         const preset = SOUTHERN_VOICES[selectedVoiceId] || SOUTHERN_VOICES.south_lannhi;
@@ -8796,7 +9032,7 @@
             if (await speakGeminiSouthern(spoken, preset, myToken)) return;
           } catch (_) {
             if (myToken !== playToken) return;
-            setVisualState(false, '⚠️ Key Gemini chưa hợp lệ — đang chuyển giọng dự phòng');
+            setVisualState(true, '🎙️ Đang chuyển giọng Tiếng Việt dự phòng...');
           }
         }
         if (getFptKey()) {
@@ -9017,11 +9253,17 @@
         }
         const cleanNum = stripOuterParens(rawNum);
         const cleanDen = stripOuterParens(rawDen);
-        s = s.slice(0, numStart) + `\\dfrac{${cleanNum}}{${cleanDen}}` + s.slice(denEnd);
+        const isDenOne = /^1(?:[.,]0+)?$/.test(cleanDen);
+        const fracExpr = isDenOne ? cleanNum : `\\dfrac{${cleanNum}}{${cleanDen}}`;
+        s = s.slice(0, numStart) + fracExpr + s.slice(denEnd);
       }
 
       // Restore protected units
       s = s.replace(/@@U(\d+)@@/g, (_, idx) => savedUnits[Number(idx)] || '/');
+      // Simplify trivial "k \cdot 1.0" -> "k"
+      s = s.replace(/([A-Za-z])\s*\\cdot\s*1(?:[.,]0+)(?![0-9])/g, '$1');
+      // Stretch parentheses around fractions: (\dfrac{...}{...}) -> \left(\dfrac{...}{...}\right)
+      s = s.replace(/\(\s*(\\dfrac\{[^{}]*\}\{[^{}]*\})\s*\)/g, '\\left($1\\right)');
       return s;
     }
 
@@ -9099,7 +9341,7 @@
       });
 
       // 2. Render inline math expressions in text nodes (compound inequalities 0 ≤ x ≤ 10, multi-letter segments AM = 7.00, vectors OA⃗, etc.)
-      const inlineMathRe = /(?:\b\d+(?:[.,]\d+)?\s*(?:≤|<|≥|>)\s*[A-Za-z]{1,3}\s*(?:≤|<|≥|>)\s*\d+(?:[.,]\d+)?\b)|(?:(?:sin|cos|tan|cot)\s*[φθαβ]\s*(?:=|≈)\s*[A-Za-z0-9.,²³₀₁₂₃πφθαω/()·×−+\-^_⃗̄\s]+?(?=[.,;:]?(?:\s+[A-ZÀ-Ỹa-zà-ỹ]{2,}|$)))|(?:\b[A-Za-z]{1,4}(?:['′])?(?:⃗)?(?:[₀₁₂₃]|_[A-Za-z0-9]+)?(?:\([A-Za-z0-9,|̄]+\))?\s*(?:=|≈|≤|≥|<|>|⇔|⇒|⊥|∥)\s*[-+−]?(?:√\([^)]+\)|[A-Za-z0-9.,²³₀₁₂₃πφθαω/()·×−+\-^_⃗̄]+(?:\s*[+−\-·×/]\s*[A-Za-z0-9.,²³₀₁₂₃πφθαω/()·×^_⃗̄]+)*)(?:°)?)|(?:x²\s*\+\s*y²(?:\s*\+\s*z²)?\s*=\s*[A-Za-z0-9²]+)|(?:[A-Za-z][A-Za-z0-9'′]{0,3}⃗(?:_[A-Za-z0-9]+|[₀₁₂₃₄₅₆₇₈₉]+)?(?:\s*[·×+−\-⊥∥=]\s*[A-Za-z][A-Za-z0-9'′]{0,3}⃗(?:_[A-Za-z0-9]+|[₀₁₂₃₄₅₆₇₈₉]+)?)*)|(?:[A-Za-z]̄)|(?:[A-Z]'?\([^;)]+;[^;)]+(?:;[^;)]+)?\))|(?:[φθαβΔ]\s*≈?\s*\d+(?:[.,]\d+)?°)|(?:10⁻[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g;
+      const inlineMathRe = /(?:\b\d+(?:[.,]\d+)?\s*(?:≤|<|≥|>)\s*[A-Za-z]{1,3}\s*(?:≤|<|≥|>)\s*\d+(?:[.,]\d+)?\b)|(?:[A-Za-zαβφθωπΔ][A-Za-z0-9αβφθωπ'′₀₁₂₃/()\s·×−+\-]*\s*(?:=|≈|≤|≥|⇔|⇒)\s*[-+−]?(?:(?:sin|cos|tan|cot|ln|log)\s*\([^)]+\)|√\([^)]+\)|[A-Za-z0-9.,²³₀₁₂₃πφθαω/()·×−+\-^_⃗̄]+)(?:\s*(?:[+−\-·×/=≈≤≥⇔⇒])\s*(?:(?:sin|cos|tan|cot|ln|log)\s*\([^)]+\)|√\([^)]+\)|[A-Za-z0-9.,²³₀₁₂₃πφθαω/()·×−+\-^_⃗̄]+))*(?:°)?)|(?:x²\s*\+\s*y²(?:\s*\+\s*z²)?\s*=\s*[A-Za-z0-9²]+)|(?:[A-Za-z][A-Za-z0-9'′]{0,3}⃗(?:_[A-Za-z0-9]+|[₀₁₂₃₄₅₆₇₈₉]+)?(?:\s*[·×+−\-⊥∥=]\s*[A-Za-z][A-Za-z0-9'′]{0,3}⃗(?:_[A-Za-z0-9]+|[₀₁₂₃₄₅₆₇₈₉]+)?)*)|(?:[A-Za-z]̄)|(?:[A-Z]'?\([^;)]+;[^;)]+(?:;[^;)]+)?\))|(?:[φθαβΔ]\s*≈?\s*\d+(?:[.,]\d+)?°)|(?:10⁻[⁰¹²³⁴⁵⁶⁷⁸⁹]+)|(?:\b\d*π\s*\/\s*\d+\b)/g;
 
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
       const textNodes = [];
@@ -18935,11 +19177,6 @@
       const cleanTitle = st.title.replace(/^Bước\s*\d+\s*[:.\-–]?\s*/i, '').trim();
       const spokenText = `Bước ${idx + 1}. ${cleanTitle}. ${st.body}`;
       AIVoice.speak(spokenText, '', false, onFinished);
-      // Tải trước bước kế tiếp trong nền để chuyển bước là đọc ngay không phải chờ
-      if (steps[idx + 1] && AIVoice.prefetch) {
-        const nextTitle = String(steps[idx + 1].title || '').replace(/^Bước\s*\d+\s*[:.\-]\s*/i, '');
-        AIVoice.prefetch(`Bước ${idx + 2}. ${nextTitle}. ${steps[idx + 1].body}`);
-      }
     }
 
     ['quickReadProblemBtn', 'aiReadStatementBtn'].forEach(id => {
@@ -19517,7 +19754,7 @@
     // XƯỞNG TẠO MÔ PHỎNG & THÍ NGHIỆM AI ĐA MÔN (TOÁN, LÍ, HÓA, SINH, ĐỊA...)
     // ============================================================
     (() => {
-      const STORAGE_KEY = 'custom_ai_sims_v1';
+      const getStorageKey = () => (window.AppAuth ? window.AppAuth.getSimStorageKey() : 'custom_ai_sims_v1');
       let selectedSubject = 'Tự động nhận diện';
       let attachedFile = null; // { name, mimeType, base64, text }
 
@@ -19795,7 +20032,7 @@
 
       function loadSavedSpecs() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(getStorageKey());
           const arr = raw ? JSON.parse(raw) : [];
           return Array.isArray(arr) ? arr : [];
         } catch (_) { return []; }
@@ -19804,12 +20041,12 @@
       function saveSpec(spec) {
         const specs = loadSavedSpecs().filter(x => x.id !== spec.id);
         specs.unshift(spec);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(specs.slice(0, 15))); } catch (_) {}
+        try { localStorage.setItem(getStorageKey(), JSON.stringify(specs.slice(0, 15))); } catch (_) {}
       }
 
       function deleteSpec(id) {
         const specs = loadSavedSpecs().filter(x => x.id !== id);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(specs)); } catch (_) {}
+        try { localStorage.setItem(getStorageKey(), JSON.stringify(specs)); } catch (_) {}
         const idx = PROBLEMS.findIndex(p => p.id === id);
         if (idx !== -1) PROBLEMS.splice(idx, 1);
         renderCustomList();
@@ -19865,6 +20102,15 @@
         });
       }
 
+      window.reloadUserCustomSims = function() {
+        for (let i = PROBLEMS.length - 1; i >= 0; i--) {
+          if (PROBLEMS[i].isCustom) PROBLEMS.splice(i, 1);
+        }
+        loadSavedSpecs().forEach(sp => {
+          if (!PROBLEMS.some(p => p.id === sp.id)) PROBLEMS.push(compileCustomSim(sp));
+        });
+        renderCustomList();
+      };
       // Restore saved custom simulations on startup
       loadSavedSpecs().forEach(sp => {
         if (!PROBLEMS.some(p => p.id === sp.id)) PROBLEMS.push(compileCustomSim(sp));
@@ -19972,6 +20218,433 @@
         generateBtn.innerHTML = '<span>✨</span> Tạo mô phỏng ngay';
         closeModal();
       });
+    })();
+
+  
+    // ============================================================
+    // HỆ THỐNG ĐĂNG NHẬP, ĐĂNG KÝ, HỒ SƠ GIÁO VIÊN & QUẢN TRỊ ADMIN
+    // ============================================================
+    (() => {
+      const USERS_KEY = 'mptt_users_db_v1';
+      const SESSION_KEY = 'mptt_active_session_v1';
+      const ADMIN_EMAIL = 'admin@mophongtoanthucte.vn';
+      const ADMIN_PWD = 'ToanThucTe@2026';
+
+      const loadUsers = () => {
+        try {
+          const arr = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+      };
+      const saveUsers = (arr) => {
+        try { localStorage.setItem(USERS_KEY, JSON.stringify(arr)); } catch (_) {}
+      };
+      const getSession = () => {
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) { return null; }
+      };
+      const setSession = (user) => {
+        try {
+          if (user) localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+          else localStorage.removeItem(SESSION_KEY);
+        } catch (_) {}
+      };
+
+      // Ensure default Admin account exists silently (NEVER shown on login screen)
+      function ensureAdminExists() {
+        const users = loadUsers();
+        if (!users.some(u => u.isAdmin)) {
+          users.unshift({
+            id: 'admin_root',
+            email: ADMIN_EMAIL,
+            username: 'admin',
+            password: ADMIN_PWD,
+            name: 'Quản trị viên (Admin)',
+            role: 'Admin',
+            subject: 'Quản trị hệ thống',
+            school: 'Hệ thống Mô phỏng Toán Thực tế',
+            isAdmin: true,
+            locked: false,
+            createdAt: new Date().toISOString()
+          });
+          saveUsers(users);
+        }
+      }
+      ensureAdminExists();
+
+      window.AppAuth = {
+        getCurrentUser: () => getSession(),
+        getSimStorageKey: () => {
+          const u = getSession();
+          const safeId = u ? String(u.email || u.id).toLowerCase().replace(/[^a-z0-9]/g, '_') : 'guest';
+          return `custom_ai_sims_user_${safeId}`;
+        }
+      };
+
+      // Password visibility eye buttons (works for ALL password inputs)
+      document.querySelectorAll('[data-toggle-pwd]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-toggle-pwd');
+          const inp = document.getElementById(targetId);
+          if (!inp) return;
+          const showing = inp.type === 'text';
+          inp.type = showing ? 'password' : 'text';
+          btn.textContent = showing ? '👁️' : '🙈';
+        });
+      });
+
+      const gate = document.getElementById('authGateOverlay');
+      const errBox = document.getElementById('authErrorMsg');
+      const tabLogin = document.getElementById('authTabLogin');
+      const tabReg = document.getElementById('authTabRegister');
+      const loginForm = document.getElementById('authLoginForm');
+      const regForm = document.getElementById('authRegisterForm');
+      const quickEmailInput = document.getElementById('quickEmailInput');
+      const quickEmailBtn = document.getElementById('quickEmailBtn');
+
+      const headerUserBar = document.getElementById('headerUserBar');
+      const headerUserAvatar = document.getElementById('headerUserAvatar');
+      const headerUserName = document.getElementById('headerUserName');
+      const openProfileBtn = document.getElementById('openProfileBtn');
+      const openAdminBtn = document.getElementById('openAdminBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      const profileModal = document.getElementById('profileModal');
+      const profileForm = document.getElementById('profileForm');
+      const profileMsg = document.getElementById('profileMsg');
+      const adminModal = document.getElementById('adminModal');
+
+      function showAuthErr(msg) {
+        if (!errBox) return;
+        if (!msg) { errBox.classList.add('hidden'); return; }
+        errBox.textContent = msg;
+        errBox.classList.remove('hidden');
+      }
+
+      function applySessionUI() {
+        const user = getSession();
+        if (user) {
+          gate?.classList.add('hidden');
+          headerUserBar?.classList.remove('hidden');
+          if (headerUserAvatar) headerUserAvatar.textContent = user.isAdmin ? '🛡️' : '👤';
+          if (headerUserName) headerUserName.textContent = user.name || user.email;
+          if (openAdminBtn) openAdminBtn.classList.toggle('hidden', !user.isAdmin);
+          if (typeof window.reloadUserCustomSims === 'function') window.reloadUserCustomSims();
+        } else {
+          gate?.classList.remove('hidden');
+          headerUserBar?.classList.add('hidden');
+          if (typeof window.reloadUserCustomSims === 'function') window.reloadUserCustomSims();
+        }
+      }
+
+      // Tabs
+      tabLogin?.addEventListener('click', () => {
+        showAuthErr('');
+        loginForm?.classList.remove('hidden');
+        regForm?.classList.add('hidden');
+        tabLogin.className = 'py-2 rounded-xl bg-white text-indigo-700 shadow-sm transition';
+        tabReg.className = 'py-2 rounded-xl text-slate-600 hover:text-indigo-700 transition';
+      });
+      tabReg?.addEventListener('click', () => {
+        showAuthErr('');
+        regForm?.classList.remove('hidden');
+        loginForm?.classList.add('hidden');
+        tabReg.className = 'py-2 rounded-xl bg-white text-indigo-700 shadow-sm transition';
+        tabLogin.className = 'py-2 rounded-xl text-slate-600 hover:text-indigo-700 transition';
+      });
+
+      // Standard Login
+      loginForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        showAuthErr('');
+        const ident = (document.getElementById('loginIdentifier')?.value || '').trim().toLowerCase();
+        const pwd = document.getElementById('loginPassword')?.value || '';
+        const users = loadUsers();
+        const found = users.find(u => (u.email.toLowerCase() === ident || (u.username && u.username.toLowerCase() === ident)) && u.password === pwd);
+        if (!found) {
+          showAuthErr('⚠️ Sai email/tên đăng nhập hoặc mật khẩu. Vui lòng kiểm tra lại.');
+          return;
+        }
+        if (found.locked) {
+          showAuthErr('🔒 Tài khoản này đang tạm khóa. Vui lòng liên hệ Quản trị viên.');
+          return;
+        }
+        found.lastLogin = new Date().toISOString();
+        saveUsers(users);
+        setSession(found);
+        applySessionUI();
+        SoundFX.victory();
+      });
+
+      // One-Click Social Login (Google & Facebook)
+      const socialModal = document.getElementById('socialPickerModal');
+      const socialTitle = document.getElementById('socialPickerTitle');
+      const socialIcon = document.getElementById('socialPickerIcon');
+      const socialLabel = document.getElementById('socialInputLabel');
+      const socialInput = document.getElementById('socialAccountInput');
+      const socialNameInput = document.getElementById('socialNameInput');
+      const socialSavedBox = document.getElementById('socialSavedAccounts');
+      const socialErrBox = document.getElementById('socialPickerErr');
+      const socialSubmitBtn = document.getElementById('socialSubmitBtn');
+      let activeSocialProvider = 'Google';
+
+      function completeSocialLogin(provider, rawEmail, rawName = '') {
+        const email = String(rawEmail || '').trim().toLowerCase();
+        if (email === ADMIN_EMAIL) {
+          if (socialErrBox) { socialErrBox.textContent = '⚠️ Tài khoản quản trị cần đăng nhập bằng mật khẩu.'; socialErrBox.classList.remove('hidden'); }
+          return;
+        }
+        const users = loadUsers();
+        let user = users.find(u => u.email.toLowerCase() === email);
+        if (!user) {
+          const fallbackName = email.includes('@') ? email.split('@')[0].replace(/[._-]+/g, ' ') : email;
+          const displayName = (rawName || '').trim() || (fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1));
+          user = {
+            id: 'u_' + Date.now(),
+            email,
+            password: '',
+            provider,
+            name: displayName,
+            role: 'Giáo viên',
+            subject: '',
+            school: '',
+            isAdmin: false,
+            locked: false,
+            createdAt: new Date().toISOString(),
+            lastLogin: new Date().toISOString()
+          };
+          users.push(user);
+        } else {
+          if (user.locked) {
+            if (socialErrBox) { socialErrBox.textContent = '🔒 Tài khoản này đang tạm khóa.'; socialErrBox.classList.remove('hidden'); }
+            return;
+          }
+          if (!user.provider) user.provider = provider;
+          if (rawName && rawName.trim()) user.name = rawName.trim();
+          user.lastLogin = new Date().toISOString();
+        }
+        saveUsers(users);
+        setSession(user);
+        socialModal?.classList.add('hidden');
+        applySessionUI();
+        SoundFX.victory();
+      }
+
+      function openSocialPicker(provider) {
+        activeSocialProvider = provider;
+        showAuthErr('');
+        socialErrBox?.classList.add('hidden');
+        const isFb = provider === 'Facebook';
+        if (socialTitle) socialTitle.textContent = isFb ? 'Đăng nhập nhanh bằng Facebook' : 'Đăng nhập nhanh bằng Google';
+        if (socialIcon) socialIcon.textContent = isFb ? '📘' : '🌐';
+        if (socialLabel) socialLabel.textContent = isFb ? 'Email hoặc tên tài khoản Facebook' : 'Địa chỉ Gmail của bạn';
+        if (socialInput) {
+          socialInput.type = isFb ? 'text' : 'email';
+          socialInput.placeholder = isFb ? 'email@facebook.com hoặc tên Facebook' : 'ten.giaovien@gmail.com';
+          socialInput.value = '';
+        }
+        if (socialNameInput) socialNameInput.value = '';
+        if (socialSubmitBtn) {
+          socialSubmitBtn.className = isFb
+            ? 'w-full py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white font-black text-sm shadow transition active:scale-95'
+            : 'w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow transition active:scale-95';
+        }
+        // Show previously signed-in accounts of this provider for true 1-click entry
+        const existing = loadUsers().filter(u => !u.isAdmin && !u.locked && (u.provider === provider || (!u.provider && !isFb && u.email.includes('@'))));
+        if (socialSavedBox) {
+          if (existing.length) {
+            socialSavedBox.innerHTML = `<div class="text-[11px] font-extrabold text-slate-500">Chọn nhanh tài khoản đã lưu (bấm là vô luôn):</div>` +
+              existing.slice(0, 4).map(u => `
+                <button type="button" data-social-pick="${u.email}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/70 transition text-left">
+                  <div class="min-w-0">
+                    <div class="text-xs font-black text-slate-800 truncate">${u.name}</div>
+                    <div class="text-[11px] font-semibold text-slate-500 truncate">${u.email}</div>
+                  </div>
+                  <span class="text-xs font-black text-indigo-600 shrink-0">Vào →</span>
+                </button>
+              `).join('') + `<div class="border-t border-slate-200 pt-2 text-[11px] font-bold text-slate-400 text-center">hoặc dùng tài khoản ${provider} khác</div>`;
+            socialSavedBox.querySelectorAll('[data-social-pick]').forEach(btn => {
+              btn.addEventListener('click', () => completeSocialLogin(provider, btn.getAttribute('data-social-pick')));
+            });
+          } else {
+            socialSavedBox.innerHTML = '';
+          }
+        }
+        socialModal?.classList.remove('hidden');
+        setTimeout(() => socialInput?.focus(), 60);
+      }
+
+      document.getElementById('googleQuickLoginBtn')?.addEventListener('click', () => openSocialPicker('Google'));
+      document.getElementById('facebookQuickLoginBtn')?.addEventListener('click', () => openSocialPicker('Facebook'));
+      document.getElementById('closeSocialPickerBtn')?.addEventListener('click', () => socialModal?.classList.add('hidden'));
+      socialModal?.addEventListener('click', (e) => { if (e.target === socialModal) socialModal.classList.add('hidden'); });
+      document.getElementById('socialPickerForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        socialErrBox?.classList.add('hidden');
+        const val = (socialInput?.value || '').trim();
+        if (!val || (activeSocialProvider === 'Google' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val))) {
+          if (socialErrBox) {
+            socialErrBox.textContent = activeSocialProvider === 'Google' ? '⚠️ Vui lòng nhập địa chỉ Gmail hợp lệ.' : '⚠️ Vui lòng nhập Email hoặc tên Facebook.';
+            socialErrBox.classList.remove('hidden');
+          }
+          return;
+        }
+        const normalized = val.includes('@') ? val : (val.toLowerCase().replace(/\s+/g, '.') + '@facebook.user');
+        completeSocialLogin(activeSocialProvider, normalized, socialNameInput?.value || (val.includes('@') ? '' : val));
+      });
+
+      // Register
+      regForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        showAuthErr('');
+        const name = (document.getElementById('regName')?.value || '').trim();
+        const email = (document.getElementById('regEmail')?.value || '').trim().toLowerCase();
+        const role = document.getElementById('regRole')?.value || 'Giáo viên';
+        const subject = (document.getElementById('regSubject')?.value || '').trim();
+        const password = document.getElementById('regPassword')?.value || '';
+        if (!name || !email || password.length < 4) {
+          showAuthErr('⚠️ Vui lòng điền đủ Họ tên, Email và Mật khẩu (tối thiểu 4 ký tự).');
+          return;
+        }
+        const users = loadUsers();
+        if (users.some(u => u.email.toLowerCase() === email)) {
+          showAuthErr('⚠️ Email này đã được đăng ký. Hãy chuyển sang tab Đăng nhập.');
+          return;
+        }
+        const newUser = {
+          id: 'u_' + Date.now(),
+          email,
+          password,
+          name,
+          role,
+          subject,
+          school: '',
+          isAdmin: false,
+          locked: false,
+          createdAt: new Date().toISOString(),
+          lastLogin: new Date().toISOString()
+        };
+        users.push(newUser);
+        saveUsers(users);
+        setSession(newUser);
+        applySessionUI();
+        SoundFX.victory();
+      });
+
+      // Logout
+      logoutBtn?.addEventListener('click', () => {
+        AIVoice.stop();
+        setSession(null);
+        applySessionUI();
+      });
+
+      // Profile Modal
+      const closeProf = () => profileModal?.classList.add('hidden');
+      openProfileBtn?.addEventListener('click', () => {
+        const u = getSession();
+        if (!u) return;
+        profileMsg?.classList.add('hidden');
+        document.getElementById('profEmail').value = u.email || '';
+        document.getElementById('profName').value = u.name || '';
+        document.getElementById('profSubject').value = u.subject || '';
+        document.getElementById('profSchool').value = u.school || '';
+        document.getElementById('profNewPwd').value = '';
+        profileModal?.classList.remove('hidden');
+      });
+      document.getElementById('closeProfileBtn')?.addEventListener('click', closeProf);
+      document.getElementById('cancelProfileBtn')?.addEventListener('click', closeProf);
+      profileForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const u = getSession();
+        if (!u) return;
+        const users = loadUsers();
+        const idx = users.findIndex(x => x.email.toLowerCase() === u.email.toLowerCase());
+        const updated = {
+          ...u,
+          name: (document.getElementById('profName')?.value || u.name).trim(),
+          subject: (document.getElementById('profSubject')?.value || '').trim(),
+          school: (document.getElementById('profSchool')?.value || '').trim()
+        };
+        const newPwd = document.getElementById('profNewPwd')?.value || '';
+        if (newPwd.length >= 4) updated.password = newPwd;
+        if (idx !== -1) users[idx] = updated;
+        else users.push(updated);
+        saveUsers(users);
+        setSession(updated);
+        applySessionUI();
+        if (profileMsg) {
+          profileMsg.textContent = '✅ Đã cập nhật thông tin tài khoản thành công!';
+          profileMsg.classList.remove('hidden');
+        }
+      });
+
+      // Admin Dashboard Modal
+      function renderAdminDashboard() {
+        const users = loadUsers();
+        let totalCustomSims = 0;
+        const rows = users.map(u => {
+          const safeId = String(u.email || u.id).toLowerCase().replace(/[^a-z0-9]/g, '_');
+          let simCount = 0;
+          try {
+            const arr = JSON.parse(localStorage.getItem(`custom_ai_sims_user_${safeId}`) || '[]');
+            simCount = Array.isArray(arr) ? arr.length : 0;
+          } catch (_) {}
+          totalCustomSims += simCount;
+          return { ...u, simCount };
+        });
+
+        const statsEl = document.getElementById('adminStatsGrid');
+        if (statsEl) {
+          statsEl.innerHTML = `
+            <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-2.5"><div class="text-lg font-black text-indigo-700">${rows.length}</div><div class="text-[11px] font-bold text-slate-600">Tài khoản</div></div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-2.5"><div class="text-lg font-black text-emerald-700">200</div><div class="text-[11px] font-bold text-slate-600">Mô phỏng SGK</div></div>
+            <div class="rounded-2xl bg-fuchsia-50 border border-fuchsia-200 p-2.5"><div class="text-lg font-black text-fuchsia-700">${totalCustomSims}</div><div class="text-[11px] font-bold text-slate-600">Mô phỏng AI tự tạo</div></div>
+          `;
+        }
+        const tableEl = document.getElementById('adminUserTable');
+        if (tableEl) {
+          tableEl.innerHTML = rows.map(u => `
+            <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2">
+              <div class="min-w-0">
+                <div class="text-xs font-black text-slate-800 truncate">${u.isAdmin ? '🛡️' : '👤'} ${u.name} <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">${u.role || 'Giáo viên'}</span> ${u.locked ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Đã khóa</span>' : ''}</div>
+                <div class="text-[11px] font-semibold text-slate-500 truncate">${u.email}${u.provider ? ' • ' + u.provider : ''}${u.subject ? ' • ' + u.subject : ''} • ${u.simCount} mô phỏng riêng</div>
+              </div>
+              ${u.isAdmin ? '<span class="text-[11px] font-extrabold text-amber-700 shrink-0">Quản trị gốc</span>' : `
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-adm-lock="${u.email}" class="px-2 py-1 rounded-lg text-[11px] font-bold ${u.locked ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${u.locked ? 'Mở khóa' : 'Khóa'}</button>
+                  <button type="button" data-adm-del="${u.email}" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-100 text-rose-700">Xóa</button>
+                </div>
+              `}
+            </div>
+          `).join('');
+          tableEl.querySelectorAll('[data-adm-lock]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const em = btn.getAttribute('data-adm-lock');
+              const arr = loadUsers();
+              const t = arr.find(x => x.email === em);
+              if (t && !t.isAdmin) { t.locked = !t.locked; saveUsers(arr); renderAdminDashboard(); }
+            });
+          });
+          tableEl.querySelectorAll('[data-adm-del]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const em = btn.getAttribute('data-adm-del');
+              const arr = loadUsers().filter(x => x.isAdmin || x.email !== em);
+              saveUsers(arr);
+              renderAdminDashboard();
+            });
+          });
+        }
+      }
+
+      openAdminBtn?.addEventListener('click', () => {
+        renderAdminDashboard();
+        adminModal?.classList.remove('hidden');
+      });
+      document.getElementById('closeAdminBtn')?.addEventListener('click', () => adminModal?.classList.add('hidden'));
+
+      applySessionUI();
     })();
 
   </script>
