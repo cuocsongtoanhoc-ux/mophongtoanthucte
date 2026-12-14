@@ -1,16 +1,16 @@
 // Vercel Serverless Function: /api/tts
-// Kiến trúc 3 tầng tự động dự phòng + timeout chặt (không bao giờ treo 504 hay câm tiếng!):
-// - Chế độ "fast" (Mặc định siêu nhanh ~0.4-0.9s): Edge Neural Tiếng Việt (HoaiMy/NamMinh) -> Google VN MP3 song song -> Gemini 2.5 Flash TTS
-// - Chế độ "studio" (Giọng AI Miền Nam / MC / Podcast): Gemini 2.5 Flash TTS (timeout 6s) -> Edge Neural Tiếng Việt -> Google VN MP3 song song
+// Kiến trúc tiết kiệm hạn mức Gemini Free Tier + tự động chuyển model dự phòng khi gặp 429:
+// 1) Gemini TTS (tự xoay vòng gemini-2.5-flash-preview-tts -> gemini-2.5-pro-preview-tts, hỗ trợ nhiều API key cách nhau dấu phẩy)
+// 2) Edge Neural Tiếng Việt (vi-VN-HoaiMyNeural / vi-VN-NamMinhNeural)
+// 3) Google Translate TTS Tiếng Việt (dự phòng máy chủ)
 const tls = require('tls');
 const crypto = require('crypto');
 
 const EDGE_TRUSTED_CLIENT_TOKEN = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
-const EDGE_CHROMIUM_FULL_VER = '130.0.2849.68';
+const EDGE_CHROMIUM_FULL_VER = '143.0.3650.75';
 const EDGE_SEC_MS_GEC_VERSION = `1-${EDGE_CHROMIUM_FULL_VER}`;
 
 function generateSecMsGec() {
-  // Windows file time ticks since 1601-01-01 rounded down to 5-minute window
   const unixSec = Date.now() / 1000;
   let ticks = unixSec + 11644473600;
   ticks -= ticks % 300;
@@ -57,8 +57,7 @@ function wsBuildClientFrame(opcode, payloadBuf) {
   return frame;
 }
 
-// Tầng Edge Neural Tiếng Việt (vi-VN-HoaiMyNeural / vi-VN-NamMinhNeural) — thuần Node.js, 0 thư viện ngoài
-function fetchEdgeNeuralMp3(text, edgeVoice = 'vi-VN-HoaiMyNeural', rateStr = '+0%', pitchStr = '+0Hz', timeoutMs = 3500) {
+function fetchEdgeNeuralMp3(text, edgeVoice = 'vi-VN-HoaiMyNeural', rateStr = '+0%', pitchStr = '+0Hz', timeoutMs = 4500) {
   return new Promise((resolve, reject) => {
     let settled = false;
     const done = (err, val) => {
@@ -100,7 +99,7 @@ function fetchEdgeNeuralMp3(text, edgeVoice = 'vi-VN-HoaiMyNeural', rateStr = '+
         'Pragma: no-cache',
         'Cache-Control: no-cache',
         `Cookie: muid=${muid};`,
-        `User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0`,
+        `User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0`,
         '',
         ''
       ].join('\r\n');
@@ -128,10 +127,14 @@ function fetchEdgeNeuralMp3(text, edgeVoice = 'vi-VN-HoaiMyNeural', rateStr = '+
           `{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}`;
         sock.write(wsBuildClientFrame(1, Buffer.from(cfgMsg, 'utf8')));
 
+        // Chèn khoảng nghỉ tự nhiên kiểu giáo viên giảng bài (SSML break chuẩn của Microsoft Neural)
+        const naturalXml = escapeXml(text)
+          .replace(/(Bước\s*\d+\.)\s*/gi, "$1<break time='320ms'/> ")
+          .replace(/([.!?])\s+/g, "$1<break time='260ms'/> ");
         const ssml =
           `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='vi-VN'>` +
           `<voice name='${edgeVoice}'>` +
-          `<prosody pitch='${pitchStr}' rate='${rateStr}' volume='+0%'>${escapeXml(text)}</prosody>` +
+          `<prosody pitch='${pitchStr}' rate='${rateStr}' volume='+0%'>${naturalXml}</prosody>` +
           `</voice></speak>`;
         const ssmlMsg =
           `X-RequestId:${reqId}\r\n` +
@@ -142,7 +145,6 @@ function fetchEdgeNeuralMp3(text, edgeVoice = 'vi-VN-HoaiMyNeural', rateStr = '+
         sock.write(wsBuildClientFrame(1, Buffer.from(ssmlMsg, 'utf8')));
       }
 
-      // Parse incoming WebSocket frames
       while (recvBuf.length >= 2) {
         const b0 = recvBuf[0];
         const b1 = recvBuf[1];
@@ -173,7 +175,6 @@ function fetchEdgeNeuralMp3(text, edgeVoice = 'vi-VN-HoaiMyNeural', rateStr = '+
         recvBuf = recvBuf.slice(off + maskLen + payloadLen);
 
         if (opcode === 2 && payload.length >= 2) {
-          // Binary frame: 2-byte big-endian header length + header + MP3 audio bytes
           const hLen = payload.readUInt16BE(0);
           if (payload.length > 2 + hLen) {
             audioChunks.push(payload.slice(2 + hLen));
@@ -188,7 +189,6 @@ function fetchEdgeNeuralMp3(text, edgeVoice = 'vi-VN-HoaiMyNeural', rateStr = '+
           if (audioChunks.length) return done(null, Buffer.concat(audioChunks).toString('base64'));
           return done(new Error('Edge WS closed before audio'));
         } else if (opcode === 9) {
-          // Ping -> Pong
           try { sock.write(wsBuildClientFrame(10, payload)); } catch (_) {}
         }
       }
@@ -204,8 +204,7 @@ function fetchEdgeNeuralMp3(text, edgeVoice = 'vi-VN-HoaiMyNeural', rateStr = '+
   });
 }
 
-// Tầng dự phòng Google TTS MP3 song song (luôn nhanh ~0.4-0.8s, không lỗi CORS)
-async function fetchGoogleViMp3(text, timeoutMs = 3800) {
+async function fetchGoogleViMp3(text, timeoutMs = 4500) {
   const chunks = [];
   const words = text.split(/\s+/);
   let cur = '';
@@ -232,7 +231,7 @@ async function fetchGoogleViMp3(text, timeoutMs = 3800) {
         const r = await fetch(u, {
           signal: ctrl.signal,
           headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
             'Referer': 'https://translate.google.com/'
           }
         });
@@ -248,17 +247,17 @@ async function fetchGoogleViMp3(text, timeoutMs = 3800) {
     throw new Error('Google VI TTS unavailable');
   };
 
-  const buffers = await Promise.all(chunks.slice(0, 6).map(fetchOne));
+  const buffers = await Promise.all(chunks.slice(0, 8).map(fetchOne));
   if (!buffers.length) throw new Error('Empty Google TTS audio');
   return Buffer.concat(buffers).toString('base64');
 }
 
-// Tầng Gemini 2.5 Flash TTS với timeout chặt để KHÔNG BAO GIỜ bị Vercel 504
-async function fetchGeminiTts(apiKey, text, voiceName, stylePrompt, timeoutMs = 5800) {
+// Gọi Gemini TTS với xoay vòng model (Flash TTS -> Pro TTS) để tận dụng tối đa hạn mức miễn phí
+async function fetchGeminiTtsSingle(apiKey, model, text, voiceName, stylePrompt, timeoutMs = 6800) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const gRes = await fetch(url, {
       method: 'POST',
       signal: ctrl.signal,
@@ -277,19 +276,43 @@ async function fetchGeminiTts(apiKey, text, voiceName, stylePrompt, timeoutMs = 
       })
     });
     clearTimeout(t);
-    if (!gRes.ok) throw new Error('Gemini HTTP ' + gRes.status);
+    if (!gRes.ok) {
+      const e = new Error(`Gemini ${model} HTTP ${gRes.status}`);
+      e.status = gRes.status;
+      throw e;
+    }
     const data = await gRes.json();
     const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
-    if (!part) throw new Error('Gemini returned no audio');
+    if (!part) throw new Error(`Gemini ${model} returned no audio`);
     return {
       data: part.inlineData.data,
       mimeType: part.inlineData.mimeType || 'audio/L16;rate=24000',
-      engine: 'gemini-tts'
+      engine: 'gemini-tts',
+      model
     };
   } catch (err) {
     clearTimeout(t);
     throw err;
   }
+}
+
+async function fetchGeminiTtsWithPool(apiKeys, text, voiceName, stylePrompt) {
+  const models = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'];
+  let sawQuota = false;
+  const errs = [];
+  for (const key of apiKeys) {
+    for (const model of models) {
+      try {
+        return await fetchGeminiTtsSingle(key, model, text, voiceName, stylePrompt, 6800);
+      } catch (e) {
+        if (e?.status === 429) sawQuota = true;
+        errs.push(`${model}:${e?.status || e?.message}`);
+      }
+    }
+  }
+  const err = new Error(sawQuota ? 'GEMINI_QUOTA_429' : errs.join('; '));
+  err.quotaExceeded = sawQuota;
+  throw err;
 }
 
 module.exports = async function handler(req, res) {
@@ -298,15 +321,17 @@ module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
-  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  const rawKeys = (process.env.GEMINI_API_KEY || '').trim();
+  const apiKeys = rawKeys.split(/[,\n;]+/).map(k => k.trim()).filter(Boolean);
 
   if (req.method === 'GET') {
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({
       ok: true,
-      hasKey: true,
-      geminiConfigured: Boolean(apiKey),
-      engines: ['edge-neural', 'google-vi', ...(apiKey ? ['gemini-tts'] : [])]
+      hasKey: apiKeys.length > 0,
+      keyCount: apiKeys.length,
+      geminiConfigured: apiKeys.length > 0,
+      engines: [...(apiKeys.length ? ['gemini-tts'] : []), 'edge-neural', 'google-vi']
     });
   }
 
@@ -319,7 +344,7 @@ module.exports = async function handler(req, res) {
     const text = String(body.text || '').trim().slice(0, 900);
     if (!text) return res.status(400).json({ error: 'Empty text' });
 
-    const mode = String(body.mode || 'studio').toLowerCase(); // Luôn ưu tiên giọng AI Miền Nam Gemini Studio
+    const mode = String(body.mode || 'studio').toLowerCase();
     const allowedVoices = new Set(['Aoede', 'Puck', 'Zephyr', 'Charon', 'Kore', 'Fenrir', 'Leda', 'Orus']);
     const reqVoice = String(body.voiceName || 'Aoede').trim();
     const voiceName = allowedVoices.has(reqVoice) ? reqVoice : 'Aoede';
@@ -328,60 +353,57 @@ module.exports = async function handler(req, res) {
     ).trim().slice(0, 200);
 
     const edgeVoice = (body.edgeVoice === 'vi-VN-NamMinhNeural') ? 'vi-VN-NamMinhNeural' : 'vi-VN-HoaiMyNeural';
-    const edgeRate = /^[+-]\d{1,2}%$/.test(String(body.edgeRate || '')) ? String(body.edgeRate) : '+4%';
+    const edgeRate = /^[+-]\d{1,2}%$/.test(String(body.edgeRate || '')) ? String(body.edgeRate) : '+6%';
     const edgePitch = /^[+-]\d{1,2}Hz$/.test(String(body.edgePitch || '')) ? String(body.edgePitch) : '+0Hz';
 
     const errors = [];
+    let geminiQuotaExceeded = false;
 
-    // 1) Nếu người dùng chọn chế độ Studio Gemini -> thử Gemini trước (timeout 5.8s)
-    if (mode === 'studio' && apiKey) {
+    // 1) Ưu tiên 1: Giọng AI Miền Nam Gemini (tự xoay vòng Flash TTS -> Pro TTS & nhiều key nếu có)
+    if (mode === 'studio' && apiKeys.length > 0) {
       try {
-        const gem = await fetchGeminiTts(apiKey, text, voiceName, stylePrompt, 7500);
+        const gem = await fetchGeminiTtsWithPool(apiKeys, text, voiceName, stylePrompt);
         res.setHeader('Cache-Control', 'public, max-age=86400');
         return res.status(200).json(gem);
       } catch (e) {
+        if (e?.quotaExceeded) geminiQuotaExceeded = true;
         errors.push('gemini:' + (e?.message || e));
       }
     }
 
-    // 2) Edge Neural Tiếng Việt (HoaiMyNeural / NamMinhNeural) — siêu nhanh ~0.4-0.8s, giọng AI cực mượt!
+    // 2) Dự phòng 1: Edge Neural Tiếng Việt (HoaiMyNeural / NamMinhNeural)
     try {
-      const mp3B64 = await fetchEdgeNeuralMp3(text, edgeVoice, edgeRate, edgePitch, 3200);
+      const mp3B64 = await fetchEdgeNeuralMp3(text, edgeVoice, edgeRate, edgePitch, 4500);
       res.setHeader('Cache-Control', 'public, max-age=86400');
       return res.status(200).json({
         data: mp3B64,
         mimeType: 'audio/mpeg',
-        engine: 'edge-neural'
+        engine: 'edge-neural',
+        quotaFallback: geminiQuotaExceeded
       });
     } catch (e) {
       errors.push('edge:' + (e?.message || e));
     }
 
-    // 3) Google TTS Tiếng Việt song song từ máy chủ — dự phòng tốc độ cao ~0.5s
+    // 3) Dự phòng 2: Google TTS Tiếng Việt từ máy chủ
     try {
-      const mp3B64 = await fetchGoogleViMp3(text, 3500);
+      const mp3B64 = await fetchGoogleViMp3(text, 4500);
       res.setHeader('Cache-Control', 'public, max-age=86400');
       return res.status(200).json({
         data: mp3B64,
         mimeType: 'audio/mpeg',
-        engine: 'google-vi'
+        engine: 'google-vi',
+        quotaFallback: geminiQuotaExceeded
       });
     } catch (e) {
       errors.push('google:' + (e?.message || e));
     }
 
-    // 4) Nếu chế độ fast mà cả Edge lẫn Google đều lỗi tạm thời -> cứu cánh bằng Gemini TTS
-    if (mode !== 'studio' && apiKey) {
-      try {
-        const gem = await fetchGeminiTts(apiKey, text, voiceName, stylePrompt, 5500);
-        res.setHeader('Cache-Control', 'public, max-age=86400');
-        return res.status(200).json(gem);
-      } catch (e) {
-        errors.push('gemini:' + (e?.message || e));
-      }
-    }
-
-    return res.status(502).json({ error: 'All TTS engines failed', details: errors });
+    return res.status(geminiQuotaExceeded ? 429 : 502).json({
+      error: geminiQuotaExceeded ? 'GEMINI_QUOTA_EXCEEDED' : 'All TTS engines failed',
+      quotaExceeded: geminiQuotaExceeded,
+      details: errors
+    });
   } catch (err) {
     return res.status(500).json({ error: String(err?.message || err) });
   }
