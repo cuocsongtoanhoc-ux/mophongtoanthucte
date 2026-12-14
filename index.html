@@ -714,7 +714,7 @@
             <!-- Clean Built-in Southern Vietnamese AI Voice Status (Key managed securely on Vercel) -->
             <div id="voiceEngineNote" class="text-[11px] font-bold text-emerald-700 leading-snug bg-emerald-50/90 border border-emerald-200 rounded-xl px-2.5 py-2 flex items-start gap-1.5">
               <span>✨</span>
-              <span>Đã tích hợp sẵn <b>6 giọng đọc AI Miền Nam</b> (Sài Gòn / Miền Tây) — bấm chọn giọng và nghe giảng ngay!</span>
+              <span>Đã tích hợp sẵn <b>9 giọng đọc AI (Miền Nam • MC • Podcast)</b> (Sài Gòn / Miền Tây) — bấm chọn giọng và nghe giảng ngay!</span>
             </div>
           </div>
 
@@ -7979,6 +7979,39 @@
           pauseMs: 130,
           introHook: '',
           sample: 'Nắm vững bản chất, thay đúng số liệu là chúng ta giải gọn bài toán này một cách chính xác!'
+        },
+        mc_laivansam: {
+          geminiVoice: 'Charon',
+          fptVoice: 'minhquang',
+          label: '🎤 MC Lại Văn Sâm (MC truyền hình • Trầm ấm, dí dỏm, sâu sắc)',
+          stylePrompt: 'Đọc hoàn toàn bằng Tiếng Việt 100% theo phong cách MC dẫn chương trình truyền hình gạo cội Việt Nam (như MC Lại Văn Sâm): giọng nam trầm ấm, chững chạc, truyền cảm, nhấn nhá dí dỏm và sâu sắc, ngắt nghỉ cực kỳ có duyên, tuyệt đối không lai giọng Anh hay Pháp:',
+          fallbackRate: 0.96,
+          preservesPitch: true,
+          pauseMs: 210,
+          introHook: '',
+          sample: 'Kính thưa quý vị và các bạn học sinh thân mến! Toán học không hề khô khan đâu nhé, hãy cùng tôi khám phá bài toán thực tế cực kỳ thú vị ngay sau đây!'
+        },
+        podcast_nam: {
+          geminiVoice: 'Enceladus',
+          fptVoice: 'minhquang',
+          label: '🎧 Podcast Nam Trầm Ấm (Kể chuyện sâu lắng • Chill & Truyền cảm)',
+          stylePrompt: 'Đọc hoàn toàn bằng Tiếng Việt 100% theo phong cách Podcast Nam trầm ấm, gần gũi, nhẹ nhàng, chậm rãi vừa phải, ngắt nghỉ tinh tế như đang trò chuyện tâm tình, âm thanh êm ái dễ nghe, tuyệt đối không lai giọng Anh hay Pháp:',
+          fallbackRate: 0.94,
+          preservesPitch: true,
+          pauseMs: 220,
+          introHook: '',
+          sample: 'Chào bạn, hãy hít một hơi thật sâu và cùng mình lắng nghe câu chuyện toán học thực tế thật nhẹ nhàng, dễ hiểu qua mô phỏng trực quan hôm nay nhé.'
+        },
+        podcast_nu: {
+          geminiVoice: 'Sulafat',
+          fptVoice: 'lannhi',
+          label: '🎧 Podcast Nữ Dịu Dàng (Tâm sự nhẹ nhàng • Êm ái, thư giãn)',
+          stylePrompt: 'Đọc hoàn toàn bằng Tiếng Việt 100% theo phong cách Podcast Nữ Miền Nam dịu dàng, êm ái, thư thái, giọng trong trẻo ấm áp, ngắt nghỉ mượt mà và truyền cảm, tuyệt đối không lai giọng Anh hay Pháp:',
+          fallbackRate: 0.95,
+          preservesPitch: true,
+          pauseMs: 210,
+          introHook: '',
+          sample: 'Xin chào bạn nha, mình cùng chậm lại một chút để ngắm mô phỏng đẹp mắt này và gỡ từng bước bài toán thật nhẹ nhàng, dễ nhớ nhé.'
         }
       };
 
@@ -8324,10 +8357,10 @@
         if (!note) return;
         if (serverTtsReady) {
           note.className = 'text-[11px] font-bold text-emerald-700 leading-snug bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-2 flex items-start gap-1.5';
-          note.innerHTML = '<span>🌴</span><span>Đã kết nối <b>6 giọng AI Miền Nam</b> tốc độ cao — sẵn sàng nghe giảng ngay!</span>';
+          note.innerHTML = '<span>🌴</span><span>Đã kết nối <b>9 giọng AI (Miền Nam • MC • Podcast)</b> tốc độ cao — sẵn sàng nghe giảng ngay!</span>';
         } else {
           note.className = 'text-[11px] font-bold text-emerald-700 leading-snug bg-emerald-50/90 border border-emerald-200 rounded-xl px-2.5 py-2 flex items-start gap-1.5';
-          note.innerHTML = '<span>✨</span><span>Đã tích hợp sẵn <b>6 giọng đọc AI Miền Nam</b> (Sài Gòn / Miền Tây) — bấm chọn giọng và nghe giảng ngay!</span>';
+          note.innerHTML = '<span>✨</span><span>Đã tích hợp sẵn <b>9 giọng đọc AI (Miền Nam • MC • Podcast)</b> (Sài Gòn / Miền Tây) — bấm chọn giọng và nghe giảng ngay!</span>';
         }
       }
 
@@ -8340,7 +8373,7 @@
         viSystemVoices = allVoices.filter(v => /^vi\b|viet/i.test(v.lang) || /viet|hoaimy|namminh/i.test(v.name));
 
         const cur = sel.value || selectedVoiceId || 'south_lannhi';
-        let opts = '<optgroup label="🌴 6 Nhân vật Giọng Miền Nam (Sài Gòn / Miền Tây)">';
+        let opts = '<optgroup label="🌴 9 Giọng AI Tiếng Việt (Miền Nam • MC Lại Văn Sâm • Podcast)">';
         for (const [id, cfg] of Object.entries(SOUTHERN_VOICES)) {
           opts += `<option value="${id}">${cfg.label}</option>`;
         }
@@ -8421,11 +8454,12 @@
       async function fetchGeminiWavUrl(spokenText, preset) {
         const apiKey = getGeminiKey();
         if (!serverTtsReady && !apiKey) return null;
-        const cacheKey = `gem|${preset.geminiVoice}|${spokenText}`;
+        const cacheKey = `gem|${selectedVoiceId}|${preset.geminiVoice}|${spokenText}`;
         if (audioCache.has(cacheKey)) return audioCache.get(cacheKey);
         if (pendingTtsFetches.has(cacheKey)) return pendingTtsFetches.get(cacheKey);
 
-        const shortStyle = 'Đọc như giáo viên Toán Miền Nam đang giảng bài: ấm áp, truyền cảm, ngắt nghỉ tự nhiên ở dấu phẩy và giữa các ý, không đọc tên dấu câu:';
+        const basePersona = preset.stylePrompt || 'Đọc hoàn toàn bằng Tiếng Việt giọng Miền Nam tự nhiên, ấm áp, truyền cảm:';
+        const shortStyle = `[Bắt buộc đọc 100% Tiếng Việt chuẩn, tuyệt đối không dùng giọng tiếng Anh hay tiếng Pháp, không đọc tên dấu câu] ${basePersona}`;
         const job = (async () => {
           let b64 = null, mime = '';
           if (serverTtsReady) {
@@ -8536,7 +8570,7 @@
         const voiceLabel = preset.label.split('(')[0].trim();
 
         // Fast path: if full text is already cached (e.g., from prefetch), play IMMEDIATELY (<0.05s)!
-        const fullKey = `gem|${preset.geminiVoice}|${spokenText}`;
+        const fullKey = `gem|${selectedVoiceId}|${preset.geminiVoice}|${spokenText}`;
         if (audioCache.has(fullKey)) {
           if (token !== playToken) return true;
           await playWavOnShared(audioCache.get(fullKey), token, `${voiceLabel} (AI Miền Nam)`, true);
@@ -8685,10 +8719,8 @@
             if (uIdx >= urls.length) {
               if (viSystemVoices.length) {
                 speakSystemVi([part, ...chunks.slice(idx)], viSystemVoices[0], token);
-              } else if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                // Thử giọng mặc định vi-VN của thiết bị (hỗ trợ cả điện thoại)
-                speakSystemVi([part, ...chunks.slice(idx)], null, token);
               } else {
+                // TUYỆT ĐỐI không dùng speechSynthesis khi máy không có giọng Tiếng Việt thật (tránh đọc bằng giọng Anh/Pháp!)
                 // Giữ nhịp đọc tối thiểu để Tự động đủ bước không nhảy vọt
                 setVisualState(false, '⚠️ Đang chờ kết nối giọng AI...');
                 const waitMs = Math.max(3200, part.length * 48);
