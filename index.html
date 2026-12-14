@@ -390,6 +390,29 @@
           <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">✅ T12 (65)</span>
           <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">🏆 Đủ 6/6 SGK!</span>
         </div>
+
+        <!-- AI Custom Multi-Subject Simulation Studio Card -->
+        <div class="mt-3 pt-3 border-t-2 border-dashed border-indigo-200/80 space-y-2">
+          <div class="rounded-2xl p-3 bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-md space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-black tracking-tight flex items-center gap-1">✨ Xưởng AI Đa Môn</span>
+              <span class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold">Mọi môn học</span>
+            </div>
+            <p class="text-[11px] leading-snug text-indigo-50/95 font-medium">
+              Nhập đề bài, tải file hoặc dán ảnh chụp màn hình (<b>Ctrl+V</b>) → AI tự tạo mô phỏng thí nghiệm &amp; lời giải chi tiết cho Toán, Lí, Hóa, Sinh, Địa...
+            </p>
+            <button id="openAiStudioBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-950 font-black text-xs shadow transition active:scale-95 flex items-center justify-center gap-1.5">
+              <span>🚀</span> Tạo mô phỏng theo yêu cầu
+            </button>
+          </div>
+          <!-- Saved user-created simulations list -->
+          <div id="customSimListWrap" class="hidden space-y-1.5">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[11px] font-black text-indigo-800">🧪 Mô phỏng đã tạo (<span id="customSimCount">0</span>)</span>
+            </div>
+            <div id="customSimList" class="space-y-1 max-h-40 overflow-y-auto pr-0.5"></div>
+          </div>
+        </div>
       </aside>
 
       <!-- CENTER COLUMN: Active Experiment Stage + Telemetry + Statement / Steps -->
@@ -726,6 +749,95 @@
     </footer>
   </div>
 
+  <!-- ==================== AI CUSTOM SIMULATION STUDIO MODAL ==================== -->
+  <div id="aiStudioModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-indigo-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="px-5 py-3.5 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-black flex items-center gap-2">✨ Xưởng tạo mô phỏng &amp; thí nghiệm AI đa môn</h3>
+          <p class="text-xs text-indigo-100 font-medium">Toán học • Vật lí • Hóa học • Sinh học • Địa lí • KHTN &amp; Bài toán thực tế</p>
+        </div>
+        <button id="closeAiStudioBtn" type="button" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-black text-sm transition">✕</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Subject selector -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-extrabold text-slate-700">1. Chọn môn học (hoặc để AI tự nhận diện):</label>
+          <div id="aiSubjectChips" class="flex flex-wrap gap-1.5">
+            <button type="button" data-subj="Tự động nhận diện" class="ai-subj-chip px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-600 text-white shadow-sm">✨ Tự động</button>
+            <button type="button" data-subj="Toán học" class="ai-subj-chip px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50">📐 Toán học</button>
+            <button type="button" data-subj="Vật lí" class="ai-subj-chip px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50">⚡ Vật lí</button>
+            <button type="button" data-subj="Hóa học" class="ai-subj-chip px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50">🧪 Hóa học</button>
+            <button type="button" data-subj="Sinh học" class="ai-subj-chip px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50">🧬 Sinh học</button>
+            <button type="button" data-subj="Địa lí" class="ai-subj-chip px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50">🌍 Địa lí</button>
+            <button type="button" data-subj="Khoa học tự nhiên" class="ai-subj-chip px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50">🔬 KHTN / Công nghệ</button>
+          </div>
+        </div>
+
+        <!-- Prompt input -->
+        <div class="space-y-1.5">
+          <label for="aiPromptInput" class="text-xs font-extrabold text-slate-700 flex items-center justify-between">
+            <span>2. Nhập nội dung đề bài hoặc ý tưởng mô phỏng:</span>
+            <span class="text-[11px] font-bold text-indigo-600">Mẹo: Bấm Ctrl+V để dán ảnh chụp màn hình</span>
+          </label>
+          <textarea id="aiPromptInput" rows="4" placeholder="Ví dụ: Mô phỏng thí nghiệm ném xiên một vật với vận tốc v₀ và góc ném α, tính tầm xa và độ cao cực đại... Hoặc dán trực tiếp ảnh đề bài bằng Ctrl+V!" class="w-full rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none p-3 text-sm font-medium text-slate-800 bg-slate-50/70 resize-y"></textarea>
+        </div>
+
+        <!-- Upload / Paste Dropzone -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-extrabold text-slate-700">3. Hoặc tải tệp đề bài / ảnh chụp màn hình (Ảnh PNG/JPG, PDF, TXT):</label>
+          <div id="aiDropZone" class="rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/50 hover:bg-indigo-50 transition p-3.5 text-center cursor-pointer space-y-1.5">
+            <input id="aiFileInput" type="file" accept="image/*,.pdf,.txt,.md,.csv" class="hidden" />
+            <div id="aiDropPlaceholder" class="space-y-1">
+              <div class="text-2xl">📸 📄</div>
+              <div class="text-xs font-extrabold text-indigo-800">Bấm để chọn ảnh / file PDF / TXT, kéo thả vào đây, hoặc nhấn <kbd class="px-1.5 py-0.5 rounded bg-white border border-indigo-300 text-[10px]">Ctrl + V</kbd> để dán ảnh chụp màn hình</div>
+            </div>
+            <div id="aiAttachPreview" class="hidden flex items-center justify-between gap-3 bg-white rounded-xl p-2 border border-indigo-200 text-left">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img id="aiAttachThumb" class="hidden w-14 h-14 object-cover rounded-lg border border-slate-200 shrink-0" alt="Ảnh đính kèm" />
+                <span id="aiAttachIcon" class="hidden text-2xl shrink-0">📄</span>
+                <div class="min-w-0">
+                  <div id="aiAttachName" class="text-xs font-extrabold text-slate-800 truncate"></div>
+                  <div id="aiAttachMeta" class="text-[11px] font-semibold text-emerald-700">Đã sẵn sàng gửi cho AI phân tích</div>
+                </div>
+              </div>
+              <button id="aiClearAttachBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-extrabold shrink-0">Xóa</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Multi-Subject Examples -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-extrabold text-slate-500">Gợi ý nhanh đa môn (bấm để điền thử):</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <button type="button" class="ai-sample-btn text-left px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] font-bold text-amber-900" data-subj="Vật lí" data-prompt="Mô phỏng thí nghiệm con lắc đơn dao động điều hòa với chiều dài dây l (m) và gia tốc trọng trường g, tính chu kì T = 2π√(l/g) và hiển thị động năng, thế năng theo thời gian.">⚡ Vật lí: Con lắc đơn &amp; Chu kì T</button>
+            <button type="button" class="ai-sample-btn text-left px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-bold text-emerald-900" data-subj="Hóa học" data-prompt="Mô phỏng ảnh hưởng của nhiệt độ T (°C) và nồng độ dung dịch đến tốc độ phản ứng hóa học giữa Zn và dung dịch HCl sinh khí H₂, biểu diễn bọt khí thoát ra và quy tắc Van't Hoff.">🧪 Hóa học: Tốc độ phản ứng Zn + HCl</button>
+            <button type="button" class="ai-sample-btn text-left px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-900" data-subj="Sinh học" data-prompt="Mô phỏng quá trình quang hợp ở cây xanh phụ thuộc vào cường độ ánh sáng I và nồng độ CO₂, biểu diễn bọt khí O₂ tạo thành và đồ thị cường độ quang hợp đạt điểm bão hòa ánh sáng.">🧬 Sinh học: Quang hợp &amp; Điểm bão hòa</button>
+            <button type="button" class="ai-sample-btn text-left px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[11px] font-bold text-sky-900" data-subj="Địa lí" data-prompt="Mô phỏng sự thay đổi nhiệt độ không khí theo độ cao địa hình sườn đón gió và khuất gió (lên cao 100 m giảm 0,6°C, hiệu ứng phơn xuống núi tăng 1°C/100 m) trên một dãy núi cao H mét.">🌍 Địa lí: Nhiệt độ theo độ cao &amp; Hiệu ứng Phơn</button>
+          </div>
+        </div>
+
+        <!-- Status / Progress -->
+        <div id="aiStudioStatus" class="hidden rounded-2xl p-3 text-xs font-bold border"></div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <span class="text-[11px] font-semibold text-slate-500">Tự động sinh Canvas động + Thanh trượt + Lời giải LaTeX + Giọng AI</span>
+        <div class="flex items-center gap-2">
+          <button id="cancelAiStudioBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-200 transition">Đóng</button>
+          <button id="generateAiSimBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:brightness-110 text-white shadow-md transition active:scale-95 flex items-center gap-1.5">
+            <span>✨</span> Tạo mô phỏng ngay
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
   <script>
     // ============================================================
     // 1. WEB AUDIO SYNTHESIZER (CUTE, SITUATION-AWARE SFX ENGINE)
@@ -743,8 +855,24 @@
           if (!AudioCtx) return null;
           ctx = new AudioCtx();
         }
-        if (ctx.state === 'suspended') ctx.resume();
+        if (ctx.state === 'suspended') {
+          try { ctx.resume(); } catch (_) {}
+        }
         return ctx;
+      }
+
+      function unlock() {
+        const c = ensureCtx();
+        if (!c) return false;
+        try {
+          if (c.state === 'suspended') c.resume();
+          const buf = c.createBuffer(1, 1, 22050);
+          const src = c.createBufferSource();
+          src.buffer = buf;
+          src.connect(c.destination);
+          src.start(0);
+        } catch (_) {}
+        return c.state === 'running';
       }
 
       function getNoiseBuffer(c) {
@@ -848,6 +976,7 @@
       }
 
       return {
+        unlock,
         isEnabled: () => enabled,
         toggle() {
           enabled = !enabled;
@@ -7735,6 +7864,31 @@
       let selectedVoiceId = 'south_lannhi';
       let viSystemVoices = [];
       let currentAudio = null;
+      const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      const sharedAudio = (typeof Audio !== 'undefined') ? new Audio() : null;
+      if (sharedAudio) {
+        sharedAudio.playsInline = true;
+        sharedAudio.setAttribute('playsinline', '');
+        sharedAudio.preload = 'auto';
+      }
+      let audioUnlocked = false;
+      function unlockAudio() {
+        if (!sharedAudio) return;
+        try {
+          if (!audioUnlocked && (sharedAudio.paused || !sharedAudio.currentSrc)) {
+            sharedAudio.src = SILENT_WAV;
+            const p = sharedAudio.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                audioUnlocked = true;
+                if (sharedAudio.src === SILENT_WAV) sharedAudio.pause();
+              }).catch(() => {});
+            } else {
+              audioUnlocked = true;
+            }
+          }
+        } catch (_) {}
+      }
       let playToken = 0;
       let onFinishCb = null;
       const audioCache = new Map();
@@ -8211,12 +8365,35 @@
         updateKeyBadge();
       }
 
+      function finishSpeech(token, statusMsg = '✨ Đã đọc xong • Sẵn sàng') {
+        if (token !== playToken) return;
+        currentAudio = null;
+        setVisualState(false, statusMsg);
+        const cb = onFinishCb;
+        onFinishCb = null;
+        if (typeof cb === 'function') setTimeout(cb, 120);
+      }
+
       function stop() {
         playToken++;
         onFinishCb = null;
         if (currentAudio) {
-          try { currentAudio.pause(); currentAudio.src = ''; } catch (_) {}
+          try {
+            currentAudio.onplay = null;
+            currentAudio.onended = null;
+            currentAudio.onerror = null;
+            currentAudio.pause();
+            currentAudio.currentTime = 0;
+          } catch (_) {}
           currentAudio = null;
+        }
+        if (sharedAudio) {
+          try {
+            sharedAudio.onplay = null;
+            sharedAudio.onended = null;
+            sharedAudio.onerror = null;
+            sharedAudio.pause();
+          } catch (_) {}
         }
         if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
           try { window.speechSynthesis.cancel(); } catch (_) {}
@@ -8300,34 +8477,98 @@
         const preset = SOUTHERN_VOICES[selectedVoiceId] || SOUTHERN_VOICES.south_lannhi;
         const spoken = toSpokenVi((intro ? intro + '. ' : '') + text);
         if (!spoken) return;
-        fetchGeminiWavUrl(spoken, preset).catch(() => {});
+        const chunks = splitFastSentences(spoken);
+        if (chunks.length <= 1) {
+          fetchGeminiWavUrl(spoken, preset).catch(() => {});
+        } else {
+          // Prefetch chunk 1 (instant start) and chunk 2 in background
+          fetchGeminiWavUrl(chunks[0], preset).catch(() => {});
+          if (chunks[1]) fetchGeminiWavUrl(chunks[1], preset).catch(() => {});
+        }
+      }
+
+      function splitFastSentences(text) {
+        const clean = String(text || '').trim();
+        if (!clean) return [];
+        if (clean.length <= 320) return [clean];
+        const parts = clean.split(/(?<=[.!?])\s+|(?<=,)\s+(?=(?:Bước|Ta có|Thay|Suy ra|Tương đương|Độ dài|Khi đó|Vậy|Kết luận))/i).filter(Boolean);
+        const out = [];
+        let buf = '';
+        for (const p of parts) {
+          const limit = out.length === 0 ? 95 : 170; // First chunk short -> starts speaking in ~1s!
+          if (!buf) buf = p;
+          else if ((buf.length + 1 + p.length) <= limit) buf += ' ' + p;
+          else { out.push(buf); buf = p; }
+        }
+        if (buf) out.push(buf);
+        return out.length ? out : [clean];
+      }
+
+      async function playWavOnShared(wavUrl, token, labelText, isLast) {
+        const audio = sharedAudio || new Audio();
+        audio.onplay = null;
+        audio.onended = null;
+        audio.onerror = null;
+        currentAudio = audio;
+        audio.src = wavUrl;
+        audio.playbackRate = Math.max(0.78, Math.min(1.38, rate));
+        return new Promise((resolve, reject) => {
+          audio.onplay = () => {
+            if (token === playToken) setVisualState(true, `🌴 ${labelText}`);
+          };
+          audio.onended = () => {
+            if (token === playToken && isLast) {
+              finishSpeech(token, '✨ Đã đọc xong • Sẵn sàng');
+            }
+            resolve(true);
+          };
+          audio.onerror = () => {
+            if (token === playToken) setVisualState(false, '⚠️ Lỗi phát âm thanh Studio');
+            reject(new Error('Audio play error'));
+          };
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') p.catch(err => reject(err));
+        });
       }
 
       async function speakGeminiSouthern(spokenText, preset, token) {
         if (!serverTtsReady && !getGeminiKey()) return false;
-        const cacheKey = `gem|${preset.geminiVoice}|${spokenText}`;
-        let wavUrl = audioCache.get(cacheKey);
-        if (!wavUrl) {
-          setVisualState(true, `⚡ Đang tải giọng ${preset.label.split('(')[0].trim()}...`);
-          wavUrl = await fetchGeminiWavUrl(spokenText, preset);
+        const voiceLabel = preset.label.split('(')[0].trim();
+
+        // Fast path: if full text is already cached (e.g., from prefetch), play IMMEDIATELY (<0.05s)!
+        const fullKey = `gem|${preset.geminiVoice}|${spokenText}`;
+        if (audioCache.has(fullKey)) {
+          if (token !== playToken) return true;
+          await playWavOnShared(audioCache.get(fullKey), token, `${voiceLabel} (AI Miền Nam)`, true);
+          return true;
         }
-        if (!wavUrl || token !== playToken) return Boolean(wavUrl);
-        const audio = new Audio(wavUrl);
-        currentAudio = audio;
-        audio.playbackRate = Math.max(0.78, Math.min(1.38, rate));
-        audio.onplay = () => {
-          if (token === playToken) setVisualState(true, `🌴 ${preset.label.split('(')[0].trim()} (Gemini Miền Nam)`);
-        };
-        audio.onended = () => {
-          if (token === playToken) {
-            currentAudio = null;
-            setVisualState(false, '✨ Đã đọc xong • Sẵn sàng');
+
+        // Streaming path: split into short first sentence + remaining chunks, fetch in parallel!
+        const chunks = splitFastSentences(spokenText);
+        if (chunks.length === 1) {
+          setVisualState(true, `⚡ Đang tải giọng ${voiceLabel}...`);
+          const wavUrl = await fetchGeminiWavUrl(chunks[0], preset);
+          if (!wavUrl || token !== playToken) return Boolean(wavUrl);
+          await playWavOnShared(wavUrl, token, `${voiceLabel} (AI Miền Nam)`, true);
+          return true;
+        }
+
+        setVisualState(true, `⚡ Đang tải giọng ${voiceLabel}...`);
+        // Kick off first 2 chunks in parallel immediately so chunk 2 is ready before chunk 1 ends
+        const promises = chunks.map(() => null);
+        promises[0] = fetchGeminiWavUrl(chunks[0], preset);
+        if (chunks.length > 1) promises[1] = fetchGeminiWavUrl(chunks[1], preset).catch(() => null);
+
+        for (let i = 0; i < chunks.length; i++) {
+          if (token !== playToken) return true;
+          if (!promises[i]) promises[i] = fetchGeminiWavUrl(chunks[i], preset);
+          if (i + 1 < chunks.length && !promises[i + 1]) {
+            promises[i + 1] = fetchGeminiWavUrl(chunks[i + 1], preset).catch(() => null);
           }
-        };
-        audio.onerror = () => {
-          if (token === playToken) setVisualState(false, '⚠️ Lỗi phát âm thanh Studio');
-        };
-        await audio.play();
+          const wavUrl = await promises[i];
+          if (!wavUrl || token !== playToken) return Boolean(wavUrl);
+          await playWavOnShared(wavUrl, token, `${voiceLabel} (AI Miền Nam)`, i === chunks.length - 1);
+        }
         return true;
       }
 
@@ -8388,24 +8629,30 @@
       }
 
       function speakSystemVi(chunks, voiceObj, token) {
-        if (typeof window === 'undefined' || !('speechSynthesis' in window) || !voiceObj) return false;
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
         let idx = 0;
         const speakNext = () => {
           if (token !== playToken) return;
           if (idx >= chunks.length) {
-            setVisualState(false, '✨ Đã đọc xong • Sẵn sàng');
+            finishSpeech(token, '✨ Đã đọc xong • Sẵn sàng');
             return;
           }
           const part = chunks[idx++].trim();
           if (!part) { speakNext(); return; }
           const utter = new SpeechSynthesisUtterance(part);
           utter.lang = 'vi-VN';
-          utter.voice = voiceObj;
+          if (voiceObj) utter.voice = voiceObj;
           utter.rate = rate;
           utter.pitch = pitch;
-          utter.onstart = () => setVisualState(true, `🌟 ${voiceObj.name} đang đọc...`);
-          utter.onend = () => speakNext();
-          utter.onerror = () => setVisualState(false, '✨ Sẵn sàng đọc Tiếng Việt');
+          utter.onstart = () => {
+            if (token === playToken) setVisualState(true, `🌟 ${voiceObj ? voiceObj.name : 'Giọng Tiếng Việt'} đang đọc...`);
+          };
+          utter.onend = () => {
+            if (token === playToken) speakNext();
+          };
+          utter.onerror = () => {
+            if (token === playToken) finishSpeech(token, '✨ Sẵn sàng đọc Tiếng Việt');
+          };
           window.speechSynthesis.speak(utter);
         };
         speakNext();
@@ -8423,8 +8670,7 @@
         const playNext = () => {
           if (token !== playToken) return;
           if (idx >= chunks.length) {
-            currentAudio = null;
-            setVisualState(false, '🌴 Sẵn sàng đọc giọng AI Miền Nam');
+            finishSpeech(token, '✨ Đã đọc xong • Sẵn sàng');
             return;
           }
           const part = chunks[idx++];
@@ -8437,23 +8683,40 @@
           const tryUrl = () => {
             if (token !== playToken) return;
             if (uIdx >= urls.length) {
-              if (viSystemVoices.length) speakSystemVi([part, ...chunks.slice(idx)], viSystemVoices[0], token);
-              else setVisualState(false, '⚠️ Cần kết nối mạng để phát giọng AI');
+              if (viSystemVoices.length) {
+                speakSystemVi([part, ...chunks.slice(idx)], viSystemVoices[0], token);
+              } else if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                // Thử giọng mặc định vi-VN của thiết bị (hỗ trợ cả điện thoại)
+                speakSystemVi([part, ...chunks.slice(idx)], null, token);
+              } else {
+                // Giữ nhịp đọc tối thiểu để Tự động đủ bước không nhảy vọt
+                setVisualState(false, '⚠️ Đang chờ kết nối giọng AI...');
+                const waitMs = Math.max(3200, part.length * 48);
+                setTimeout(() => finishSpeech(token, '🌴 Sẵn sàng đọc giọng AI Miền Nam'), waitMs);
+              }
               return;
             }
-            const audio = new Audio(urls[uIdx++]);
+            const audio = sharedAudio || new Audio();
+            audio.onplay = null;
+            audio.onended = null;
+            audio.onerror = null;
             currentAudio = audio;
+            audio.src = urls[uIdx++];
             audio.playbackRate = effRate;
             if ('preservesPitch' in audio) audio.preservesPitch = preset.preservesPitch;
             audio.onplay = () => {
               if (token === playToken) setVisualState(true, '🎙️ Đang đọc thuyết minh Tiếng Việt...');
             };
             audio.onended = () => {
-              if (token === playToken) setTimeout(playNext, preset.pauseMs);
+              if (token === playToken) setTimeout(playNext, preset.pauseMs || 180);
             };
-            audio.onerror = () => tryUrl();
+            audio.onerror = () => {
+              if (token === playToken) tryUrl();
+            };
             const p = audio.play();
-            if (p && typeof p.catch === 'function') p.catch(() => tryUrl());
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => { if (token === playToken) tryUrl(); });
+            }
           };
           tryUrl();
         };
@@ -8465,7 +8728,10 @@
           if (typeof onFinished === 'function') setTimeout(onFinished, 20);
           return;
         }
+        // Stop previous speech cleanly FIRST, then unlock mobile audio if not yet unlocked
         stop();
+        SoundFX.unlock();
+        if (!audioUnlocked) unlockAudio();
         const myToken = ++playToken;
         onFinishCb = (typeof onFinished === 'function') ? onFinished : null;
         const preset = SOUTHERN_VOICES[selectedVoiceId] || SOUTHERN_VOICES.south_lannhi;
@@ -8519,6 +8785,7 @@
       return {
         probeServer: probeServerTts,
         prefetch: prefetchGemini,
+        unlockAudio,
         init() {
           populateVoices();
           probeServerTts();
@@ -9033,6 +9300,7 @@
             renderAll();
             resetSim(true);
             setTimeout(() => { resizeCanvas(); drawFrame(); }, 40);
+            setTimeout(prefetchCurrentProblem, 180);
           }
         });
       });
@@ -18544,6 +18812,21 @@
         case 'bayes3_12': drawBayes3_12(w, h); break;
         case 'vertical': drawVertical(w, h); break;
         case 'integral': drawIntegral(w, h); break;
+        default: {
+          const cp = currentProblem();
+          if (cp && typeof cp.customDraw === 'function') {
+            try {
+              cp.customDraw(ctx, w, h, state.params, state.simTime || 0, {
+                drawStudioBackdrop, drawSkyAndGround, drawCloud, drawArrow, drawAxes, setTelemetry, viewMode: state.viewMode, stepIndex: state.stepIndex
+              });
+            } catch (err) {
+              drawStudioBackdrop(w, h, '#f8fafc');
+              ctx.fillStyle = '#334155'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+              ctx.fillText('Mô phỏng AI đang cập nhật thông số...', w / 2, h / 2);
+            }
+          }
+          break;
+        }
       }
     }
 
@@ -18620,6 +18903,11 @@
       const cleanTitle = st.title.replace(/^Bước\s*\d+\s*[:.\-–]?\s*/i, '').trim();
       const spokenText = `Bước ${idx + 1}. ${cleanTitle}. ${st.body}`;
       AIVoice.speak(spokenText, '', false, onFinished);
+      // Tải trước bước kế tiếp trong nền để chuyển bước là đọc ngay không phải chờ
+      if (steps[idx + 1] && AIVoice.prefetch) {
+        const nextTitle = String(steps[idx + 1].title || '').replace(/^Bước\s*\d+\s*[:.\-]\s*/i, '');
+        AIVoice.prefetch(`Bước ${idx + 2}. ${nextTitle}. ${steps[idx + 1].body}`);
+      }
     }
 
     ['quickReadProblemBtn', 'aiReadStatementBtn'].forEach(id => {
@@ -18899,16 +19187,41 @@
     let autoStepToken = 0;
 
     let welcomeAudioPlayed = false;
+    const WELCOME_GREETING_TEXT = 'Chào mừng bạn đến với Ứng dụng mô phỏng toán thực tế! Hãy chọn khối Toán 10, Toán 11 hoặc Toán 12 ở mục lục bên trái để bắt đầu khám phá.';
+
+    function prefetchCurrentProblem() {
+      // Chỉ tải trước duy nhất Bước 1 để đọc nhanh mà không gây quá tải giới hạn Free Tier của Gemini API
+      try {
+        const prob = currentProblem();
+        if (!prob || !AIVoice.prefetch) return;
+        const steps = typeof prob.steps === 'function' ? prob.steps(state.params) : [];
+        if (steps[0]) {
+          const t0 = String(steps[0].title || '').replace(/^Bước\s*\d+\s*[:.\-]\s*/i, '');
+          AIVoice.prefetch(`Bước 1. ${t0}. ${steps[0].body}`);
+        }
+      } catch (_) {}
+    }
 
     function playWelcomeIntro(force = false) {
       if (welcomeAudioPlayed && !force) return;
+      const unlocked = SoundFX.unlock();
+      if (force) AIVoice.unlockAudio();
+      // Nếu trình duyệt chặn tự phát âm thanh khi mới mở tab, giữ trạng thái chờ để
+      // ngay cú chạm/nhấp chuột đầu tiên bất kỳ đâu trên màn hình sẽ phát ngay!
+      if (!force && !unlocked) {
+        const btn = document.getElementById('playWelcomeGreetingBtn');
+        if (btn) btn.classList.add('animate-bounce');
+        return;
+      }
       welcomeAudioPlayed = true;
+      const btn = document.getElementById('playWelcomeGreetingBtn');
+      if (btn) btn.classList.remove('animate-bounce');
       if (SoundFX.isEnabled()) SoundFX.welcomeFanfare();
       setTimeout(() => {
         if (state.welcomeMode && AIVoice.isEnabled()) {
-          AIVoice.speak('Chào mừng bạn đến với Ứng dụng mô phỏng toán thực tế! Hãy chọn khối Toán 10, Toán 11 hoặc Toán 12 ở mục lục bên trái để bắt đầu khám phá.');
+          AIVoice.speak(WELCOME_GREETING_TEXT);
         }
-      }, 1150);
+      }, 850);
     }
 
     const playWelcomeBtn = document.getElementById('playWelcomeGreetingBtn');
@@ -18917,19 +19230,30 @@
       playWelcomeIntro(true);
     });
 
-    // Try playing welcome fanfare + AI greeting on load; if browser blocks autoplay, play on very first user interaction on welcome screen
-    window.addEventListener('load', async () => {
-      try { if (Narrator.probeServer) await Narrator.probeServer(); } catch (_) {}
-      setTimeout(() => {
-        if (!state.welcomeMode) return;
-        try { playWelcomeIntro(false); } catch (_) {}
-      }, 220);
-    });
-    document.addEventListener('pointerdown', () => {
+    // Global mobile/desktop audio unlock on very first tap/click/key anywhere
+    const handleFirstUserGesture = () => {
+      SoundFX.unlock();
+      AIVoice.unlockAudio();
       if (state.welcomeMode && !welcomeAudioPlayed) {
-        playWelcomeIntro(false);
+        playWelcomeIntro(true);
       }
-    }, { once: true });
+    };
+    document.addEventListener('touchstart', handleFirstUserGesture, { once: true, passive: true });
+    document.addEventListener('pointerdown', handleFirstUserGesture, { once: true });
+    document.addEventListener('click', handleFirstUserGesture, { once: true });
+    document.addEventListener('keydown', handleFirstUserGesture, { once: true });
+
+    // On page load: connect Vercel /api/tts immediately, prefetch welcome greeting in background, and try autoplay
+    window.addEventListener('load', async () => {
+      try {
+        if (AIVoice.probeServer) await AIVoice.probeServer();
+        if (AIVoice.prefetch) AIVoice.prefetch(WELCOME_GREETING_TEXT);
+      } catch (_) {}
+      setTimeout(() => {
+        if (!state.welcomeMode || welcomeAudioPlayed) return;
+        try { playWelcomeIntro(false); } catch (_) {}
+      }, 260);
+    });
 
     function enterSimulationMode() {
       state.welcomeMode = false;
@@ -19156,6 +19480,469 @@
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(loop);
     });
+  
+    // ============================================================
+    // XƯỞNG TẠO MÔ PHỎNG & THÍ NGHIỆM AI ĐA MÔN (TOÁN, LÍ, HÓA, SINH, ĐỊA...)
+    // ============================================================
+    (() => {
+      const STORAGE_KEY = 'custom_ai_sims_v1';
+      let selectedSubject = 'Tự động nhận diện';
+      let attachedFile = null; // { name, mimeType, base64, text }
+
+      const modal = document.getElementById('aiStudioModal');
+      const openBtn = document.getElementById('openAiStudioBtn');
+      const closeBtn = document.getElementById('closeAiStudioBtn');
+      const cancelBtn = document.getElementById('cancelAiStudioBtn');
+      const promptInput = document.getElementById('aiPromptInput');
+      const dropZone = document.getElementById('aiDropZone');
+      const fileInput = document.getElementById('aiFileInput');
+      const dropPlaceholder = document.getElementById('aiDropPlaceholder');
+      const attachPreview = document.getElementById('aiAttachPreview');
+      const attachThumb = document.getElementById('aiAttachThumb');
+      const attachIcon = document.getElementById('aiAttachIcon');
+      const attachName = document.getElementById('aiAttachName');
+      const attachMeta = document.getElementById('aiAttachMeta');
+      const clearAttachBtn = document.getElementById('aiClearAttachBtn');
+      const generateBtn = document.getElementById('generateAiSimBtn');
+      const statusBox = document.getElementById('aiStudioStatus');
+      const customListWrap = document.getElementById('customSimListWrap');
+      const customListEl = document.getElementById('customSimList');
+      const customCountEl = document.getElementById('customSimCount');
+
+      function showStatus(type, msg) {
+        if (!statusBox) return;
+        statusBox.classList.remove('hidden', 'bg-indigo-50', 'text-indigo-800', 'border-indigo-200', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+        if (type === 'loading') statusBox.classList.add('bg-indigo-50', 'text-indigo-800', 'border-indigo-200');
+        else if (type === 'ok') statusBox.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+        else statusBox.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+        statusBox.innerHTML = msg;
+      }
+
+      function clearAttach() {
+        attachedFile = null;
+        if (fileInput) fileInput.value = '';
+        if (attachPreview) attachPreview.classList.add('hidden');
+        if (dropPlaceholder) dropPlaceholder.classList.remove('hidden');
+      }
+
+      function handleFileObj(file) {
+        if (!file) return;
+        if (file.size > 8 * 1024 * 1024) {
+          showStatus('err', '⚠️ Tệp vượt quá 8 MB. Vui lòng chọn ảnh hoặc file nhỏ hơn.');
+          return;
+        }
+        const isImg = /^image\//.test(file.type);
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+        const isText = /^text\//.test(file.type) || /\.(txt|md|csv)$/i.test(file.name);
+
+        if (isText) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            attachedFile = { name: file.name, mimeType: 'text/plain', base64: null, text: String(reader.result || '').slice(0, 8000) };
+            attachThumb.classList.add('hidden');
+            attachIcon.classList.remove('hidden');
+            attachName.textContent = file.name;
+            attachMeta.textContent = `Đã đọc ${attachedFile.text.length} ký tự từ tệp văn bản`;
+            dropPlaceholder.classList.add('hidden');
+            attachPreview.classList.remove('hidden');
+          };
+          reader.readAsText(file, 'utf-8');
+        } else if (isImg || isPdf) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = String(reader.result || '');
+            const b64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+            attachedFile = { name: file.name || 'anh_chup_man_hinh.png', mimeType: file.type || (isPdf ? 'application/pdf' : 'image/png'), base64: b64, text: null };
+            if (isImg) {
+              attachThumb.src = dataUrl;
+              attachThumb.classList.remove('hidden');
+              attachIcon.classList.add('hidden');
+            } else {
+              attachThumb.classList.add('hidden');
+              attachIcon.classList.remove('hidden');
+            }
+            attachName.textContent = attachedFile.name;
+            attachMeta.textContent = isImg ? 'Ảnh đề bài đã sẵn sàng để AI đọc & mô phỏng' : 'Tệp PDF đã sẵn sàng để AI đọc & mô phỏng';
+            dropPlaceholder.classList.add('hidden');
+            attachPreview.classList.remove('hidden');
+          };
+          reader.readAsDataURL(file);
+        } else {
+          showStatus('err', '⚠️ Hãy tải ảnh chụp (PNG/JPG), file PDF hoặc file văn bản (TXT/MD). Với Word, bạn có thể chụp màn hình đề bài rồi nhấn Ctrl+V dán thẳng vào đây nhé!');
+        }
+      }
+
+      // Compile JSON spec -> real interactive PROBLEM object matching the 200 built-in sims
+      function compileCustomSim(spec) {
+        const defaults = {};
+        const sliders = (Array.isArray(spec.sliders) && spec.sliders.length ? spec.sliders : [
+          { key: 'a', label: 'Thông số chính', min: 1, max: 100, step: 1, unit: '', default: 25 }
+        ]).slice(0, 4).map(sl => {
+          const defVal = Number(sl.default ?? sl.min ?? 10);
+          defaults[sl.key] = isFinite(defVal) ? defVal : 10;
+          return {
+            key: String(sl.key || 'a'),
+            label: String(sl.label || 'Thông số'),
+            min: Number(sl.min ?? 0),
+            max: Number(sl.max ?? 100),
+            step: Number(sl.step || 1),
+            unit: String(sl.unit || '')
+          };
+        });
+
+        let stepsFn = null;
+        try {
+          stepsFn = new Function('p', spec.stepsCode || 'return [];');
+        } catch (_) { stepsFn = null; }
+
+        let metricsFn = null;
+        try {
+          metricsFn = new Function('p', spec.metricsCode || 'return [];');
+        } catch (_) { metricsFn = null; }
+
+        let drawFn = null;
+        try {
+          drawFn = new Function('ctx', 'w', 'h', 'p', 't', 'H', spec.drawCode || '');
+        } catch (_) { drawFn = null; }
+
+        return {
+          id: spec.id || ('custom_' + Date.now()),
+          isCustom: true,
+          grade: 'AI',
+          chapter: spec.subject || 'Đa môn',
+          badge: `✨ AI Đa Môn • ${spec.subject || 'Thực tế'}`,
+          source: spec.source || `Mô phỏng tạo theo yêu cầu • ${spec.subject || 'Đa môn'}`,
+          icon: spec.icon || '🔬',
+          shortTitle: String(spec.shortTitle || 'Mô phỏng AI').slice(0, 38),
+          title: String(spec.title || 'Mô phỏng thực tế theo yêu cầu'),
+          sfxLabel: `🔊 Mô phỏng tương tác AI • ${spec.subject || 'Đa môn'}`,
+          colorClass: 'from-indigo-100 to-fuchsia-50 border-indigo-300 text-indigo-950',
+          statement: String(spec.statement || ''),
+          defaults,
+          sliders,
+          modelHtml: (p) => {
+            try {
+              if (spec.modelCode) {
+                const fn = new Function('p', spec.modelCode);
+                const out = fn(p);
+                if (out) return String(out);
+              }
+            } catch (_) {}
+            return String(spec.modelDesc || 'Mô hình khoa học & toán học tương tác theo thông số thời gian thực.');
+          },
+          steps: (p) => {
+            try {
+              if (stepsFn) {
+                const arr = stepsFn(p);
+                if (Array.isArray(arr) && arr.length) return arr;
+              }
+            } catch (_) {}
+            return [
+              { title: 'Bước 1: Xác định mô hình', body: String(spec.modelDesc || spec.statement || 'Phân tích bài toán thực tế.') },
+              { title: 'Kết luận', body: 'Điều chỉnh các thanh trượt bên phải để quan sát sự thay đổi trực quan trên mô phỏng.' }
+            ];
+          },
+          metrics: (p) => {
+            try {
+              if (metricsFn) {
+                const arr = metricsFn(p);
+                if (Array.isArray(arr) && arr.length) return arr;
+              }
+            } catch (_) {}
+            return sliders.map(sl => ({ label: sl.label, value: `${p[sl.key]} ${sl.unit}`.trim(), color: 'text-indigo-600' }));
+          },
+          customDraw: (ctx, w, h, p, t, H) => {
+            if (drawFn) {
+              drawFn(ctx, w, h, p, t, H);
+            } else {
+              H.drawStudioBackdrop(w, h, '#eff6ff');
+            }
+            if (metricsFn) {
+              try {
+                const m = metricsFn(p);
+                if (Array.isArray(m) && m.length) H.setTelemetry(m);
+              } catch (_) {}
+            }
+          }
+        };
+      }
+
+      // Local fallback synthesizer when running offline / in Canvas preview without Vercel /api/generate-sim
+      function buildLocalFallbackSpec(promptText, subj) {
+        const low = (promptText + ' ' + subj).toLowerCase();
+        const id = 'custom_' + Date.now();
+        if (/con lắc|pendulum|dao động|vật lí|lực|ném|sóng/.test(low) && /con lắc|chu kì/.test(low)) {
+          return {
+            id, subject: 'Vật lí', icon: '⏱️',
+            shortTitle: 'Thí nghiệm Con lắc đơn',
+            title: 'Mô phỏng dao động điều hòa của con lắc đơn & chu kì T',
+            source: 'Xưởng AI Đa Môn • Vật lí',
+            statement: promptText || 'Khảo sát con lắc đơn chiều dài dây l dao động nhỏ tại nơi có gia tốc trọng trường g.',
+            sliders: [
+              { key: 'L', label: 'Chiều dài dây l', min: 0.4, max: 3.0, step: 0.1, unit: 'm', default: 1.0 },
+              { key: 'g', label: 'Gia tốc trọng trường g', min: 1.6, max: 12.0, step: 0.2, unit: 'm/s²', default: 9.8 },
+              { key: 'a0', label: 'Biên độ góc α₀', min: 5, max: 25, step: 1, unit: '°', default: 15 }
+            ],
+            modelDesc: 'Chu kì dao động của con lắc đơn: <span class="math-chip">T = 2π·√(l / g)</span>, tần số góc <span class="math-chip">ω = √(g / l)</span>.',
+            metricsCode: `const T = 2*Math.PI*Math.sqrt(p.L/p.g); const f = 1/T; return [{label:'Chiều dài l',value:p.L.toFixed(1)+' m',color:'text-indigo-600'},{label:'Trọng trường g',value:p.g.toFixed(1)+' m/s²',color:'text-sky-600'},{label:'Chu kì T',value:T.toFixed(2)+' s',color:'text-rose-600'},{label:'Tần số f',value:f.toFixed(2)+' Hz',color:'text-emerald-600'}];`,
+            stepsCode: `const T = 2*Math.PI*Math.sqrt(p.L/p.g), w = Math.sqrt(p.g/p.L); return [
+              {title:'Bước 1: Xác định thông số con lắc', body:\`Chiều dài dây treo <span class="math-chip">l = \${p.L.toFixed(1)} m</span>, gia tốc trọng trường <span class="math-chip">g = \${p.g.toFixed(1)} m/s²</span>, biên độ góc <span class="math-chip">α₀ = \${p.a0}°</span>.\`},
+              {title:'Bước 2: Tính tần số góc ω', body:\`Tần số góc dao động nhỏ: <span class="math-chip">ω = √(g / l) = √(\${p.g.toFixed(1)} / \${p.L.toFixed(1)}) ≈ \${w.toFixed(2)} rad/s</span>.\`},
+              {title:'Bước 3: Tính chu kì T', body:\`Chu kì dao động: <span class="math-chip">T = 2π · √(l / g) ≈ \${T.toFixed(2)} s</span>.\`},
+              {title:'Kết luận', body:\`Khi tăng chiều dài dây l thì chu kì T tăng theo căn bậc hai của l; tại thông số hiện tại mỗi dao động toàn phần mất <b>\${T.toFixed(2)} giây</b>.\`}
+            ];`,
+            drawCode: `H.drawStudioBackdrop(w,h,'#eef2ff'); const ox=w*0.5, oy=h*0.14, omega=Math.sqrt(p.g/p.L), ang=(p.a0*Math.PI/180)*Math.cos(omega*t), pixL=Math.min(h*0.58, 70+p.L*68); const bx=ox+pixL*Math.sin(ang), by=oy+pixL*Math.cos(ang); ctx.fillStyle='#334155'; ctx.fillRect(ox-60,oy-8,120,10); ctx.strokeStyle='#94a3b8'; ctx.setLineDash([5,5]); ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox,oy+pixL+18); ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle='#1e293b'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(bx,by); ctx.stroke(); const g=ctx.createRadialGradient(bx-5,by-5,3,bx,by,20); g.addColorStop(0,'#fb7185'); g.addColorStop(1,'#be123c'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(bx,by,18,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#0f172a'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center'; ctx.fillText('T = '+(2*Math.PI*Math.sqrt(p.L/p.g)).toFixed(2)+' s • l = '+p.L.toFixed(1)+' m', ox, h*0.92);`
+          };
+        }
+        if (/hóa|phản ứng|hcl|zn|nhiệt độ|ph|axit|bazơ|khí/.test(low)) {
+          return {
+            id, subject: 'Hóa học', icon: '🧪',
+            shortTitle: 'Tốc độ phản ứng Hóa học',
+            title: 'Mô phỏng ảnh hưởng của nhiệt độ & nồng độ đến tốc độ phản ứng',
+            source: 'Xưởng AI Đa Môn • Hóa học',
+            statement: promptText || 'Khảo sát tốc độ phản ứng Zn + 2HCl → ZnCl₂ + H₂↑ theo nhiệt độ T (°C) và nồng độ dung dịch HCl.',
+            sliders: [
+              { key: 'T', label: 'Nhiệt độ T', min: 10, max: 80, step: 5, unit: '°C', default: 30 },
+              { key: 'C', label: 'Nồng độ HCl', min: 0.5, max: 3.0, step: 0.5, unit: 'M', default: 1.0 },
+              { key: 'gam', label: 'Hệ số Van\'t Hoff γ', min: 2, max: 4, step: 0.5, unit: '', default: 2 }
+            ],
+            modelDesc: 'Quy tắc Van\'t Hoff: <span class="math-chip">v₂ / v₁ = γ^((T₂ − T₁)/10)</span>; tốc độ tỉ lệ thuận với nồng độ chất tham gia.',
+            metricsCode: `const factor = Math.pow(p.gam, (p.T - 20)/10) * p.C; return [{label:'Nhiệt độ T',value:p.T+' °C',color:'text-rose-600'},{label:'Nồng độ C',value:p.C.toFixed(1)+' M',color:'text-indigo-600'},{label:'Hệ số γ',value:p.gam.toFixed(1),color:'text-amber-600'},{label:'Tốc độ tương đối',value:factor.toFixed(2)+'x',color:'text-emerald-600'}];`,
+            stepsCode: `const kT = Math.pow(p.gam, (p.T - 20)/10), vRel = kT * p.C; return [
+              {title:'Bước 1: Phương trình phản ứng', body:'<span class="math-chip">Zn + 2HCl → ZnCl₂ + H₂↑</span>. Khí hiđro thoát ra mạnh hay yếu phản ánh trực tiếp tốc độ phản ứng.'},
+              {title:'Bước 2: Áp dụng quy tắc Van\'t Hoff', body:\`So với mốc 20°C, độ chênh nhiệt độ là <span class="math-chip">ΔT = \${p.T} − 20 = \${p.T-20}°C</span> ⇒ tốc độ tăng <span class="math-chip">γ^(\${((p.T-20)/10).toFixed(1)}) ≈ \${kT.toFixed(2)} lần</span>.\`},
+              {title:'Bước 3: Kết hợp yếu tố nồng độ', body:\`Với nồng độ <span class="math-chip">C = \${p.C.toFixed(1)} M</span>, tốc độ phản ứng tổng hợp đạt <span class="math-chip">v ≈ \${vRel.toFixed(2)}</span> lần mốc chuẩn.\`},
+              {title:'Kết luận', body:\`Tăng nhiệt độ và nồng độ làm tăng số va chạm hiệu quả giữa các hạt, khiến bọt khí H₂ thoát ra nhanh gấp <b>\${vRel.toFixed(2)} lần</b>.\`}
+            ];`,
+            drawCode: `H.drawStudioBackdrop(w,h,'#ecfdf5'); const cx=w*0.5, cy=h*0.58, bw=170, bh=175, rate=Math.pow(p.gam,(p.T-20)/10)*p.C; const liqG=ctx.createLinearGradient(cx,cy-bh*0.3,cx,cy+bh*0.45); liqG.addColorStop(0,'rgba(56,189,248,0.45)'); liqG.addColorStop(1,'rgba(14,165,233,0.72)'); ctx.fillStyle=liqG; ctx.fillRect(cx-bw/2+6, cy-bh*0.18, bw-12, bh*0.62); ctx.fillStyle='#64748b'; ctx.beginPath(); ctx.roundRect(cx-36, cy+bh*0.28, 72, 22, 6); ctx.fill(); const nB=Math.min(36, Math.max(4, Math.round(rate*6))); ctx.fillStyle='rgba(255,255,255,0.85)'; for(let i=0;i<nB;i++){const seed=i*97.3; const prog=((t*(0.5+Math.min(3,rate*0.35))+(seed%10)/10)%1); const bx=cx-34+((seed*17)%68)+Math.sin(t*4+i)*5; const by=cy+bh*0.26 - prog*(bh*0.58); ctx.beginPath(); ctx.arc(bx,by,3+(i%4),0,Math.PI*2); ctx.fill();} ctx.strokeStyle='#0f172a'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(cx-bw/2,cy-bh*0.42); ctx.lineTo(cx-bw/2,cy+bh*0.44); ctx.lineTo(cx+bw/2,cy+bh*0.44); ctx.lineTo(cx+bw/2,cy-bh*0.42); ctx.stroke(); ctx.fillStyle='#065f46'; ctx.font='bold 14px sans-serif'; ctx.textAlign='center'; ctx.fillText('Zn + 2HCl → ZnCl₂ + H₂↑ • Tốc độ: '+rate.toFixed(2)+'x', cx, h*0.14);`
+          };
+        }
+        if (/địa|núi|phơn|độ cao|nhiệt độ không khí/.test(low)) {
+          return {
+            id, subject: 'Địa lí', icon: '⛰️',
+            shortTitle: 'Nhiệt độ theo độ cao & Phơn',
+            title: 'Mô phỏng sự thay đổi nhiệt độ theo độ cao địa hình & hiệu ứng Phơn',
+            source: 'Xưởng AI Đa Môn • Địa lí',
+            statement: promptText || 'Không khí ẩm vượt dãy núi cao H (m): sườn đón gió lên cao 100 m giảm 0,6°C; sườn khuất gió xuống 100 m tăng 1°C (hiệu ứng Phơn).',
+            sliders: [
+              { key: 'H', label: 'Độ cao đỉnh núi H', min: 500, max: 3500, step: 100, unit: 'm', default: 2000 },
+              { key: 'T0', label: 'Nhiệt độ chân núi đón gió', min: 15, max: 34, step: 1, unit: '°C', default: 26 }
+            ],
+            modelDesc: 'Đỉnh núi: <span class="math-chip">T_đỉnh = T₀ − 0,6 · (H / 100)</span>; chân núi khuất gió: <span class="math-chip">T_khuất = T_đỉnh + 1,0 · (H / 100)</span>.',
+            metricsCode: `const tTop=p.T0-0.6*(p.H/100), tLee=tTop+1.0*(p.H/100); return [{label:'Độ cao núi H',value:p.H+' m',color:'text-indigo-600'},{label:'Chân đón gió',value:p.T0+' °C',color:'text-sky-600'},{label:'Đỉnh núi',value:tTop.toFixed(1)+' °C',color:'text-blue-700'},{label:'Chân khuất gió',value:tLee.toFixed(1)+' °C',color:'text-rose-600'}];`,
+            stepsCode: `const tTop=p.T0-0.6*(p.H/100), tLee=tTop+1.0*(p.H/100); return [
+              {title:'Bước 1: Tính nhiệt độ trên đỉnh núi', body:\`Lên cao 100 m nhiệt độ giảm 0,6°C nên tại đỉnh cao \${p.H} m: <span class="math-chip">T_đỉnh = \${p.T0} − 0,6 · (\${p.H} / 100) = \${tTop.toFixed(1)}°C</span>.\`},
+              {title:'Bước 2: Tính nhiệt độ sườn khuất gió (Hiệu ứng Phơn)', body:\`Khi gió vượt đỉnh xuống sườn khuất gió, không khí khô nóng lên 1°C mỗi 100 m: <span class="math-chip">T_khuất = \${tTop.toFixed(1)} + 1 · (\${p.H} / 100) = \${tLee.toFixed(1)}°C</span>.\`},
+              {title:'Kết luận', body:\`Chân núi sườn khuất gió nóng hơn sườn đón gió <b>\${(tLee-p.T0).toFixed(1)}°C</b> (đạt <b>\${tLee.toFixed(1)}°C</b>), tạo hiện tượng gió phơn khô nóng.\`}
+            ];`,
+            drawCode: `H.drawSkyAndGround(w,h,0.8); const gy=h*0.8, pkY=gy - Math.min(h*0.56, p.H*0.075), mx=w*0.5; const mg=ctx.createLinearGradient(mx,pkY,mx,gy); mg.addColorStop(0,'#475569'); mg.addColorStop(1,'#15803d'); ctx.fillStyle=mg; ctx.beginPath(); ctx.moveTo(w*0.14,gy); ctx.lineTo(mx,pkY); ctx.lineTo(w*0.86,gy); ctx.closePath(); ctx.fill(); H.drawCloud(w*0.26, pkY+28, 0.9); H.drawArrow(w*0.2, gy-18, mx-24, pkY+18, '#0284c7', 4); H.drawArrow(mx+24, pkY+18, w*0.8, gy-18, '#ef4444', 4); const tTop=p.T0-0.6*(p.H/100), tLee=tTop+p.H/100; ctx.fillStyle='#0f172a'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center'; ctx.fillText('Đỉnh '+p.H+' m: '+tTop.toFixed(1)+'°C', mx, pkY-12); ctx.fillStyle='#0369a1'; ctx.fillText('Đón gió: '+p.T0+'°C', w*0.22, gy+22); ctx.fillStyle='#dc2626'; ctx.fillText('Khuất gió (Phơn): '+tLee.toFixed(1)+'°C', w*0.78, gy+22);`
+          };
+        }
+        // General interactive science/math model fallback
+        return {
+          id, subject: subj === 'Tự động nhận diện' ? 'Khoa học & Toán' : subj, icon: '🔬',
+          shortTitle: (promptText || 'Mô phỏng thực tế AI').slice(0, 32),
+          title: promptText ? promptText.slice(0, 88) : 'Mô phỏng thí nghiệm thực tế tương tác',
+          source: `Xưởng AI Đa Môn • ${subj}`,
+          statement: promptText || 'Khảo sát mối quan hệ giữa đại lượng đầu vào x và đại lượng kết quả y(x) trong mô hình thực tế.',
+          sliders: [
+            { key: 'a', label: 'Hệ số tăng trưởng a', min: 1, max: 20, step: 1, unit: '', default: 8 },
+            { key: 'k', label: 'Ngưỡng bão hòa k', min: 10, max: 100, step: 5, unit: '', default: 50 },
+            { key: 'x', label: 'Biến đầu vào x', min: 0, max: 100, step: 2, unit: '', default: 40 }
+          ],
+          modelDesc: 'Mô hình đáp ứng thực tế: <span class="math-chip">y(x) = (k · x) / (x + a)</span> (đạt giá trị bão hòa khi x tăng lớn).',
+          metricsCode: `const y = (p.k*p.x)/(p.x+p.a); return [{label:'Đầu vào x',value:String(p.x),color:'text-indigo-600'},{label:'Ngưỡng k',value:String(p.k),color:'text-sky-600'},{label:'Hệ số a',value:String(p.a),color:'text-amber-600'},{label:'Kết quả y(x)',value:y.toFixed(2),color:'text-emerald-600'}];`,
+          stepsCode: `const y = (p.k*p.x)/(p.x+p.a); return [
+            {title:'Bước 1: Xác định đại lượng và mô hình', body:'Đại lượng đầu vào x tác động lên đại lượng kết quả theo quy luật bão hòa <span class="math-chip">y(x) = (k · x) / (x + a)</span>.'},
+            {title:'Bước 2: Thay số tính toán', body:\`Với <span class="math-chip">x = \${p.x}, k = \${p.k}, a = \${p.a}</span>, ta có <span class="math-chip">y(\${p.x}) = (\${p.k} · \${p.x}) / (\${p.x} + \${p.a}) ≈ \${y.toFixed(2)}</span>.\`},
+            {title:'Kết luận', body:\`Kết quả hiện tại đạt <b>\${y.toFixed(2)}</b> (tiệm cận ngưỡng cực đại <b>\${p.k}</b> khi x tăng mạnh).\`}
+          ];`,
+          drawCode: `H.drawStudioBackdrop(w,h,'#f0f9ff'); const padL=62, padR=36, padT=46, padB=48, gw=w-padL-padR, gh=h-padT-padB; ctx.strokeStyle='#334155'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(padL,padT); ctx.lineTo(padL,h-padB); ctx.lineTo(w-padR,h-padB); ctx.stroke(); ctx.strokeStyle='#059669'; ctx.lineWidth=3.5; ctx.beginPath(); for(let i=0;i<=100;i++){const xv=i, yv=(p.k*xv)/(xv+p.a); const px=padL+(xv/100)*gw, py=h-padB-(yv/100)*gh; if(i===0)ctx.moveTo(px,py); else ctx.lineTo(px,py);} ctx.stroke(); const curY=(p.k*p.x)/(p.x+p.a), cx=padL+(p.x/100)*gw, cy=h-padB-(curY/100)*gh; ctx.setLineDash([5,4]); ctx.strokeStyle='#6366f1'; ctx.beginPath(); ctx.moveTo(cx,h-padB); ctx.lineTo(cx,cy); ctx.lineTo(padL,cy); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle='#e11d48'; ctx.beginPath(); ctx.arc(cx,cy,8+Math.sin(t*5)*1.5,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#0f172a'; ctx.font='bold 13px sans-serif'; ctx.textAlign='left'; ctx.fillText('x = '+p.x+' ⇒ y = '+curY.toFixed(2), cx+12, cy-8);`
+        };
+      }
+
+      function loadSavedSpecs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+      }
+
+      function saveSpec(spec) {
+        const specs = loadSavedSpecs().filter(x => x.id !== spec.id);
+        specs.unshift(spec);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(specs.slice(0, 15))); } catch (_) {}
+      }
+
+      function deleteSpec(id) {
+        const specs = loadSavedSpecs().filter(x => x.id !== id);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(specs)); } catch (_) {}
+        const idx = PROBLEMS.findIndex(p => p.id === id);
+        if (idx !== -1) PROBLEMS.splice(idx, 1);
+        renderCustomList();
+      }
+
+      function activateCustomProblem(prob) {
+        if (!PROBLEMS.some(p => p.id === prob.id)) PROBLEMS.push(prob);
+        if (typeof enterSimulationMode === 'function') enterSimulationMode();
+        if (typeof stopAutoSteps === 'function') stopAutoSteps();
+        AIVoice.stop();
+        state.problemId = prob.id;
+        initParams(prob);
+        state.stepIndex = 0;
+        SoundFX.victory();
+        renderAll();
+        resetSim(true);
+        setTimeout(() => { resizeCanvas(); drawFrame(); }, 50);
+        renderCustomList();
+      }
+
+      function renderCustomList() {
+        if (!customListWrap || !customListEl) return;
+        const specs = loadSavedSpecs();
+        if (customCountEl) customCountEl.textContent = String(specs.length);
+        if (!specs.length) {
+          customListWrap.classList.add('hidden');
+          return;
+        }
+        customListWrap.classList.remove('hidden');
+        customListEl.innerHTML = specs.map(sp => {
+          const active = state.problemId === sp.id;
+          return `<div class="flex items-center gap-1 rounded-xl border px-2 py-1.5 transition ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white hover:bg-indigo-50 border-slate-200 text-slate-800'}">
+            <button type="button" data-open-custom="${sp.id}" class="flex-1 min-w-0 text-left text-[11px] font-extrabold truncate">${sp.icon || '🔬'} ${sp.shortTitle || sp.title}</button>
+            <button type="button" data-del-custom="${sp.id}" title="Xóa" class="px-1 text-[10px] font-black opacity-70 hover:opacity-100">✕</button>
+          </div>`;
+        }).join('');
+        customListEl.querySelectorAll('[data-open-custom]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-open-custom');
+            let prob = PROBLEMS.find(p => p.id === id);
+            if (!prob) {
+              const sp = specs.find(x => x.id === id);
+              if (sp) prob = compileCustomSim(sp);
+            }
+            if (prob) activateCustomProblem(prob);
+          });
+        });
+        customListEl.querySelectorAll('[data-del-custom]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteSpec(btn.getAttribute('data-del-custom'));
+          });
+        });
+      }
+
+      // Restore saved custom simulations on startup
+      loadSavedSpecs().forEach(sp => {
+        if (!PROBLEMS.some(p => p.id === sp.id)) PROBLEMS.push(compileCustomSim(sp));
+      });
+      renderCustomList();
+
+      // Modal controls
+      const openModal = () => { if (modal) { modal.classList.remove('hidden'); statusBox?.classList.add('hidden'); promptInput?.focus(); } };
+      const closeModal = () => { if (modal) modal.classList.add('hidden'); };
+      openBtn?.addEventListener('click', openModal);
+      closeBtn?.addEventListener('click', closeModal);
+      cancelBtn?.addEventListener('click', closeModal);
+      modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      // Subject chips
+      document.querySelectorAll('.ai-subj-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedSubject = btn.getAttribute('data-subj') || 'Tự động nhận diện';
+          document.querySelectorAll('.ai-subj-chip').forEach(b => {
+            b.className = 'ai-subj-chip px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50';
+          });
+          btn.className = 'ai-subj-chip px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-600 text-white shadow-sm';
+        });
+      });
+
+      // Sample buttons
+      document.querySelectorAll('.ai-sample-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (promptInput) promptInput.value = btn.getAttribute('data-prompt') || '';
+          const subj = btn.getAttribute('data-subj');
+          if (subj) {
+            const chip = document.querySelector(`.ai-subj-chip[data-subj="${subj}"]`);
+            if (chip) chip.click();
+          }
+        });
+      });
+
+      // File upload & drag/drop & Ctrl+V paste screenshot anywhere inside modal
+      dropZone?.addEventListener('click', (e) => {
+        if (e.target === clearAttachBtn) return;
+        fileInput?.click();
+      });
+      fileInput?.addEventListener('change', (e) => handleFileObj(e.target.files?.[0]));
+      clearAttachBtn?.addEventListener('click', (e) => { e.stopPropagation(); clearAttach(); });
+      dropZone?.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('bg-indigo-100'); });
+      dropZone?.addEventListener('dragleave', () => dropZone.classList.remove('bg-indigo-100'));
+      dropZone?.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('bg-indigo-100');
+        handleFileObj(e.dataTransfer?.files?.[0]);
+      });
+      document.addEventListener('paste', (e) => {
+        if (!modal || modal.classList.contains('hidden')) return;
+        const items = e.clipboardData?.items || [];
+        for (const it of items) {
+          if (it.type && it.type.startsWith('image/')) {
+            const f = it.getAsFile();
+            if (f) { handleFileObj(f); e.preventDefault(); break; }
+          }
+        }
+      });
+
+      // Generate Simulation!
+      generateBtn?.addEventListener('click', async () => {
+        const promptText = (promptInput?.value || '').trim();
+        if (!promptText && !attachedFile) {
+          showStatus('err', '⚠️ Vui lòng nhập đề bài/yêu cầu, tải tệp hoặc dán ảnh chụp màn hình (Ctrl+V) trước nhé.');
+          return;
+        }
+        generateBtn.disabled = true;
+        generateBtn.innerHTML = '<span>⏳</span> AI đang thiết kế mô phỏng...';
+        showStatus('loading', '✨ Đang phân tích đề bài &amp; thiết kế mô phỏng tương tác, thanh trượt thông số và lời giải chuẩn LaTeX...');
+
+        let spec = null;
+        try {
+          if (typeof location !== 'undefined' && location.protocol !== 'file:') {
+            const res = await fetch('/api/generate-sim', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                prompt: promptText,
+                subject: selectedSubject,
+                imageBase64: attachedFile?.base64 || null,
+                imageMimeType: attachedFile?.mimeType || null,
+                fileText: attachedFile?.text || null
+              })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.spec) spec = data.spec;
+            }
+          }
+        } catch (_) {}
+
+        if (!spec) {
+          spec = buildLocalFallbackSpec(promptText || attachedFile?.text || '', selectedSubject);
+        }
+        spec.id = spec.id || ('custom_' + Date.now());
+
+        const prob = compileCustomSim(spec);
+        saveSpec(spec);
+        activateCustomProblem(prob);
+
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '<span>✨</span> Tạo mô phỏng ngay';
+        closeModal();
+      });
+    })();
+
   </script>
-</body>
+
+  </body>
 </html>
