@@ -1,7 +1,6 @@
 // Vercel Serverless Function: /api/generate-sim
 // Tạo mô phỏng thí nghiệm tương tác đa môn (Toán, Vật lí, Hóa học, Sinh học, Địa lí, Tin học, Kinh tế...)
-// Nhận đề bài văn bản, nội dung tệp tải lên, hoặc ảnh chụp màn hình dán trực tiếp (Ctrl+V)
-// Hỗ trợ biến môi trường GEMINI_API_KEY trên Vercel HOẶC userApiKey cá nhân gửi từ trình duyệt
+// Dùng hoàn toàn GEMINI_API_KEY ẩn trong biến môi trường Vercel (người dùng không cần nhập API Key)
 
 const SYSTEM_INSTRUCTION = `Bạn là kiến trúc sư mô phỏng giáo dục HTML5 Canvas & STEM hàng đầu Việt Nam.
 Nhiệm vụ: Từ ĐÚNG đề bài/yêu cầu người dùng đưa ra (văn bản, tệp, hoặc ảnh chụp đề bài), thiết kế một mô phỏng tương tác trực quan, sinh động, CHÍNH XÁC 100% theo đúng chủ đề, số liệu và công thức của đề bài đó — tuyệt đối KHÔNG trả về mô phỏng chung chung hay lạc đề.
@@ -29,6 +28,8 @@ QUY TẮC BẮT BUỘC:
 - Phải trả về giá trị hợp lệ (return [...]) trong metricsCode và stepsCode.
 - Nếu có ảnh chụp đề bài, đọc chính xác toàn bộ số liệu và yêu cầu trong ảnh để đưa vào đề bài, thanh trượt, hình vẽ và lời giải.`;
 
+let cachedDiscoveredModels = null;
+
 function extractJsonObject(rawText) {
   const cleaned = String(rawText || '')
     .replace(/^```(?:json)?\s*/i, '')
@@ -46,14 +47,40 @@ function extractJsonObject(rawText) {
   }
 }
 
-async function callGeminiModel(modelName, apiKey, parts, useThinkingZero) {
+async function discoverFlashModels(apiKey) {
+  if (cachedDiscoveredModels && cachedDiscoveredModels.length) return cachedDiscoveredModels;
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    const list = (data.models || [])
+      .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+      .map(m => String(m.name || '').replace(/^models\//, ''))
+      .filter(name => /gemini/i.test(name) && /flash/i.test(name) && !/(tts|image|audio|embedding|live|exp|thinking|robotics)/i.test(name));
+    // Sort newest version first, preferring flash-lite then flash for Vercel speed
+    list.sort((a, b) => {
+      const va = parseFloat((a.match(/gemini-(\d+(?:\.\d+)?)/i) || [0, '0'])[1]) || 0;
+      const vb = parseFloat((b.match(/gemini-(\d+(?:\.\d+)?)/i) || [0, '0'])[1]) || 0;
+      if (vb !== va) return vb - va;
+      const la = /lite/i.test(a) ? 1 : 0;
+      const lb = /lite/i.test(b) ? 1 : 0;
+      return lb - la;
+    });
+    cachedDiscoveredModels = list.slice(0, 5);
+    return cachedDiscoveredModels;
+  } catch (_) {
+    return [];
+  }
+}
+
+async function callGeminiModel(modelName, apiKey, parts, allowThinkingZero = true) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const generationConfig = {
     temperature: 0.35,
     maxOutputTokens: 4096,
     responseMimeType: 'application/json'
   };
-  if (useThinkingZero) {
+  if (allowThinkingZero) {
     generationConfig.thinkingConfig = { thinkingBudget: 0 };
   }
 
@@ -72,6 +99,10 @@ async function callGeminiModel(modelName, apiKey, parts, useThinkingZero) {
 
   if (!gRes.ok) {
     const errTxt = await gRes.text().catch(() => '');
+    // If the model does not support thinkingConfig, retry once without it
+    if (gRes.status === 400 && allowThinkingZero && /thinking/i.test(errTxt)) {
+      return callGeminiModel(modelName, apiKey, parts, false);
+    }
     const err = new Error(`Gemini ${modelName} HTTP ${gRes.status}: ${errTxt.slice(0, 220)}`);
     err.status = gRes.status;
     throw err;
@@ -106,12 +137,12 @@ module.exports = async function handler(req, res) {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const userApiKey = String(body.userApiKey || '').trim();
-    const apiKey = (userApiKey.startsWith('AIza') ? userApiKey : '') || envApiKey;
+    const apiKey = envApiKey || (userApiKey.startsWith('AIza') ? userApiKey : '');
 
     if (!apiKey) {
-      return res.status(400).json({
-        code: 'MISSING_KEY',
-        error: 'Máy chủ chưa cấu hình GEMINI_API_KEY. Vui lòng nhập Gemini API Key cá nhân (miễn phí tại aistudio.google.com) để tạo mô phỏng AI.'
+      return res.status(503).json({
+        code: 'SERVICE_UNAVAILABLE',
+        error: 'Hệ thống AI đang bảo trì cấu hình máy chủ. Vui lòng thử lại sau ít phút.'
       });
     }
 
@@ -140,34 +171,60 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const modelsToTry = [
-      { name: 'gemini-2.5-flash', thinkingZero: true },
-      { name: 'gemini-2.0-flash', thinkingZero: false },
-      { name: 'gemini-2.5-flash-lite', thinkingZero: true }
+    // Priority list: latest fast models first (gemini-3.5-flash-lite recommended by Google API)
+    const primaryModels = [
+      'gemini-3.5-flash-lite',
+      'gemini-3.5-flash',
+      'gemini-3-flash-preview',
+      'gemini-2.5-flash'
     ];
 
     let spec = null;
     let lastErr = null;
-    for (const m of modelsToTry) {
+    const tried = new Set();
+
+    for (const modelName of primaryModels) {
+      tried.add(modelName);
       try {
-        spec = await callGeminiModel(m.name, apiKey, parts, m.thinkingZero);
+        spec = await callGeminiModel(modelName, apiKey, parts, true);
         if (spec && typeof spec === 'object') break;
       } catch (e) {
         lastErr = e;
-        if (e.status === 400 || e.status === 403) break; // Invalid key, no need to retry other models
+        if (e.status === 403) break; // Permission/invalid key
+      }
+    }
+
+    // Auto-discover active Flash models if hardcoded names returned 404/error
+    if (!spec && lastErr?.status !== 403) {
+      const discovered = await discoverFlashModels(apiKey);
+      for (const modelName of discovered) {
+        if (tried.has(modelName)) continue;
+        tried.add(modelName);
+        try {
+          spec = await callGeminiModel(modelName, apiKey, parts, true);
+          if (spec && typeof spec === 'object') break;
+        } catch (e) {
+          lastErr = e;
+        }
       }
     }
 
     if (!spec) {
       const st = lastErr?.status || 500;
+      const friendly = st === 429
+        ? 'Hệ thống AI đang có nhiều lượt sử dụng cùng lúc. Vui lòng chờ vài giây rồi bấm "Tạo mô phỏng ngay" lại nhé!'
+        : 'Chưa kết nối được máy chủ AI lúc này. Vui lòng thử lại sau vài giây nhé!';
       return res.status(st).json({
-        code: st === 429 ? 'QUOTA_EXCEEDED' : (st === 403 || st === 400 ? 'INVALID_KEY' : 'AI_ERROR'),
-        error: lastErr?.message || 'Không nhận được phản hồi từ Gemini AI'
+        code: st === 429 ? 'QUOTA_EXCEEDED' : 'AI_ERROR',
+        error: friendly
       });
     }
 
     return res.status(200).json({ ok: true, spec });
   } catch (err) {
-    return res.status(500).json({ code: 'SERVER_ERROR', error: String(err?.message || err) });
+    return res.status(500).json({
+      code: 'SERVER_ERROR',
+      error: 'Có sự cố tạm thời khi xử lý đề bài. Vui lòng thử lại nhé!'
+    });
   }
 };
