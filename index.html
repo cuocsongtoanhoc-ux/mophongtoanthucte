@@ -612,12 +612,15 @@
               </div>
               <h2 id="problemTitle" class="text-[15px] sm:text-xl font-black text-slate-800 leading-snug"></h2>
             </div>
-            <div class="grid grid-cols-2 sm:flex sm:items-center gap-1.5 w-full sm:w-auto shrink-0">
+            <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-1.5 w-full sm:w-auto shrink-0">
               <button id="quickReadProblemBtn" class="justify-center px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-sm hover:brightness-105 active:scale-95 transition flex items-center gap-1.5">
                 <span>🎙️</span> Nghe giảng đề
               </button>
               <button id="quickStopProblemBtn" type="button" title="Dừng đọc ngay" class="quick-stop-voice-btn justify-center px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border-2 border-rose-200 hover:bg-rose-100 active:scale-95 transition flex items-center gap-1">
                 <span>⏹️</span> Dừng đọc
+              </button>
+              <button id="fullscreenStageBtn" type="button" title="Trình chiếu mô phỏng toàn màn hình (ESC để thoát)" class="col-span-2 sm:col-span-1 justify-center px-3.5 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white shadow-lg shadow-orange-500/35 ring-2 ring-amber-300/90 hover:brightness-110 hover:scale-[1.03] active:scale-95 transition flex items-center gap-1.5 whitespace-nowrap">
+                <span>⛶</span> Toàn màn hình
               </button>
             </div>
           </div>
@@ -652,9 +655,7 @@
               <button id="toggleStageStepsBtn" type="button" title="Bật/tắt khung lời giải từng bước cạnh mô hình" class="px-2.5 py-1.5 sm:py-1 rounded-xl text-xs font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-300 hover:bg-indigo-200 transition active:scale-95 truncate">
                 📖 Ẩn lời giải cạnh
               </button>
-              <button id="fullscreenStageBtn" type="button" title="Trình chiếu mô phỏng toàn màn hình (ESC để thoát)" class="px-2.5 py-1.5 sm:py-1 rounded-xl text-xs font-extrabold bg-slate-800 text-white hover:bg-slate-900 shadow-sm transition active:scale-95 truncate">
-                ⛶ Toàn màn hình
-              </button>
+
             </div>
           </div>
 
@@ -681,6 +682,16 @@
           </div>
 
           <!-- Split Stage Workspace: Interactive Canvas (Left) + Live Step-by-Step Solution (Right) -->
+          <div id="liveStepRibbon" class="hidden shrink-0 w-full mb-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-md border border-indigo-400/40 flex items-center justify-between gap-3 text-xs sm:text-sm font-bold">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="liveStepDot" class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse shrink-0"></span>
+              <span id="liveStepText" class="truncate">Sẵn sàng mô phỏng</span>
+            </div>
+            <div class="w-24 sm:w-32 h-1.5 rounded-full bg-white/15 overflow-hidden shrink-0">
+              <div id="liveStepProg" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-150" style="width:0%"></div>
+            </div>
+          </div>
+
           <div id="stageWorkspace" class="with-steps">
             <div id="canvasHost" class="relative w-full h-[420px] sm:h-[550px] xl:h-[590px] rounded-2xl overflow-hidden border-2 border-sky-200 bg-sky-50 shadow-inner">
               <canvas id="simCanvas" class="w-full h-full block"></canvas>
@@ -1677,13 +1688,50 @@
             marimba(659.25, 0.09, 0.25);
             setTimeout(() => marimba(987.77, 0.08, 0.28), 85);
             setTimeout(() => marimba(1318.5, 0.06, 0.30), 170);
-          } else if (/nước|bể|hồ|sông|triều|mưa|rót|phun|bát|chỏm/.test(s)) { waterPour(); }
-          else if (/máy bay|phản lực|tên lửa|drone|xe tải|ô tô|tàu|động cơ|giao hàng/.test(s)) { jetRumble(); }
-          else if (/radar|vệ tinh|sóng|laser|wifi|gps|tín hiệu|cảm biến/.test(s)) { sonarPing(); }
-          else if (/gỗ|xoay|gốm|bánh|lò xo|cửa|tháp|cầu/.test(s)) { woodSpin(); }
-          else if (/xu|tiền|xác suất|xúc xắc|bài|lãi|cổ phiếu|ngân hàng|lương|thu nhập/.test(s)) { coinClink(); }
+          } else if (/laser|khúc xạ|thấu kính|quang học|ánh sáng|tia sáng/.test(s)) {
+            // Sci-fi crystal laser shimmer + playful water-drop bloop!
+            tone(1280, 0.18, 'sine', 0.12, 460);
+            setTimeout(() => tone(520, 0.16, 'triangle', 0.11, 980), 95);
+            setTimeout(() => marimba(1318.5, 0.08, 0.26), 190);
+          } else if (/bóng đá|bóng rổ|bóng chày|chạy|nhảy cao|thể thao|vận động viên|quần vợt/.test(s)) {
+            // Cheerful referee whistle + bouncy ball boing!
+            tone(2450, 0.11, 'sine', 0.09, 2680);
+            setTimeout(() => tone(2480, 0.16, 'sine', 0.09, 2250), 125);
+            setTimeout(() => tone(240, 0.18, 'triangle', 0.13, 540), 260);
+          } else if (/huyết áp|y tế|thuốc|phòng khám|vaccine|xét nghiệm|máu|nhịp tim|bệnh/.test(s)) {
+            // Gentle playful lub-dub heartbeat + bright hospital chime!
+            tone(110, 0.09, 'sine', 0.16, 65);
+            setTimeout(() => tone(135, 0.08, 'sine', 0.14, 75), 140);
+            setTimeout(() => marimba(880, 0.09, 0.22), 290);
+            setTimeout(() => marimba(1174.6, 0.08, 0.26), 380);
+          } else if (/pin|điện|vôn kế|dòng điện|mạch điện|điện trở|ắc quy/.test(s)) {
+            // Playful electric zap + cheerful power-up arpeggio!
+            filteredNoise(0.08, 'bandpass', 1600, 3400, 2.2, 0.11);
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => setTimeout(() => tone(f, 0.11, 'triangle', 0.09), 70 + idx * 55));
+          } else if (/hóa học|dung dịch|nồng độ|vi khuẩn|phản ứng|tế bào|men|clo|koh/.test(s)) {
+            // Cheerful bubbling chemistry flask blub-blub-pop!
+            [0, 95, 190].forEach((d, idx) => setTimeout(() => tone(280 + idx * 120, 0.11, 'sine', 0.12, 620 + idx * 160), d));
+          } else if (/xúc xắc|xác suất|bayes|kẹo|bút bi|dã ngoại|chuồng thỏ|rút thăm|may mắn/.test(s)) {
+            // Playful dice rattle + happy ding-dong!
+            [0, 55, 110].forEach(d => setTimeout(() => filteredNoise(0.035, 'highpass', 1900, 3600, 1.5, 0.12), d));
+            setTimeout(() => marimba(783.99, 0.10, 0.22), 180);
+            setTimeout(() => marimba(1046.5, 0.11, 0.28), 270);
+          } else if (/chim|ong|hổ|thỏ|cây|vườn|nông|hoa|rừng/.test(s)) {
+            // Cheerful spring bird chirp-chirp!
+            tone(1480, 0.09, 'sine', 0.09, 2320);
+            setTimeout(() => tone(1620, 0.10, 'sine', 0.09, 2580), 120);
+          } else if (/nước|bể|hồ|sông|triều|mưa|rót|phun|bát|chỏm|cá hồi|thuyền|biển/.test(s)) { waterPour(); }
+          else if (/máy bay|phản lực|tên lửa|drone|xe tải|ô tô|tàu|động cơ|giao hàng|cáp treo|thang máy/.test(s)) { jetRumble(); }
+          else if (/radar|vệ tinh|sóng|wifi|gps|tín hiệu|cảm biến/.test(s)) { sonarPing(); }
+          else if (/gỗ|xoay|gốm|bánh|lò xo|cửa|tháp|cầu|rubik|đèn/.test(s)) { woodSpin(); }
+          else if (/xu|tiền|lãi|cổ phiếu|ngân hàng|lương|thu nhập|trả góp|khách sạn|doanh thu|lợi nhuận|đầu tư/.test(s)) { coinClink(); }
           else if (/gió|bão|khinh khí cầu|cờ/.test(s)) { filteredNoise(0.5, 'bandpass', 300, 900, 2.0, 0.13); }
-          else { marimba(587.33, 0.11, 0.22); setTimeout(() => marimba(880, 0.1, 0.24), 90); }
+          else {
+            // Cheerful ascending 3-note classroom xylophone motif
+            marimba(523.25, 0.10, 0.20);
+            setTimeout(() => marimba(659.25, 0.10, 0.22), 80);
+            setTimeout(() => marimba(783.99, 0.11, 0.26), 160);
+          }
         }
       };
     })();
@@ -1694,7 +1742,229 @@
     // ============================================================
     // HELPER VẼ ĐỒ THỊ HÀM SỐ CHUẨN SGK TOÁN 12 CHƯƠNG I
     // ============================================================
+    // === WAVE 2: 3 REUSABLE ANIMATED REAL-WORLD SCENE RENDERERS ===
+    function drawLabChemistryScene(ctx, x, y, w, h, t, titleTxt) {
+      ctx.save();
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.clip(); }
+      const bg = ctx.createLinearGradient(x, y, x, y + h);
+      bg.addColorStop(0, '#ecfeff'); bg.addColorStop(1, '#f0fdfa');
+      ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
+      // Lab bench
+      ctx.fillStyle = '#cbd5e1'; ctx.fillRect(x, y + h * 0.78, w, h * 0.22);
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(x, y + h * 0.78, w, 4);
+
+      // Conical Erlenmeyer flask
+      const cx = x + w * 0.5, by = y + h * 0.78;
+      const fw = Math.min(w * 0.54, 118), fh = Math.min(h * 0.54, 150);
+      const neckW = fw * 0.28, neckY = by - fh;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - neckW / 2, neckY);
+      ctx.lineTo(cx - neckW / 2, neckY + fh * 0.26);
+      ctx.lineTo(cx - fw / 2, by - 6);
+      ctx.quadraticCurveTo(cx - fw / 2, by, cx - fw / 2 + 8, by);
+      ctx.lineTo(cx + fw / 2 - 8, by);
+      ctx.quadraticCurveTo(cx + fw / 2, by, cx + fw / 2, by - 6);
+      ctx.lineTo(cx + neckW / 2, neckY + fh * 0.26);
+      ctx.lineTo(cx + neckW / 2, neckY);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.fill();
+      ctx.save(); ctx.clip();
+      // Animated swirling liquid level
+      const liqY = by - fh * (0.42 + 0.06 * Math.sin(t * 2.1));
+      const liqG = ctx.createLinearGradient(0, liqY, 0, by);
+      liqG.addColorStop(0, '#2dd4bf'); liqG.addColorStop(1, '#0d9488');
+      ctx.fillStyle = liqG;
+      ctx.beginPath();
+      ctx.moveTo(cx - fw, by);
+      for (let i = -20; i <= 20; i++) {
+        const px = cx + (i / 20) * fw;
+        const py = liqY + Math.sin(t * 4.2 + i * 0.45) * 4;
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(cx + fw, by); ctx.closePath(); ctx.fill();
+      // Rising chemical bubbles
+      for (let b = 0; b < 9; b++) {
+        const bp = ((t * (0.45 + (b % 3) * 0.14) + b * 0.17) % 1);
+        const bx = cx + Math.sin(b * 2.4 + t * 2) * (fw * 0.28);
+        const bby = by - 8 - bp * (by - liqY - 4);
+        ctx.fillStyle = 'rgba(255,255,255,0.68)';
+        ctx.beginPath(); ctx.arc(bx, bby, 2.2 + (b % 3), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.restore();
+
+      // Rising vapor wisps above flask neck
+      for (let s = 0; s < 3; s++) {
+        const sp = (t * 0.55 + s * 0.33) % 1;
+        ctx.strokeStyle = `rgba(13, 148, 136, ${(0.5 * (1 - sp)).toFixed(2)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx + Math.sin(t * 3 + s) * 8, neckY - 8 - sp * 32, 6 + sp * 7, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      Studio3D.drawBadge(ctx, cx, y + 22, titleTxt || '🧪 Mô phỏng hóa – môi trường', '#ccfbf1', '#115e59', '#14b8a6');
+      ctx.restore();
+    }
+
+    function drawBusinessFactoryScene(ctx, x, y, w, h, t, titleTxt) {
+      ctx.save();
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.clip(); }
+      const bg = ctx.createLinearGradient(x, y, x, y + h);
+      bg.addColorStop(0, '#eff6ff'); bg.addColorStop(0.65, '#dbeafe'); bg.addColorStop(1, '#e2e8f0');
+      ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
+
+      // Factory building with sawtooth roof
+      const fx = x + w * 0.12, fy = y + h * 0.44, fw = w * 0.76, fh = h * 0.34;
+      ctx.fillStyle = '#3b82f6';
+      ctx.beginPath();
+      ctx.moveTo(fx, fy + fh); ctx.lineTo(fx, fy);
+      ctx.lineTo(fx + fw * 0.33, fy - 22); ctx.lineTo(fx + fw * 0.33, fy);
+      ctx.lineTo(fx + fw * 0.66, fy - 22); ctx.lineTo(fx + fw * 0.66, fy);
+      ctx.lineTo(fx + fw, fy - 22); ctx.lineTo(fx + fw, fy + fh);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      for (let i = 0; i < 4; i++) {
+        ctx.fillRect(fx + 14 + i * (fw - 28) / 4, fy + 16, 18, 16);
+      }
+
+      // Rotating efficiency gear
+      const gx = x + w * 0.80, gy = y + h * 0.25;
+      ctx.save(); ctx.translate(gx, gy); ctx.rotate(t * 1.4);
+      ctx.fillStyle = '#f59e0b';
+      for (let i = 0; i < 8; i++) {
+        ctx.rotate(Math.PI / 4);
+        ctx.fillRect(-3.5, -18, 7, 7);
+      }
+      ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#eff6ff'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Animated conveyor belt & moving product boxes
+      const by = y + h * 0.80;
+      ctx.fillStyle = '#334155'; ctx.fillRect(x + 12, by, w - 24, 12);
+      for (let b = 0; b < 4; b++) {
+        const bx = x + 16 + (((t * 48 + b * ((w - 40) / 4)) % (w - 40)));
+        ctx.fillStyle = b % 2 === 0 ? '#f97316' : '#10b981';
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4;
+        ctx.fillRect(bx, by - 20, 22, 19); ctx.strokeRect(bx, by - 20, 22, 19);
+      }
+      // Floating golden profit coins
+      for (let c = 0; c < 3; c++) {
+        const cy = y + h * 0.36 - ((t * 28 + c * 22) % 44);
+        const cx = x + w * (0.24 + c * 0.16);
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(cx, cy, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#92400e'; ctx.font = '800 9px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('₫', cx, cy + 3);
+      }
+      Studio3D.drawBadge(ctx, x + w * 0.5, y + 22, titleTxt || '🏭 Sản xuất & Tối ưu kinh tế', '#eff6ff', '#1e40af', '#3b82f6');
+      ctx.restore();
+    }
+
+    function drawPhysicsTechScene(ctx, x, y, w, h, t, titleTxt, isGarden) {
+      ctx.save();
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.clip(); }
+      if (isGarden) {
+        const bg = ctx.createLinearGradient(x, y, x, y + h);
+        bg.addColorStop(0, '#bae6fd'); bg.addColorStop(0.55, '#dcfce7'); bg.addColorStop(1, '#86efac');
+        ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
+        // Brick wall + swaying vegetable beds
+        const gx = x + w * 0.14, gy = y + h * 0.34, gw = w * 0.72, gh = h * 0.48;
+        ctx.fillStyle = '#b45309'; ctx.fillRect(gx - 6, gy - 12, gw + 12, 12);
+        ctx.fillStyle = '#15803d'; ctx.fillRect(gx, gy, gw, gh);
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 5; c++) {
+            const px = gx + 14 + c * ((gw - 28) / 4) + Math.sin(t * 3 + r + c) * 2.5;
+            const py = gy + 16 + r * ((gh - 30) / 3);
+            ctx.fillStyle = '#4ade80';
+            ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 3.5;
+        ctx.strokeRect(gx, gy, gw, gh);
+        Studio3D.drawBadge(ctx, x + w * 0.5, y + 22, titleTxt || '🌿 Mô phỏng khu vườn thực tế', '#ecfdf5', '#065f46', '#10b981');
+      } else {
+        const bg = ctx.createLinearGradient(x, y, x, y + h);
+        bg.addColorStop(0, '#0f172a'); bg.addColorStop(1, '#1e293b');
+        ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
+        // Animated electromagnetic / physics signal wave + pulsing electrons
+        const cy = y + h * 0.54;
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 60; i++) {
+          const px = x + 16 + (i / 60) * (w - 32);
+          const py = cy + Math.sin(i * 0.28 - t * 5) * (h * 0.16) * Math.exp(-Math.abs(i - 30) * 0.025);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        // Moving glowing particle along wave
+        const ip = ((t * 0.45) % 1);
+        const ppx = x + 16 + ip * (w - 32);
+        const ppy = cy + Math.sin(ip * 60 * 0.28 - t * 5) * (h * 0.16) * Math.exp(-Math.abs(ip * 60 - 30) * 0.025);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+        ctx.beginPath(); ctx.arc(ppx, ppy, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc(ppx, ppy, 5, 0, Math.PI * 2); ctx.fill();
+        Studio3D.drawBadge(ctx, x + w * 0.5, y + 22, titleTxt || '⚡ Tín hiệu & Dao động vật lí', '#1e293b', '#38bdf8', '#0ea5e9');
+      }
+      ctx.restore();
+    }
+
     function drawCh1CurvePanel(ctx, x0, y0, pw, ph, opts) {
+      // WAVE 2: Auto-split full-width curve-only problems into Live Animated Real-World Scene + Graph!
+      const __vw = (typeof window !== 'undefined' && window.__virtualStageW) ? window.__virtualStageW : 640;
+      const __vm = (typeof state !== 'undefined' && state.viewMode) ? state.viewMode : 'both';
+      const __pid = (typeof state !== 'undefined' && state.problemId) ? state.problemId : '';
+      const __t = (typeof state !== 'undefined' && state.simTime) ? state.simTime : 0;
+      const __p = (typeof state !== 'undefined' && state.params) ? state.params : {};
+      if (!opts.__noAutoSplit && pw > __vw * 0.72 && __vm !== 'math' && __pid) {
+        const __drawSceneFor = (sx, sy, sw, sh) => {
+          if (__pid === 'oto11_212') {
+            drawCarDepreciationScene(ctx, sx, sy, sw, sh, __t, __p, (__p.u1 || 800) * Math.pow(1 - (__p.r || 15)/100, __p.n || 5));
+            return true;
+          }
+          if (__pid === 'hoitruong11_213') {
+            drawAuditoriumScene(ctx, sx, sy, sw, sh, __t, __p, __p.n || 15, 500, 40);
+            return true;
+          }
+          if (['danso11_214', 'danso_qg11_220', 'pop12_15', 'logistic12_19', 'popexp12_145'].includes(__pid)) {
+            drawCityGrowthScene(ctx, sx, sy, sw, sh, __t, 2020, 2030, __p.p0 || 97, (__p.p0 || 97) * 1.15, 'triệu', __pid !== 'danso11_214');
+            return true;
+          }
+          if (['thuoc11_221', 'bp12_lt1', 'breath11_b3'].includes(__pid)) {
+            drawMedicineBloodScene(ctx, sx, sy, sw, sh, __t, __p, 100, 25);
+            return true;
+          }
+          if (['ecoli11_228', 'virus12_vd', 'yeast12_vd2'].includes(__pid)) {
+            drawEcoliMicroscopeScene(ctx, sx, sy, sw, sh, __t, __p, 6, 64, 1.8);
+            return true;
+          }
+          if (['chlorine12_vd', 'koh12_124', 'emission12_vd4'].includes(__pid)) {
+            drawLabChemistryScene(ctx, sx, sy, sw, sh, __t, '🧪 Phản ứng & Nồng độ dung dịch');
+            return true;
+          }
+          if (['avgcost12_b4', 'marginal12_vd3', 'blender12_vd7', 'tv12_vd', 'apt12_128', 'demand12_129'].includes(__pid)) {
+            drawBusinessFactoryScene(ctx, sx, sy, sw, sh, __t, '🏭 Sản xuất – Doanh thu – Lợi nhuận');
+            return true;
+          }
+          if (['resistor12_125', 'radio12_b3', 'particle12_126', 'garden12_120'].includes(__pid)) {
+            drawPhysicsTechScene(ctx, sx, sy, sw, sh, __t, __pid === 'garden12_120' ? '🌿 Khu vườn tối ưu diện tích' : '⚡ Tín hiệu & Chuyển động vật lí', __pid === 'garden12_120');
+            return true;
+          }
+          return false;
+        };
+        if (__vm === 'real') {
+          if (__drawSceneFor(x0, y0, pw, ph)) return;
+        } else {
+          const __lw = Math.round(pw * 0.41);
+          if (__drawSceneFor(x0, y0, __lw - 8, ph)) {
+            x0 = x0 + __lw + 4;
+            pw = pw - __lw - 4;
+          }
+        }
+      }
       const { xMin, xMax, yMin, yMax, fn, curX, optX, hAsym, vAsym, oblAsym, xLabel, yLabel, title, color = '#2563eb', optColor = '#059669' } = opts;
       // Card background
       ctx.save();
@@ -1711,11 +1981,16 @@
       const tx = x => gx + ((x - xMin) / (xMax - xMin)) * gw;
       const ty = y => gy + gh - ((y - yMin) / (yMax - yMin)) * gh;
 
-      // Title
+      // Title (auto-fit inside card width so it never overflows)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x0 + 6, y0 + 2, Math.max(40, pw - 12), 28);
+      ctx.clip();
       ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.font = pw < 350 ? 'bold 10.5px Inter, sans-serif' : 'bold 12px Inter, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(title || 'Đồ thị hàm số', x0 + 14, y0 + 20);
+      ctx.fillText(title || 'Đồ thị hàm số', x0 + 12, y0 + 20);
+      ctx.restore();
 
       // Subtle grid
       ctx.strokeStyle = '#e2e8f0';
@@ -2122,6 +2397,7 @@
         ctx.fillStyle = '#64748b';
         ctx.font = '700 9.5px Nunito';
         ctx.fillText(unit, x + wBar / 2, y + hBar + 26);
+
         ctx.restore();
       }
     };
@@ -2188,34 +2464,44 @@
         text = String(text ?? '');
         bg = bg || '#1e3a2f'; fg = fg || '#ffffff'; border = border || null;
         gCtx.save();
-        const cw = (gCtx.canvas && gCtx.canvas.clientWidth) ? gCtx.canvas.clientWidth : 600;
-        const maxW = Math.max(120, cw - 14);
-        let fSize = 12;
-        gCtx.font = `bold ${fSize}px "Be Vietnam Pro", system-ui, sans-serif`;
-        let tw = gCtx.measureText(text).width;
-        while (tw + 18 > maxW && fSize > 9.5) {
-          fSize -= 0.5;
-          gCtx.font = `bold ${fSize}px "Be Vietnam Pro", system-ui, sans-serif`;
-          tw = gCtx.measureText(text).width;
+        const prevBoost = (typeof __canvasBoostActive !== 'undefined') ? __canvasBoostActive : false;
+        if (typeof __canvasBoostActive !== 'undefined') __canvasBoostActive = false;
+        try {
+          const cw = (typeof window !== 'undefined' && window.__virtualStageW) ? window.__virtualStageW : ((gCtx.canvas && gCtx.canvas.clientWidth) ? gCtx.canvas.clientWidth : 640);
+          const ch = (typeof window !== 'undefined' && window.__virtualStageH) ? window.__virtualStageH : ((gCtx.canvas && gCtx.canvas.clientHeight) ? gCtx.canvas.clientHeight : 400);
+          const maxW = Math.max(110, Math.min(cw * 0.48, cw - 18));
+          let fSize = 10.5;
+          gCtx.font = `700 ${fSize}px "Be Vietnam Pro", system-ui, sans-serif`;
+          let tw = gCtx.measureText(text).width;
+          while (tw + 14 > maxW && fSize > 8.5) {
+            fSize -= 0.5;
+            gCtx.font = `700 ${fSize}px "Be Vietnam Pro", system-ui, sans-serif`;
+            tw = gCtx.measureText(text).width;
+          }
+          const pw = Math.min(tw + 14, maxW), ph = 20;
+          cx = Math.max(pw / 2 + 8, Math.min(cw - pw / 2 - 8, cx));
+          cy = Math.max(ph / 2 + 6, Math.min(ch - ph / 2 - 6, cy));
+          gCtx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+          gCtx.shadowBlur = 6;
+          gCtx.shadowOffsetY = 2;
+          gCtx.globalAlpha = 0.88;
+          gCtx.fillStyle = bg;
+          _rr(gCtx, cx - pw / 2, cy - ph / 2, pw, ph, 7);
+          gCtx.fill();
+          gCtx.globalAlpha = 1;
+          gCtx.shadowColor = 'transparent';
+          if (border) {
+            gCtx.strokeStyle = border;
+            gCtx.lineWidth = 1.2;
+            gCtx.stroke();
+          }
+          gCtx.fillStyle = fg;
+          gCtx.textAlign = 'center';
+          gCtx.textBaseline = 'middle';
+          gCtx.fillText(text, cx, cy + 0.5, pw - 8);
+        } finally {
+          if (typeof __canvasBoostActive !== 'undefined') __canvasBoostActive = prevBoost;
         }
-        const pw = Math.min(tw + 18, maxW), ph = 24;
-        cx = Math.max(pw / 2 + 6, Math.min(cw - pw / 2 - 6, cx));
-        gCtx.shadowColor = 'rgba(15, 23, 42, 0.16)';
-        gCtx.shadowBlur = 8;
-        gCtx.shadowOffsetY = 3;
-        gCtx.fillStyle = bg;
-        _rr(gCtx, cx - pw / 2, cy - ph / 2, pw, ph, 8);
-        gCtx.fill();
-        gCtx.shadowColor = 'transparent';
-        if (border) {
-          gCtx.strokeStyle = border;
-          gCtx.lineWidth = 1.5;
-          gCtx.stroke();
-        }
-        gCtx.fillStyle = fg;
-        gCtx.textAlign = 'center';
-        gCtx.textBaseline = 'middle';
-        gCtx.fillText(text, cx, cy + 0.5);
         gCtx.restore();
       },
 
@@ -3857,7 +4143,10 @@
           for (let sIdx = 0; sIdx < sCount; sIdx++) {
             const s = series[sIdx];
             const f = Math.max(0, s.freqs[i]);
-            const barH = (f / maxFreq) * ph;
+            const __growP = Math.min(1, ((t % 7.5) / 1.15));
+            const __ease = 1 - Math.pow(1 - __growP, 3);
+            const __breathe = 1 + 0.015 * Math.sin(t * 2.6 + i * 0.7 + sIdx);
+            const barH = (f / maxFreq) * ph * (0.22 + 0.78 * __ease) * __breathe;
             const bx = x0 + innerGap + sIdx * slotW;
             const by = padT + ph - barH;
             const grad = ctx.createLinearGradient(0, by, 0, padT + ph);
@@ -8007,48 +8296,195 @@ const PROBLEMS = [
             { label: 'sin r', value: `${sinR.toFixed(4)}`, color: '#7c3aed' },
             { label: 'Góc khúc xạ r', value: `${rDeg.toFixed(2)}°`, color: '#059669' }
           ]);
-          drawStudioBackdrop(w, h, '#f8fafc');
-          const cx = w * 0.5, cy = h * 0.48;
-          const rayLen = Math.min(w, h) * 0.42;
+          const cx = w * 0.50, cy = h * 0.47;
+          const rayLen = Math.min(w * 0.44, h * 0.41);
 
-          // Air (top) & Water (bottom)
-          ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 0, w, cy);
-          ctx.fillStyle = 'rgba(14,165,233,0.32)'; ctx.fillRect(0, cy, w, h - cy);
-          ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+          // 1) Rich Sky / Air backdrop (top)
+          const airG = ctx.createLinearGradient(0, 0, 0, cy);
+          airG.addColorStop(0, '#bae6fd');
+          airG.addColorStop(0.55, '#e0f2fe');
+          airG.addColorStop(1, '#f0f9ff');
+          ctx.fillStyle = airG;
+          ctx.fillRect(0, 0, w, cy);
 
-          // Normal line
-          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
-          ctx.beginPath(); ctx.moveTo(cx, 18); ctx.lineTo(cx, h - 18); ctx.stroke();
+          // Drifting soft clouds & warm sun glow
+          const sunX = w * 0.86, sunY = h * 0.14;
+          const sunG = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 44);
+          sunG.addColorStop(0, 'rgba(253,224,71,0.92)');
+          sunG.addColorStop(0.5, 'rgba(253,224,71,0.28)');
+          sunG.addColorStop(1, 'rgba(253,224,71,0)');
+          ctx.fillStyle = sunG;
+          ctx.beginPath(); ctx.arc(sunX, sunY, 44, 0, Math.PI * 2); ctx.fill();
+          for (let cl = 0; cl < 2; cl++) {
+            const clx = ((w * (0.18 + cl * 0.52) + t * (10 + cl * 4)) % (w + 110)) - 55;
+            const cly = h * (0.13 + cl * 0.08);
+            ctx.fillStyle = 'rgba(255,255,255,0.78)';
+            ctx.beginPath();
+            ctx.arc(clx, cly, 16, 0, Math.PI * 2);
+            ctx.arc(clx + 16, cly - 5, 20, 0, Math.PI * 2);
+            ctx.arc(clx + 34, cly, 15, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 2) Deep Translucent Aquarium Water (bottom) with animated wavy surface
+          const waterG = ctx.createLinearGradient(0, cy, 0, h);
+          waterG.addColorStop(0, 'rgba(14, 165, 233, 0.36)');
+          waterG.addColorStop(0.55, 'rgba(2, 132, 199, 0.54)');
+          waterG.addColorStop(1, 'rgba(3, 105, 161, 0.78)');
+          ctx.fillStyle = waterG;
+          ctx.beginPath();
+          ctx.moveTo(0, cy);
+          for (let x = 0; x <= w; x += 12) {
+            const wy = cy + Math.sin(x * 0.032 - t * 3.8) * 3.2 + Math.cos(x * 0.018 + t * 2.1) * 1.6;
+            ctx.lineTo(x, wy);
+          }
+          ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
+          ctx.fill();
+
+          // Underwater caustic light shafts
+          ctx.save();
+          for (let s = 0; s < 5; s++) {
+            const sx = w * (0.12 + s * 0.19) + Math.sin(t * 1.4 + s) * 14;
+            const sg = ctx.createLinearGradient(sx, cy, sx + 28, h);
+            sg.addColorStop(0, 'rgba(186,230,253,0.22)');
+            sg.addColorStop(1, 'rgba(186,230,253,0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath();
+            ctx.moveTo(sx - 12, cy); ctx.lineTo(sx + 16, cy);
+            ctx.lineTo(sx + 48, h); ctx.lineTo(sx - 6, h);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+
+          // Sandy seabed & swaying seagrass
+          const bedY = h - 22;
+          const sandG = ctx.createLinearGradient(0, bedY - 10, 0, h);
+          sandG.addColorStop(0, '#fde68a'); sandG.addColorStop(1, '#d97706');
+          ctx.fillStyle = sandG;
+          ctx.beginPath();
+          ctx.moveTo(0, bedY);
+          for (let x = 0; x <= w; x += 24) ctx.lineTo(x, bedY - Math.sin(x * 0.025) * 4);
+          ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+
+          for (let k = 0; k < 6; k++) {
+            const gx = w * (0.07 + k * 0.17);
+            const sway = Math.sin(t * 2.6 + k * 1.2) * 8;
+            ctx.strokeStyle = k % 2 === 0 ? '#10b981' : '#059669';
+            ctx.lineWidth = 4; ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(gx, bedY + 2);
+            ctx.quadraticCurveTo(gx + sway * 0.6, bedY - 22, gx + sway, bedY - 40 - (k % 3) * 8);
+            ctx.stroke();
+          }
+
+          // Two animated swimming tropical fish
+          const drawFish = (fx, fy, dir, bodyCol, finCol, scale) => {
+            ctx.save(); ctx.translate(fx, fy); ctx.scale(dir * scale, scale);
+            const tailWag = Math.sin(t * 9) * 4;
+            ctx.fillStyle = finCol;
+            ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-24, -8 + tailWag); ctx.lineTo(-24, 8 + tailWag); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = bodyCol;
+            ctx.beginPath(); ctx.ellipse(0, 0, 15, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(8, -2, 2.6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(9, -2, 1.3, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          };
+          const f1x = ((t * 34) % (w + 90)) - 45;
+          drawFish(f1x, cy + (h - cy) * 0.44 + Math.sin(t * 3.1) * 7, 1, '#fb923c', '#f97316', 1.05);
+          const f2x = w + 45 - ((t * 26 + w * 0.4) % (w + 90));
+          drawFish(f2x, cy + (h - cy) * 0.68 + Math.cos(t * 2.6) * 6, -1, '#facc15', '#eab308', 0.9);
+
+          // Rising underwater air bubbles
+          for (let b = 0; b < 9; b++) {
+            const bp = (t * (0.28 + (b % 3) * 0.09) + b * 0.13) % 1;
+            const bx = w * (0.10 + ((b * 29) % 82) / 100) + Math.sin(t * 4 + b) * 5;
+            const by = bedY - 6 - bp * (bedY - cy - 12);
+            ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.3;
+            ctx.fillStyle = 'rgba(224,242,254,0.32)';
+            ctx.beginPath(); ctx.arc(bx, by, 2.8 + (b % 3) * 1.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+
+          // Shimmering water surface line
+          ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 10) {
+            const wy = cy + Math.sin(x * 0.032 - t * 3.8) * 3.2 + Math.cos(x * 0.018 + t * 2.1) * 1.6;
+            if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+          }
+          ctx.stroke();
+
+          // 3) Normal line (Pháp tuyến)
+          ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
+          ctx.beginPath(); ctx.moveTo(cx, 16); ctx.lineTo(cx, h - 16); ctx.stroke();
           ctx.setLineDash([]);
 
-          // Incident ray (top-left to center)
+          // 4) Incident laser beam + 3D Laser Emitter Torch
           const ix = cx - rayLen * Math.sin(iRad);
           const iy = cy - rayLen * Math.cos(iRad);
-          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3.5;
+          // Outer glow + core beam
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.30)'; ctx.lineWidth = 11; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(cx, cy); ctx.stroke();
 
-          // Refracted ray (center to bottom-right)
+          // 3D Laser Emitter Torch body at (ix, iy) pointing toward (cx, cy)
+          const angIn = Math.atan2(cy - iy, cx - ix);
+          ctx.save(); ctx.translate(ix, iy); ctx.rotate(angIn);
+          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(-34, -9, 32, 18, 5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ef4444'; ctx.fillRect(-20, -4, 7, 8);
+          ctx.fillStyle = '#fbbf24'; ctx.fillRect(-3, -6, 6, 12);
+          ctx.restore();
+
+          // Faint reflected ray (symmetry in air)
+          const refX = cx + rayLen * 0.52 * Math.sin(iRad);
+          const refY = cy - rayLen * 0.52 * Math.cos(iRad);
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.38)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(refX, refY); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 5) Refracted laser beam in water (glowing emerald-cyan)
           const rx = cx + rayLen * Math.sin(rRad);
           const ry = cy + rayLen * Math.cos(rRad);
-          ctx.strokeStyle = '#059669'; ctx.lineWidth = 3.5;
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.32)'; ctx.lineWidth = 11;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(rx, ry); ctx.stroke();
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(rx, ry); ctx.stroke();
+          ctx.strokeStyle = '#a7f3d0'; ctx.lineWidth = 1.6;
           ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(rx, ry); ctx.stroke();
 
-          // Angle arcs
-          ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(cx, cy, 42, -Math.PI / 2 - iRad, -Math.PI / 2); ctx.stroke();
-          ctx.strokeStyle = '#059669';
-          ctx.beginPath(); ctx.arc(cx, cy, 46, Math.PI / 2 - rRad, Math.PI / 2); ctx.stroke();
+          // Streaming animated photon pulses (physically slower in water by 1/n2!)
+          for (let ph = 0; ph < 4; ph++) {
+            const uIn = (t * 0.95 + ph * 0.25) % 1;
+            const px = ix + (cx - ix) * uIn, py = iy + (cy - iy) * uIn;
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2); ctx.fill();
 
-          // Labels
-          ctx.font = 'bold 12px Inter, sans-serif';
-          ctx.fillStyle = '#0369a1'; ctx.textAlign = 'left';
-          ctx.fillText('Không khí (n₁ = 1,00)', 20, 28);
-          ctx.fillText(`Nước / Môi trường 2 (n₂ = ${p.n2.toFixed(2)})`, 20, cy + 24);
-          ctx.fillStyle = '#b45309'; ctx.textAlign = 'right';
-          ctx.fillText(`i = ${p.incDeg}°`, cx - 16, cy - 48);
-          ctx.fillStyle = '#047857'; ctx.textAlign = 'left';
-          ctx.fillText(`r ≈ ${rDeg.toFixed(1)}°`, cx + 12, cy + 62);
+            const uOut = (t * (0.95 / p.n2) + ph * 0.25) % 1;
+            const qx = cx + (rx - cx) * uOut, qy = cy + (ry - cy) * uOut;
+            ctx.fillStyle = '#6ee7b7';
+            ctx.beginPath(); ctx.arc(qx, qy, 4.2, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Sparkling refraction starburst & ripple at water impact point (cx, cy)
+          const rip = (t * 1.4) % 1;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(0.85 * (1 - rip)).toFixed(2)})`; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(cx, cy, 8 + rip * 26, 3 + rip * 8, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(cx, cy, 5 + 1.5 * Math.sin(t * 10), 0, Math.PI * 2); ctx.fill();
+
+          // 6) Angle arcs & crisp labels
+          ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(cx, cy, 44, -Math.PI / 2 - iRad, -Math.PI / 2); ctx.stroke();
+          ctx.strokeStyle = '#047857'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(cx, cy, 48, Math.PI / 2 - rRad, Math.PI / 2); ctx.stroke();
+
+          Studio3D.drawBadge(ctx, 108, 24, '🌤️ Không khí (n₁ = 1,00)', 'rgba(255,255,255,0.92)', '#0369a1', '#38bdf8');
+          Studio3D.drawBadge(ctx, 134, cy + 28, `🌊 Môi trường 2 (n₂ = ${p.n2.toFixed(2)})`, 'rgba(255,255,255,0.92)', '#075985', '#0ea5e9');
+          Studio3D.drawBadge(ctx, cx - 54, cy - 58, `i = ${p.incDeg}°`, '#fffbeb', '#b45309', '#f59e0b');
+          Studio3D.drawBadge(ctx, cx + 56, cy + 66, `r ≈ ${rDeg.toFixed(1)}°`, '#ecfdf5', '#047857', '#10b981');
         }
       },
 
@@ -8336,14 +8772,26 @@ const PROBLEMS = [
             { label: 'Quy đổi triệu đồng', value: `≈ ${Math.round(val*1000)} tr`, color: '#7c3aed' }
           ]);
           drawStudioBackdrop(w, h, '#fffbeb');
-          drawCh1CurvePanel(ctx, 28, 22, w - 56, h - 44, {
-            xMin: 0, xMax: Math.max(8, p.years + 2), yMin: 0, yMax: p.p0 * 1.15,
-            fn: (yr) => p.p0 * Math.pow(q, yr),
-            curX: p.years,
-            xLabel: 'Năm', yLabel: 'Tỉ đồng',
-            title: `Khấu hao theo tỉ lệ % (CSN): V(n) = ${p.p0}·(${q.toFixed(2)})ⁿ`,
-            color: '#d97706'
-          });
+          const __vm = viewMode || 'both';
+          if (__vm === 'real') {
+            drawBulldozerScene(ctx, 18, 18, w - 36, h - 36, t, p, q, val);
+          } else if (__vm === 'math') {
+            drawCh1CurvePanel(ctx, 22, 18, w - 44, h - 36, {
+              xMin: 0, xMax: Math.max(8, p.years + 2), yMin: 0, yMax: p.p0 * 1.15,
+              fn: (yr) => p.p0 * Math.pow(q, yr), curX: p.years,
+              xLabel: 'Năm', yLabel: 'Tỉ đồng',
+              title: `Khấu hao máy ủi (CSN): V(n) = ${p.p0}·(${q.toFixed(2)})ⁿ`, color: '#d97706'
+            });
+          } else {
+            const lw = Math.round(w * 0.44);
+            drawBulldozerScene(ctx, 14, 16, lw - 18, h - 32, t, p, q, val);
+            drawCh1CurvePanel(ctx, lw + 6, 16, w - lw - 20, h - 32, {
+              xMin: 0, xMax: Math.max(8, p.years + 2), yMin: 0, yMax: p.p0 * 1.15,
+              fn: (yr) => p.p0 * Math.pow(q, yr), curX: p.years,
+              xLabel: 'Năm', yLabel: 'Tỉ đồng',
+              title: `Khấu hao: V(n) = ${p.p0}·(${q.toFixed(2)})ⁿ`, color: '#d97706'
+            });
+          }
         }
       },
 
@@ -12121,43 +12569,144 @@ const PROBLEMS = [
           const d = Math.hypot(p.xKm, p.yKm, p.zKm);
           setTelemetry([
             { label: 'Tọa độ máy bay M', value: `(${p.xKm}; ${p.yKm}; ${p.zKm})`, color: '#2563eb' },
-            { label: 'Trạng thái', value: p.zKm === 0 ? 'Trên đường băng (z=0)' : `Đang bay (z=${p.zKm} km)`, color: p.zKm === 0 ? '#d97706' : '#059669' },
-            { label: 'Hình chiếu H(x;y;0)', value: `(${p.xKm}; ${p.yKm}; 0)`, color: '#7c3aed' },
+            { label: 'Trạng thái', value: p.zKm === 0 ? 'Trên đường băng (z = 0)' : `Đang bay (z = ${p.zKm} km)`, color: p.zKm === 0 ? '#d97706' : '#059669' },
+            { label: 'Hình chiếu H(x; y; 0)', value: `(${p.xKm}; ${p.yKm}; 0)`, color: '#7c3aed' },
             { label: 'Khoảng cách OM', value: `${d.toFixed(2)} km`, color: '#0284c7' }
           ]);
-          drawStudioBackdrop(w, h, '#f0f9ff');
-          const ox = w * 0.24, oy = h * 0.74;
-          const proj = (x, y, z) => ({
-            px: ox + x * 36 + y * 18,
-            py: oy + x * 6 - y * 14 - z * 34
-          });
 
-          // Ground plane (Oxy)
-          const g0 = proj(0, 0, 0), g1 = proj(10, 0, 0), g2 = proj(10, 10, 0), g3 = proj(0, 10, 0);
-          ctx.fillStyle = 'rgba(16,185,129,0.12)'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.moveTo(g0.px, g0.py); ctx.lineTo(g1.px, g1.py); ctx.lineTo(g2.px, g2.py); ctx.lineTo(g3.px, g3.py); ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Sky-to-airport gradient backdrop
+          const sky = ctx.createLinearGradient(0, 0, 0, h);
+          sky.addColorStop(0, '#bae6fd');
+          sky.addColorStop(0.45, '#e0f2fe');
+          sky.addColorStop(1, '#dcfce7');
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, w, h);
 
-          // Axes
-          const ax = proj(10.8, 0, 0), ay = proj(0, 10.8, 0), az = proj(0, 0, 5.8);
-          ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
-          for (const [end, lbl] of [[ax,'x (Đông)'],[ay,'y (Bắc)'],[az,'z (Độ cao)']]) {
-            ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(end.px, end.py); ctx.stroke();
-            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.fillText(lbl, end.px + 6, end.py + 4);
+          // Soft drifting clouds
+          for (let i = 0; i < 3; i++) {
+            const cx = ((t * (16 + i * 5) + i * 210) % (w + 120)) - 60;
+            const cy = 38 + i * 24;
+            ctx.fillStyle = 'rgba(255,255,255,0.82)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+            ctx.arc(cx + 18, cy - 5, 20, 0, Math.PI * 2);
+            ctx.arc(cx + 38, cy, 15, 0, Math.PI * 2);
+            ctx.fill();
           }
 
-          // Projection H & Plane M
-          const H = proj(p.xKm, p.yKm, 0);
-          const M = proj(p.xKm, p.yKm, p.zKm);
-          ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
-          ctx.beginPath(); ctx.moveTo(H.px, H.py); ctx.lineTo(M.px, M.py); ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(M.px, M.py); ctx.stroke();
+          // Safe 3D oblique projection inside viewport (never clips 'x (Đông)')
+          const ox = w * 0.19, oy = h * 0.76;
+          const sx = Math.min(31, (w * 0.56) / 11);
+          const sy = Math.min(15, (w * 0.16) / 11);
+          const sz = Math.min(36, (h * 0.42) / 6);
+          const proj = (x, y, z) => ({
+            px: ox + x * sx + y * sy,
+            py: oy + x * 4.2 - y * 11.5 - z * sz
+          });
 
-          ctx.fillStyle = '#7c3aed'; ctx.beginPath(); ctx.arc(H.px, H.py, 4.5, 0, Math.PI * 2); ctx.fill();
-          ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✈️', M.px, M.py + 6);
-          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'left';
-          ctx.fillText(`M(${p.xKm}; ${p.yKm}; ${p.zKm})`, M.px + 14, M.py - 6);
+          // Ground airport field (Oxy)
+          const g0 = proj(0, 0, 0), g1 = proj(10, 0, 0), g2 = proj(10, 10, 0), g3 = proj(0, 10, 0);
+          const fieldGrad = ctx.createLinearGradient(g0.px, g3.py, g1.px, g1.py);
+          fieldGrad.addColorStop(0, 'rgba(34, 197, 94, 0.22)');
+          fieldGrad.addColorStop(1, 'rgba(16, 185, 129, 0.34)');
+          ctx.fillStyle = fieldGrad;
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(g0.px, g0.py); ctx.lineTo(g1.px, g1.py);
+          ctx.lineTo(g2.px, g2.py); ctx.lineTo(g3.px, g3.py);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          // Paved asphalt runway along the flight ground track
+          const rA = proj(0, 0, 0), rB = proj(Math.max(2, p.xKm * 1.15), Math.max(1.2, p.yKm * 1.15), 0);
+          ctx.save();
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 22; ctx.lineCap = 'butt';
+          ctx.beginPath(); ctx.moveTo(rA.px, rA.py); ctx.lineTo(rB.px, rB.py); ctx.stroke();
+          ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.setLineDash([9, 7]);
+          ctx.beginPath(); ctx.moveTo(rA.px, rA.py); ctx.lineTo(rB.px, rB.py); ctx.stroke();
+          ctx.setLineDash([]);
+          // Blinking runway edge lights
+          for (let k = 1; k <= 5; k++) {
+            const f = k / 5.5;
+            const lx = rA.px + (rB.px - rA.px) * f, ly = rA.py + (rB.py - rA.py) * f;
+            const blink = 0.45 + 0.55 * Math.sin(t * 6 - k);
+            ctx.fillStyle = `rgba(250, 204, 21, ${blink.toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(lx, ly - 9, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(lx, ly + 9, 2.5, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+
+          // Axes Oxyz
+          const ax = proj(10.5, 0, 0), ay = proj(0, 10.5, 0), az = proj(0, 0, 5.5);
+          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.1;
+          for (const [end, lbl, dx, dy] of [[ax, 'x (Đông)', -4, 16], [ay, 'y (Bắc)', 6, -4], [az, 'z (Độ cao)', 8, 4]]) {
+            ctx.beginPath(); ctx.moveTo(g0.px, g0.py); ctx.lineTo(end.px, end.py); ctx.stroke();
+            ctx.fillStyle = '#0f172a'; ctx.font = '800 11.5px Inter, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText(lbl, end.px + dx, end.py + dy);
+          }
+
+          // Air Traffic Control Tower at Origin O with pulsing radar waves
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(g0.px - 5, g0.py - 28, 10, 28);
+          ctx.fillStyle = '#0ea5e9';
+          ctx.fillRect(g0.px - 9, g0.py - 36, 18, 9);
+          const radR = 10 + ((t * 28) % 34);
+          ctx.strokeStyle = `rgba(14, 165, 233, ${(1 - radR / 44).toFixed(2)})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(g0.px, g0.py - 36, radR, -Math.PI * 0.85, -Math.PI * 0.15); ctx.stroke();
+
+          // Animated airplane taxiing from O -> M (smooth cyclic takeoff!)
+          const cyc = (t * 0.24) % 1.25;
+          const prog = Math.min(1, cyc);
+          const ease = prog < 0.5 ? 2 * prog * prog : 1 - Math.pow(-2 * prog + 2, 2) / 2;
+          const curX = p.xKm * ease;
+          const curY = p.yKm * ease;
+          // Lift off smoothly after 40% of runway if zKm > 0
+          const lift = p.zKm > 0 ? Math.max(0, (ease - 0.35) / 0.65) : 0;
+          const curZ = p.zKm * lift * lift;
+
+          const pH = proj(curX, curY, 0);
+          const pM = proj(curX, curY, curZ);
+          const pX = proj(curX, 0, 0), pY = proj(0, curY, 0);
+
+          // Dashed coordinate projection lines
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = '#6366f1'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(pX.px, pX.py); ctx.lineTo(pH.px, pH.py); ctx.lineTo(pY.px, pY.py); ctx.stroke();
+          if (curZ > 0.05) {
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(pH.px, pH.py); ctx.lineTo(pM.px, pM.py); ctx.stroke();
+          }
+          // Vector OM
+          ctx.setLineDash([]);
+          ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(g0.px, g0.py); ctx.lineTo(pM.px, pM.py); ctx.stroke();
+          ctx.restore();
+
+          // Shadow on runway
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+          ctx.beginPath(); ctx.ellipse(pH.px, pH.py, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+          // Crisp vector Airplane oriented along velocity
+          const ang = Math.atan2((pM.py - g0.py), (pM.px - g0.px)) || -0.15;
+          ctx.save();
+          ctx.translate(pM.px, pM.py - 4);
+          ctx.rotate(ang);
+          // Fuselage
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.ellipse(0, 0, 17, 4.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Wings & tail
+          ctx.fillStyle = '#3b82f6';
+          ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(-9, -14); ctx.lineTo(-3, -14); ctx.lineTo(5, 0); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(-9, 13); ctx.lineTo(-3, 13); ctx.lineTo(5, 0); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.moveTo(-13, 0); ctx.lineTo(-18, -8); ctx.lineTo(-14, -8); ctx.lineTo(-10, 0); ctx.closePath(); ctx.fill();
+          ctx.restore();
+
+          // Live floating coordinate badge
+          const lbl = `M(${curX.toFixed(1)}; ${curY.toFixed(1)}; ${curZ.toFixed(1)})`;
+          Studio3D.drawBadge(ctx, Math.min(w - 95, Math.max(85, pM.px)), Math.max(46, pM.py - 28), lbl, '#eff6ff', '#1d4ed8', '#3b82f6');
+          Studio3D.drawBadge(ctx, w * 0.5, 22, p.zKm === 0 ? '🛫 Máy bay lăn trên đường băng (z = 0)' : `✈️ Máy bay cất cánh đạt độ cao z = ${p.zKm} km`, '#fefce8', '#92400e', '#f59e0b');
         }
       },
 
@@ -40385,9 +40934,81 @@ const PROBLEMS = [
       return s.replace(/\s+/g, ' ').trim();
     }
 
+    function __formatInlineLatexHtml(text) {
+      if (!text || typeof window === 'undefined' || !window.katex) return null;
+      const src = String(text);
+      // Only process if it contains math tokens
+      if (!/(M_e|M_o|Δ_Q|Q[₁₂₃]|x̄(?:_[A-Z])?|s(?:_[A-Z])?²|C_n²|[CPR]'\(x\)|[va]\(t\)|P\([A-Z]\|[A-Z]\)|\bOxyz\b|[A-Za-z]_[a-zA-Z0-9đĐ{]+|[a-zA-Z]²\s*[<>≤≥]\s*[a-zA-Z]²|Vmax|Smax|hmax|\b[A-Z]\s*⇒\s*[A-Z]\b|\b[xyz]\s*[=><≤≥]\s*0\b)/u.test(src)) {
+        return null;
+      }
+      // Escape HTML first
+      let out = src.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const k = (tex) => {
+        try { return window.katex.renderToString(tex, { throwOnError: false, displayMode: false }); }
+        catch (_) { return tex; }
+      };
+      // Ordered replacements for crisp KaTeX math in titles & step headings
+      const rules = [
+        [/\bx̄_([A-Za-z0-9]+)/gu, (_, s) => k(`\\bar{x}_{${s}}`)],
+        [/\bx̄\b/gu, () => k(`\\bar{x}`)],
+        [/\bs_([A-Za-z0-9]+)²/gu, (_, s) => k(`s_{${s}}^2`)],
+        [/\bs_([A-Za-z0-9]+)/gu, (_, s) => k(`s_{${s}}`)],
+        [/\bC_n²/gu, () => k(`C_n^2`)],
+        [/\bx²\/16/gu, () => k(`\\frac{x^2}{16}`)],
+        [/\bδ\b/gu, () => k(`\\delta`)],
+        [/\bv₀\b/gu, () => k(`v_0`)],
+        [/\b([CPR])'\(x\)/gu, (_, fn) => k(`${fn}'(x)`)],
+        [/\b([va])\(t\)/gu, (_, fn) => k(`${fn}(t)`)],
+        [/\bP\(([A-Z])\|([A-Z])\)/gu, (_, a, b) => k(`P(${a}\\mid ${b})`)],
+        [/\bOxyz\b/gu, () => k(`Oxyz`)],
+        [/\bN₀\b/gu, () => k(`N_0`)],
+        [/\[H⁺\]/gu, () => k(`[\\text{H}^+]`)],
+        [/\bπ\b/gu, () => k(`\\pi`)],
+        [/\bM_e\b/gu, () => k(`M_e`)],
+        [/\bM_o\b/gu, () => k(`M_o`)],
+        [/Δ_Q/gu, () => k(`\\Delta_Q`)],
+        [/\bQ₁\b/gu, () => k(`Q_1`)],
+        [/\bQ₂\b/gu, () => k(`Q_2`)],
+        [/\bQ₃\b/gu, () => k(`Q_3`)],
+        [/\bS_max\b/gu, () => k(`S_{\\max}`)],
+        [/\bV_max\b|\bVmax\b/gu, () => k(`V_{\\max}`)],
+        [/\bh_max\b|\bhmax\b/gu, () => k(`h_{\\max}`)],
+        [/\bR_nhóm\b/gu, () => k(`R_{\\text{nhóm}}`)],
+        [/\bR_gốc\b/gu, () => k(`R_{\\text{gốc}}`)],
+        [/\b([uSA])_\{([^}]+)\}/gu, (_, v, s) => k(`${v}_{${s.replace('−','-')}}`)],
+        [/\b([uSA])_([a-z0-9]+)\b/gu, (_, v, s) => k(`${v}_{${s}}`)],
+        [/\ba²\s*&lt;\s*b²/gu, () => k(`a^2 < b^2`)],
+        [/\b0\s*&lt;\s*a\s*&lt;\s*b\b/gu, () => k(`0 < a < b`)],
+        [/\bP\s*⇒\s*Q\b/gu, () => k(`P \\Rightarrow Q`)],
+        [/\bQ\s*⇒\s*P\b/gu, () => k(`Q \\Rightarrow P`)],
+        [/\bz\s*=\s*0\b/gu, () => k(`z = 0`)],
+        [/\bz\s*&gt;\s*0\b/gu, () => k(`z > 0`)],
+      ];
+      let changed = false;
+      for (const [re, fn] of rules) {
+        if (re.test(out)) {
+          out = out.replace(re, fn);
+          changed = true;
+        }
+      }
+      return changed ? out : null;
+    }
+
+    function renderInlineMathInElement(el) {
+      if (!el || typeof window === 'undefined' || !window.katex) return;
+      if (el.dataset && el.dataset.inlineMathSrc === el.textContent) return;
+      const htmlRes = __formatInlineLatexHtml(el.textContent || '');
+      if (htmlRes) {
+        el.innerHTML = htmlRes;
+        if (el.dataset) el.dataset.inlineMathSrc = el.textContent;
+      }
+    }
+
     function renderLatexInContainer(root) {
       if (!root || typeof window === 'undefined' || !window.katex) return;
       // 1. Render all .math-box and .math-chip elements with KaTeX
+      if (root.matches && root.matches('#problemTitle, #problemStatement, .step-title')) { renderInlineMathInElement(root); }
+      root.querySelectorAll('.step-title, .telemetry-label, h3, h4').forEach(el => { if (!el.querySelector('.katex')) renderInlineMathInElement(el); });
       root.querySelectorAll('.math-box, .math-chip').forEach(el => {
         if (el.dataset.katexDone === '1') return;
         const raw = el.textContent || '';
@@ -40471,6 +41092,186 @@ const PROBLEMS = [
     // =========================================================================
     const STATIC_SIM_IDS = new Set(["snell11_136","tragop11_27","rubik12_28","ba_day12_29","duongbang12_vd2","phonghoc12_223","den_tran12_242","temp12","clinic12","t12_c4_b11_vd","t12_c4_b12_vd2","t12_c4_b12_bt411","t12_c4_b12_bt412","t12_c4_b13_vd1","t12_c4_b13_vd3","t12_c4_b13_bt416","t12_c4_on_bt435","t11_c4_b10_bt48","t11_c4_b11_vd1","t11_c4_b11_bt415","t11_c4_b12_md_vd","t11_c4_b12_hd1","t11_c4_b12_bt420","t11_c4_b13_vd1","t11_c4_b14_md_vd1","t11_c4_b14_hd1","t11_c4_b14_vd2","t10_c4_b9_md","t12_c5_b15_bt518","t12_c5_on_bt552","t11_c5_b15_vd2","t11_c5_b15_hd5","t11_c5_b16_md","t11_c5_b16_vd","t11_c5_on_bt532","t10_c5_b12_bt52","t10_c5_b12_bt54","t10_c5_b13_md","t10_c5_b13_lt1","t10_c5_b13_hd4","t10_c5_b13_hd5","t10_c5_b13_bt510","t10_c5_b14_md","t10_c5_b14_hd1","t10_c5_b14_hd2","t10_c5_b14_bt515","t10_c5_on_bt523","t10_c5_on_bt524","t10_c5_on_bt525","t12_c6_b18_hd1","t12_c6_b18_lt3","t12_c6_b18_bt63","t12_c6_b18_bt65","t12_c6_b18_bt66","t12_c6_b19_vd","t12_c6_b19_hd2","t12_c6_b19_lt4","t12_c6_b19_bt69","t12_c6_b19_bt610","t12_c6_b19_bt611","t12_c6_on_bt618","t12_c6_on_bt619","t12_c6_on_bt620","t12_c6_on_bt621","t11_c6_b18_bt68","t11_c6_b19_vd","t11_c6_b19_bt613","t11_c6_b20_md","t11_c6_b20_bt619","t11_c6_b21_bt623","t11_c6_b21_bt625","t11_c6_on_bt638","t11_c6_on_bt639","t11_c6_on_bt640","t10_c6_b15_bt66","t10_c6_b16_vd1","t10_c6_b16_vd2","t10_c6_b16_bt612","t10_c6_b16_bt613","t10_c6_b16_bt614","t10_c6_b17_vd","t10_c6_b17_bt618","t10_c6_b17_bt619","t10_c6_b18_bt622","t10_c6_on_bt634","t11_c7_b22_hd2","t11_c7_b22_bt74","t11_c7_b23_hd1","t11_c7_b23_bt78","t11_c7_b24_bt714","t11_c7_b24_bt715","t11_c7_b25_hd5","t11_c7_b25_vd1","t11_c7_b25_hd11","t11_c7_b25_bt720","t11_c7_b26_bt726","t11_c7_b27_hd1_bt732","t11_c7_on_bt745","t10_c7_b19_vd","t10_c7_b20_tn","t10_c7_b20_bt712","t10_c7_b21_vd1","t10_c7_b21_vd2","t10_c7_b22_hd1_lt1","t10_c7_b22_vd1","t10_c7_b22_hd3","t10_c7_b22_vd2","t10_c7_b22_bt725","t10_c7_on_bt737","t10_c8_b23_hd1_hd2","t10_c8_b23_hd3_hd4","t10_c8_b23_lt2_vd","t10_c8_b23_bt83_85","t10_c8_b24_lt1_lt2","t10_c8_b24_lt3_vd","t10_c8_b24_bt810","t10_c8_b25_vd_bt816","t10_c8_on_bt825","t10_c9_b26_lt1_hd3","t10_c9_b26_lt3_bt95","t10_c9_b26_vd","t10_c9_b27_lt1_bt98","t10_c9_b27_hd2_lt2","t10_c9_b27_lt3_bt910","t10_c9_b27_lt4_bt911","t10_c9_b27_bt912","t10_c9_on_bt920","t11_c8_b28_md_vd","t11_c8_b28_bt84_85","t11_c8_b29_lt2_bt86","t11_c8_b29_lt3_bt87","t11_c8_b29_bt88_89_810","t11_c8_b30_lt1","t11_c8_b30_lt2","t11_c8_b30_bt813_815","t11_c8_on_bt818_825","t11_c9_b31_hd4_vd","t11_c9_b31_bt95","t11_c9_b32_vd2","score11","shadow11","profit11","medical12","lake10","crane10","bridge10","newton10","height11","ph11","can12","tension12","rain12","factory12","diet10","line10","asymp12","graph12","salary12","area12","cond12","cake10","land10","coin10","chess11","house11","drug_steady11","hotel12","battery12","petal12","spam12","setdiff10","force3_10","round10","shoe10","outlier10","archway10","profit_quad10","road_angle10","handshake10","target10","quality10","pipes11","group_freq11","mode11","compare_cls11","scaff11","newton_cool11","plumb11","pool11","events11","interview11","current11","norman12","ship_fuel12","crane3d12","delivery12","sunray12","tworoof12","picnic12","bayes3_12"]);
     let __canvasBoostActive = false;
+    // === GLOBAL CANVAS RICH MATH TYPOGRAPHY & ANTI-CLIPPING ENGINE (Wave 1) ===
+    (function installCanvasMathEngine() {
+      if (typeof CanvasRenderingContext2D === 'undefined') return;
+      const proto = CanvasRenderingContext2D.prototype;
+      if (proto.__mathEngineInstalled) return;
+      proto.__mathEngineInstalled = true;
+      const _origFillText = proto.fillText;
+      const _origMeasure = proto.measureText;
+
+      const MATH_TRIG_RE = /(M_e|M_o|Δ_Q|S_max|V_max|Vmax|h_max|s_max|v_max|v_tb|T_tb|R_tđ|A_n|A_\{[^}]+\}|u_n|S_n|F_kéo|F_min|S_TD|S_SX|S_ABCD|x̄|<=|>=|!=|->|\^[0-9])/;
+
+      function parseMathTokens(raw) {
+        let s = String(raw)
+          .replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠').replace(/->/g, '→')
+          .replace(/\bVmax\b/g, 'V_max').replace(/\bSmax\b/g, 'S_max').replace(/\bhmax\b/g, 'h_max');
+        const parts = [];
+        // Tokenize: x̄, base_{sub}, base_sub, base^sup, plain
+        const tokRe = /(x̄(?:_[A-Za-z0-9]+)?|[A-Za-zΔ]_\{[^}]+\}|[A-Za-zΔ]_[A-Za-z0-9đĐéôóàá]+|[A-Za-z0-9)\]]\^[0-9n])/g;
+        let last = 0, m;
+        while ((m = tokRe.exec(s)) !== null) {
+          if (m.index > last) parts.push({ t: 'txt', v: s.slice(last, m.index) });
+          const tok = m[0];
+          if (tok.startsWith('x̄')) {
+            const sub = tok.length > 2 && tok[2] === '_' ? tok.slice(3) : '';
+            parts.push({ t: 'xbar', sub });
+          } else if (tok.includes('_{')) {
+            const idx = tok.indexOf('_{');
+            parts.push({ t: 'sub', base: tok.slice(0, idx), sub: tok.slice(idx + 2, -1) });
+          } else if (tok.includes('_')) {
+            const idx = tok.indexOf('_');
+            parts.push({ t: 'sub', base: tok.slice(0, idx), sub: tok.slice(idx + 1) });
+          } else if (tok.includes('^')) {
+            const idx = tok.indexOf('^');
+            parts.push({ t: 'sup', base: tok.slice(0, idx), sup: tok.slice(idx + 1) });
+          }
+          last = tokRe.lastIndex;
+        }
+        if (last < s.length) parts.push({ t: 'txt', v: s.slice(last) });
+        return parts;
+      }
+
+      function getFontPx(fontStr) {
+        const m = String(fontStr || '12px sans-serif').match(/(\d+(?:\.\d+)?)px/);
+        return m ? parseFloat(m[1]) : 12;
+      }
+      function makeSubFont(fontStr, scale) {
+        const px = Math.max(7.5, getFontPx(fontStr) * scale);
+        return String(fontStr).replace(/(\d+(?:\.\d+)?)px/, px.toFixed(1) + 'px');
+      }
+      function makeMathItalicFont(fontStr) {
+        const px = getFontPx(fontStr);
+        const isBold = /bold|[6-9]00/i.test(fontStr);
+        return `italic ${isBold ? '700' : '600'} ${px}px "Times New Roman", Georgia, serif`;
+      }
+
+      function measureRich(ctx, parts, baseFont) {
+        const subFont = makeSubFont(baseFont, 0.72);
+        const mathFont = makeMathItalicFont(baseFont);
+        let total = 0;
+        for (const p of parts) {
+          if (p.t === 'txt') { ctx.font = baseFont; total += _origMeasure.call(ctx, p.v).width; }
+          else if (p.t === 'xbar') {
+            ctx.font = mathFont; total += _origMeasure.call(ctx, 'x').width + 1;
+            if (p.sub) { ctx.font = subFont; total += _origMeasure.call(ctx, p.sub).width; }
+          } else if (p.t === 'sub') {
+            ctx.font = (p.base === 'Δ') ? baseFont : mathFont;
+            total += _origMeasure.call(ctx, p.base).width + 0.5;
+            ctx.font = subFont;
+            total += _origMeasure.call(ctx, p.sub).width + 0.5;
+          } else if (p.t === 'sup') {
+            ctx.font = mathFont; total += _origMeasure.call(ctx, p.base).width + 0.5;
+            ctx.font = subFont; total += _origMeasure.call(ctx, p.sup).width + 0.5;
+          }
+        }
+        ctx.font = baseFont;
+        return total;
+      }
+
+      proto.fillText = function(text, x, y, maxWidth) {
+        if (!__canvasBoostActive || text === null || text === undefined) {
+          return maxWidth !== undefined ? _origFillText.call(this, text, x, y, maxWidth) : _origFillText.call(this, text, x, y);
+        }
+        const raw = String(text);
+        const hasMath = MATH_TRIG_RE.test(raw);
+        const vw = window.__virtualStageW || 0;
+        const align = this.textAlign || 'start';
+
+        // Gentle viewport edge-clamping (prevents clipped '48 t', 'x (Đôn', 'cm³')
+        let drawX = x;
+        if (!hasMath) {
+          if (vw > 200 && maxWidth === undefined) {
+            const tw = _origMeasure.call(this, raw).width;
+            if (tw < vw * 0.75) {
+              if (align === 'left' || align === 'start') {
+                if (drawX + tw > vw - 6 && drawX < vw) drawX = Math.max(6, vw - 6 - tw);
+                if (drawX < 4 && drawX > -24) drawX = 6;
+              } else if (align === 'right' || align === 'end') {
+                if (drawX - tw < 6 && drawX > 0) drawX = Math.min(vw - 6, tw + 6);
+                if (drawX > vw - 4 && drawX < vw + 24) drawX = vw - 6;
+              } else if (align === 'center') {
+                if (drawX + tw / 2 > vw - 6 && drawX < vw) drawX = vw - 6 - tw / 2;
+                if (drawX - tw / 2 < 6 && drawX > 0) drawX = 6 + tw / 2;
+              }
+            }
+          }
+          return maxWidth !== undefined ? _origFillText.call(this, raw, drawX, y, maxWidth) : _origFillText.call(this, raw, drawX, y);
+        }
+
+        // Rich LaTeX-style rendering on Canvas
+        const baseFont = this.font;
+        const px = getFontPx(baseFont);
+        const subFont = makeSubFont(baseFont, 0.72);
+        const mathFont = makeMathItalicFont(baseFont);
+        const parts = parseMathTokens(raw);
+        const totalW = measureRich(this, parts, baseFont);
+        const scaleX = (maxWidth !== undefined && totalW > maxWidth && totalW > 0) ? (maxWidth / totalW) : 1;
+
+        let startX = drawX;
+        if (align === 'center') startX = drawX - (totalW * scaleX) / 2;
+        else if (align === 'right' || align === 'end') startX = drawX - (totalW * scaleX);
+
+        if (vw > 200 && totalW * scaleX < vw * 0.85) {
+          if (startX + totalW * scaleX > vw - 6 && startX < vw) startX = Math.max(6, vw - 6 - totalW * scaleX);
+          if (startX < 4 && startX > -24) startX = 6;
+        }
+
+        this.save();
+        this.textAlign = 'left';
+        if (scaleX < 1) {
+          this.translate(startX, 0);
+          this.scale(scaleX, 1);
+          startX = 0;
+        }
+        let cx = startX;
+        const bl = this.textBaseline || 'alphabetic';
+        const subDy = bl === 'middle' ? px * 0.24 : px * 0.26;
+        const supDy = bl === 'middle' ? -px * 0.24 : -px * 0.34;
+        const barDy = bl === 'middle' ? -px * 0.42 : -px * 0.74;
+
+        for (const p of parts) {
+          if (p.t === 'txt') {
+            this.font = baseFont;
+            _origFillText.call(this, p.v, cx, y);
+            cx += _origMeasure.call(this, p.v).width;
+          } else if (p.t === 'xbar') {
+            this.font = mathFont;
+            const xw = _origMeasure.call(this, 'x').width;
+            _origFillText.call(this, 'x', cx, y);
+            // Crisp mathematical overbar directly centered over 'x'
+            this.strokeStyle = this.fillStyle;
+            this.lineWidth = Math.max(1.1, px * 0.09);
+            this.beginPath();
+            this.moveTo(cx + 0.5, y + barDy);
+            this.lineTo(cx + xw + 0.5, y + barDy);
+            this.stroke();
+            cx += xw + 1;
+            if (p.sub) {
+              this.font = subFont;
+              _origFillText.call(this, p.sub, cx, y + subDy);
+              cx += _origMeasure.call(this, p.sub).width + 0.5;
+            }
+          } else if (p.t === 'sub') {
+            this.font = (p.base === 'Δ') ? baseFont : mathFont;
+            _origFillText.call(this, p.base, cx, y);
+            cx += _origMeasure.call(this, p.base).width + 0.5;
+            this.font = subFont;
+            _origFillText.call(this, p.sub, cx, y + subDy);
+            cx += _origMeasure.call(this, p.sub).width + 0.5;
+          } else if (p.t === 'sup') {
+            this.font = mathFont;
+            _origFillText.call(this, p.base, cx, y);
+            cx += _origMeasure.call(this, p.base).width + 0.5;
+            this.font = subFont;
+            _origFillText.call(this, p.sup, cx, y + supDy);
+            cx += _origMeasure.call(this, p.sup).width + 0.5;
+          }
+        }
+        this.restore();
+      };
+    })();
 
     function formatCanvasMathText(str) {
       if (typeof str !== 'string') return str;
@@ -40952,47 +41753,94 @@ const PROBLEMS = [
       const cnt = document.getElementById('visibleCountLabel');
       if (cnt) cnt.textContent = `${totalShown} bài`;
 
-      // Level 1: Bind Grade accordion clicks -> show ONLY chapters (do NOT auto-open simulations)
+      // Helper: Keep clicked Grade/Chapter/Lesson/Sim button anchored at exact visual click position
+      const anchorMenuAtClicked = (clickedBtn, findNewBtnFn, ensureChildSpace = true) => {
+        const navRectBefore = nav.getBoundingClientRect();
+        const btnRectBefore = clickedBtn.getBoundingClientRect();
+        const relTopBefore = btnRectBefore.top - navRectBefore.top;
+        const savedWinY = window.scrollY;
+        const isScrollableNav = nav.scrollHeight > nav.clientHeight + 4;
+        return () => {
+          const newBtn = findNewBtnFn();
+          if (newBtn) {
+            if (isScrollableNav) {
+              const navRectAfter = nav.getBoundingClientRect();
+              const btnRectAfter = newBtn.getBoundingClientRect();
+              const relTopAfter = btnRectAfter.top - navRectAfter.top;
+              let nextScroll = nav.scrollTop + (relTopAfter - relTopBefore);
+              // Keep clicked button comfortably visible so newly opened items show right below it
+              const visibleHeight = nav.clientHeight;
+              const desiredMinBelow = ensureChildSpace ? Math.min(200, visibleHeight * 0.42) : 60;
+              const currentRelTop = btnRectAfter.top - navRectAfter.top - (nextScroll - nav.scrollTop);
+              if (currentRelTop < 8) {
+                nextScroll -= (8 - currentRelTop);
+              } else if (visibleHeight - (currentRelTop + btnRectAfter.height) < desiredMinBelow) {
+                nextScroll += (desiredMinBelow - (visibleHeight - (currentRelTop + btnRectAfter.height)));
+              }
+              nav.scrollTop = Math.max(0, nextScroll);
+            } else {
+              // Sidebar scrolls with outer window (mobile/tablet or expanded flow)
+              const deltaY = newBtn.getBoundingClientRect().top - btnRectBefore.top;
+              if (Math.abs(deltaY) > 2) {
+                window.scrollTo({ top: Math.max(0, savedWinY + deltaY), behavior: 'instant' });
+              }
+            }
+          }
+          if (isScrollableNav && window.innerWidth >= 1024 && Math.abs(window.scrollY - savedWinY) > 2) {
+            window.scrollTo({ top: savedWinY, behavior: 'instant' });
+          }
+        };
+      };
+
+      // Level 1: Bind Grade accordion clicks -> keep clicked Grade right under cursor
       nav.querySelectorAll('.grade-acc-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const g = parseInt(btn.getAttribute('data-grade-acc'), 10);
-          state.openGrade = (state.openGrade === g) ? null : g;
+          const opening = state.openGrade !== g;
+          const restorePos = anchorMenuAtClicked(btn, () => nav.querySelector(`.grade-acc-btn[data-grade-acc="${g}"]`), opening);
+          state.openGrade = opening ? g : null;
           state.openChapters = {};
           state.openLessons = {};
           SoundFX.pop();
           renderSelector();
+          restorePos();
         });
       });
 
-      // Level 2: Bind Chapter accordion clicks -> show ONLY lesson list (Bài X: Tên bài), close other chapters
+      // Level 2: Bind Chapter accordion clicks -> keep clicked Chapter right under cursor
       nav.querySelectorAll('.chapter-acc-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const k = btn.getAttribute('data-chkey');
           const wasOpen = !!state.openChapters[k];
+          const restorePos = anchorMenuAtClicked(btn, () => Array.from(nav.querySelectorAll('.chapter-acc-btn')).find(el => el.getAttribute('data-chkey') === k), !wasOpen);
           state.openChapters = wasOpen ? {} : { [k]: true };
           state.openLessons = {};
           SoundFX.pop();
           renderSelector();
+          restorePos();
         });
       });
 
-      // Level 3: Bind Lesson accordion clicks -> show simulations of that specific lesson only
+      // Level 3: Bind Lesson accordion clicks -> show simulations immediately right below clicked lesson
       nav.querySelectorAll('.lesson-group-acc-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const lk = btn.getAttribute('data-lkey');
           const wasOpen = !!state.openLessons[lk];
+          const restorePos = anchorMenuAtClicked(btn, () => Array.from(nav.querySelectorAll('.lesson-group-acc-btn')).find(el => el.getAttribute('data-lkey') === lk), !wasOpen);
           state.openLessons = wasOpen ? {} : { [lk]: true };
           SoundFX.pop();
           renderSelector();
+          restorePos();
         });
       });
 
-      // Level 4: Bind Simulation selection clicks
+      // Level 4: Bind Simulation selection clicks -> anchor clicked simulation without jumping
       nav.querySelectorAll('button[data-pid]').forEach(btn => {
         btn.addEventListener('click', () => {
           const pid = btn.getAttribute('data-pid');
           const wasWelcome = typeof enterSimulationMode === 'function' && enterSimulationMode();
           if (pid !== state.problemId || wasWelcome) {
+            const restorePos = anchorMenuAtClicked(btn, () => nav.querySelector(`button[data-pid="${pid}"]`), false);
             if (typeof stopAutoSteps === 'function') stopAutoSteps();
             AIVoice.stop();
             state.problemId = pid;
@@ -41004,16 +41852,16 @@ const PROBLEMS = [
             state.openLessons = { [`${chKey}::${lg.key}`]: true };
             initParams(prob);
             state.stepIndex = -1;
-            const savedNavScroll = nav.scrollTop;
             const savedWinY = window.scrollY;
             SoundFX.pop();
             renderAll();
-            nav.scrollTop = savedNavScroll;
+            restorePos();
+            const lockedNavScroll = nav.scrollTop;
             resetSim(true);
             setTimeout(() => {
               resizeCanvas();
               drawFrame();
-              nav.scrollTop = savedNavScroll;
+              nav.scrollTop = lockedNavScroll;
               if (window.innerWidth < 1024) {
                 document.getElementById('stageCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               } else if (Math.abs(window.scrollY - savedWinY) > 2) {
@@ -41116,8 +41964,9 @@ const PROBLEMS = [
       document.getElementById('mathModelBox').innerHTML = prob.modelHtml(state.params);
       document.getElementById('soundEffectBadge').textContent = prob.sfxLabel || '📐 Mô phỏng 3D';
       renderLatexInContainer(document.getElementById('overviewPanel'));
-      renderLatexInContainer(document.getElementById('problemTitle'));
-      renderLatexInContainer(document.getElementById('problemStatement'));
+      renderInlineMathInElement(document.getElementById('problemTitle'));
+      renderInlineMathInElement(document.getElementById('stageProblemBannerText'));
+      renderInlineMathInElement(document.getElementById('problemStatement'));
       const __spText = document.getElementById('stageProblemBannerText');
       const __spSrc = document.getElementById('stageProblemBannerSource');
       if (__spText) {
@@ -42934,7 +43783,8 @@ const PROBLEMS = [
       const mean = (p.ceo + p.count * p.staff) / n;
       const median = p.staff;
       const t = state.simTime || 0;
-      const grow = Math.min((t % 5.0) / 1.2, 1);
+      const cyc = (t % 6.0) / 1.15;
+      const grow = 0.15 + 0.85 * (1 - Math.pow(1 - Math.min(1, cyc), 3));
 
       setTelemetry([
         { label: 'Cỡ mẫu n', value: `${n} người`, color: 'text-slate-700' },
@@ -42943,50 +43793,91 @@ const PROBLEMS = [
         { label: 'Trung vị M_e', value: `${median.toFixed(1)} triệu`, color: 'text-emerald-700' }
       ]);
 
-      Studio3D.drawGridPaper(ctx, w, h, '#f8fafc');
-      const ox = 58, oy = h - 52, gw = w - 110, gh = h - 112;
-      const maxVal = Math.max(p.ceo * 1.15, 32);
+      // Warm corporate sky & subtle office skyline backdrop
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#f0f9ff');
+      bg.addColorStop(1, '#f8fafc');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle office building silhouette on left-top corner
+      ctx.save();
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.fillRect(16, h - 165, 38, 115);
+      ctx.fillRect(w - 58, h - 190, 44, 140);
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+      for (let r = 0; r < 5; r++) {
+        ctx.fillRect(23, h - 154 + r * 18, 8, 9);
+        ctx.fillRect(36, h - 154 + r * 18, 8, 9);
+      }
+      ctx.restore();
+
+      const ox = 56, oy = h - 54, gw = w - 104, gh = h - 122;
+      const maxVal = Math.max(p.ceo * 1.18, 32);
       const toY = (v) => oy - (v / maxVal) * gh;
 
-      drawArrow(ox - 8, oy, ox + gw + 14, oy, '#64748b', 2);
-      drawArrow(ox, oy + 8, ox, oy - gh - 14, '#64748b', 2);
+      // Clean grid lines
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+      for (let g = 1; g <= 4; g++) {
+        const yv = (maxVal * g) / 4;
+        const gy = toY(yv);
+        ctx.beginPath(); ctx.moveTo(ox, gy); ctx.lineTo(ox + gw, gy); ctx.stroke();
+        ctx.fillStyle = '#64748b'; ctx.font = '600 10.5px Inter, sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(`${Math.round(yv)} tr`, ox - 7, gy + 4);
+      }
 
-      const barW = Math.min(46, (gw - 24) / n - 8);
+      drawArrow(ox - 6, oy, ox + gw + 14, oy, '#475569', 2);
+      drawArrow(ox, oy + 6, ox, oy - gh - 14, '#475569', 2);
+
+      const barW = Math.min(44, (gw - 24) / n - 8);
       const gap = (gw - barW * n) / (n + 1);
 
       for (let i = 0; i < n; i++) {
         const isCeo = (i === n - 1);
-        const val = (isCeo ? p.ceo : p.staff) * grow;
+        const targetVal = isCeo ? p.ceo : p.staff;
+        const bob = 1 + 0.018 * Math.sin(t * 3 + i * 0.8);
+        const val = targetVal * grow * bob;
         const bx = ox + gap + i * (barW + gap);
         const by = toY(val);
-        const bh = oy - by;
-        const g = ctx.createLinearGradient(bx, by, bx, oy);
-        if (isCeo) { g.addColorStop(0, '#f97316'); g.addColorStop(1, '#ea580c'); }
-        else { g.addColorStop(0, '#38bdf8'); g.addColorStop(1, '#0284c7'); }
-        ctx.fillStyle = g;
-        _rr(ctx, bx, by, barW, Math.max(2, bh), [8, 8, 0, 0]); ctx.fill();
+        const bh = Math.max(2, oy - by);
+        const grad = ctx.createLinearGradient(bx, by, bx, oy);
+        if (isCeo) { grad.addColorStop(0, '#f97316'); grad.addColorStop(1, '#ea580c'); }
+        else { grad.addColorStop(0, '#38bdf8'); grad.addColorStop(1, '#0284c7'); }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(bx, by, barW, bh, [8, 8, 2, 2]);
+        else ctx.rect(bx, by, barW, bh);
+        ctx.fill();
 
-        ctx.fillStyle = isCeo ? '#c2410c' : '#334155';
-        ctx.font = '800 11px "Be Vietnam Pro", sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(isCeo ? 'GĐ' : `NV${i + 1}`, bx + barW / 2, oy + 16);
-        ctx.fillText(`${(isCeo ? p.ceo : p.staff)}`, bx + barW / 2, by - 6);
+        // Stacked golden coin icon floating above each bar
+        const coinY = by - 14 + Math.sin(t * 4 + i) * 2.5;
+        ctx.fillStyle = isCeo ? '#f59e0b' : '#facc15';
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(bx + barW / 2, coinY, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = isCeo ? '#c2410c' : '#0369a1';
+        ctx.font = '800 10.5px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`${targetVal}`, bx + barW / 2, coinY - 8);
+        ctx.fillStyle = '#334155'; ctx.font = '700 10px Inter, sans-serif';
+        ctx.fillText(isCeo ? 'Giám đốc' : `NV ${i + 1}`, bx + barW / 2, oy + 16);
       }
-      ctx.textAlign = 'left';
 
-      // Median line (green) & Mean line (red - pulled up by CEO!)
-      const yMed = toY(median), yMean = toY(mean);
-      ctx.strokeStyle = '#059669'; ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]);
-      ctx.beginPath(); ctx.moveTo(ox, yMed); ctx.lineTo(ox + gw, yMed); ctx.stroke();
+      // Animated dashed reference lines for Mean (x̄) and Median (M_e)
+      const yMean = toY(mean), yMed = toY(median);
+      ctx.save();
+      ctx.setLineDash([7, 5]); ctx.lineDashOffset = -t * 18;
       ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.moveTo(ox, yMean); ctx.lineTo(ox + gw, yMean); ctx.stroke();
-      ctx.setLineDash([]);
 
-      Studio3D.drawBadge(ctx, ox + 12, Math.max(54, yMean - 30), `Trung bình x̄ = ${mean.toFixed(1)} tr (bị kéo lên!)`, '#fff1f2', '#be123c', '#fda4af');
-      Studio3D.drawBadge(ctx, ox + 12, Math.min(oy - 28, yMed + 6), `Trung vị M_e = ${median.toFixed(1)} tr (đại diện tốt)`, '#ecfdf5', '#047857', '#6ee7b7');
-      Studio3D.drawBadge(ctx, 18, 14, `So sánh đại diện mẫu có giá trị ngoại lệ: M_e (${median} tr) ổn định hơn x̄ (${mean.toFixed(1)} tr)`, '#ffffff', '#0f172a', '#cbd5e1');
+      ctx.strokeStyle = '#059669'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(ox, yMed); ctx.lineTo(ox + gw, yMed); ctx.stroke();
+      ctx.restore();
+
+      Studio3D.drawBadge(ctx, ox + gw * 0.34, Math.max(54, yMean - 14), `Số trung bình x̄ = ${mean.toFixed(2)} tr (bị kéo lệch)`, '#fff1f2', '#be123c', '#f43f5e');
+      Studio3D.drawBadge(ctx, ox + gw * 0.66, Math.min(oy - 18, yMed + 16), `Trung vị M_e = ${median.toFixed(1)} tr (đại diện tốt)`, '#ecfdf5', '#047857', '#10b981');
+
+      Studio3D.drawBadge(ctx, w * 0.5, 22, `So sánh x̄ (${mean.toFixed(1)} tr) vs Trung vị M_e (${median.toFixed(1)} tr)`, '#ffffff', '#0f172a', '#cbd5e1');
     }
-
-    // --- EXISTING SIM 1: TOWER ---
     function drawTower(w, h) {
       const p = state.params;
       const simT = state.simTime || 0;
@@ -43454,8 +44345,8 @@ const PROBLEMS = [
       const curH = Math.max(0, p.h0 + p.v0 * t - 4.9 * t * t);
       const curV = p.v0 - 9.8 * t;
 
-      const scaleY = (groundY - 52) / Math.max(hMax * 1.12, 10);
-      const rocketX = 92;
+      const scaleY = (groundY - 82) / Math.max(hMax * 1.12, 10);
+      const rocketX = Math.max(64, Math.min(104, w * 0.15));
       const rocketY = groundY - curH * scaleY;
 
       if (!isMath) {
@@ -43479,8 +44370,8 @@ const PROBLEMS = [
         const vLen = curV * 2.1;
         if (Math.abs(vLen) > 4) drawArrow(rocketX + 24, rocketY, rocketX + 24, rocketY - vLen, curV >= 0 ? '#10b981' : '#ef4444', 3);
 
-        const gx0 = 186, gw = w - gx0 - 30;
-        drawAxes(gx0, groundY, gw + 10, groundY - 40, 't (s)', 'h (m)');
+        const gx0 = Math.max(150, Math.min(196, w * 0.29)), gw = w - gx0 - 34;
+        drawAxes(gx0, groundY, gw + 10, groundY - 58, 't (s)', 'h (m)');
         ctx.save();
         ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 10;
         ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 3;
@@ -43496,8 +44387,15 @@ const PROBLEMS = [
         ctx.restore();
 
         const pkx = gx0 + (tPeak / tLand) * gw, pky = groundY - hMax * scaleY;
-        CinemaFX.drawLockOn(pkx, pky, 14, '#f59e0b', '');
-        Studio3D.drawBadge(ctx, pkx, Math.max(22, pky - 22), `🚀 h_max = ${hMax.toFixed(2)} m (t = ${tPeak.toFixed(2)}s)`, '#78350f', '#fef08a', '#f59e0b');
+        CinemaFX.drawLockOn(pkx, pky, 12, '#f59e0b', '');
+        // Place sleek h_max badge cleanly above peak with dashed leader line, never obscuring h(m) axis
+        const badgeY = Math.max(38, pky - 28);
+        const badgeX = Math.min(w - 108, Math.max(gx0 + 96, pkx + 18));
+        ctx.save();
+        ctx.strokeStyle = 'rgba(245,158,11,0.75)'; ctx.lineWidth = 1.3; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(pkx, pky - 10); ctx.lineTo(badgeX, badgeY + 10); ctx.stroke();
+        ctx.restore();
+        Studio3D.drawBadge(ctx, badgeX, badgeY, `h_max = ${hMax.toFixed(2)} m (t = ${tPeak.toFixed(2)}s)`, '#78350f', '#fef08a', '#f59e0b');
       }
 
       setTelemetry([
@@ -43691,21 +44589,58 @@ const PROBLEMS = [
 
       Studio3D.drawGridPaper(ctx, w, h, '#f0fdf4');
 
-      // LEFT: Top-down Garden Blueprint against 3D Brick Wall
-      const wx = 26, wy = 66, wallW = Math.min(240, w * 0.36);
+      // LEFT: Rich Animated Vegetable Garden against Textured Brick Wall
+      const wx = 22, wy = 64, wallW = Math.min(246, w * 0.37);
+      // Textured brick wall
       ctx.fillStyle = '#b45309';
-      ctx.fillRect(wx, wy, wallW, 14);
-      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.strokeRect(wx, wy, wallW, 14);
+      ctx.fillRect(wx, wy, wallW, 16);
+      ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 1;
+      for (let bx = wx + 16; bx < wx + wallW; bx += 22) {
+        ctx.beginPath(); ctx.moveTo(bx, wy); ctx.lineTo(bx, wy + 8); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx - 10, wy + 8); ctx.lineTo(bx - 10, wy + 16); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(wx, wy + 8); ctx.lineTo(wx + wallW, wy + 8); ctx.stroke();
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.6; ctx.strokeRect(wx, wy, wallW, 16);
+      ctx.fillStyle = '#78350f'; ctx.font = '800 9.5px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🧱 TƯỜNG RÀO CÓ SẴN', wx + wallW / 2, wy - 5);
 
-      const gScale = Math.min((wallW - 20) / p.L, (h - 160) / xMaxDom);
-      const gwPx = Math.max(24, curW * gScale);
-      const ghPx = Math.max(20, curX * gScale);
-      const gx = wx + (wallW - gwPx) / 2, gy = wy + 14;
+      const gScale = Math.min((wallW - 20) / p.L, (h - 164) / xMaxDom);
+      const gwPx = Math.max(28, curW * gScale);
+      const ghPx = Math.max(24, curX * gScale);
+      const gx = wx + (wallW - gwPx) / 2, gy = wy + 16;
 
       const gGrad = ctx.createLinearGradient(gx, gy, gx, gy + ghPx);
       gGrad.addColorStop(0, '#86efac'); gGrad.addColorStop(1, '#4ade80');
       ctx.fillStyle = gGrad;
       ctx.fillRect(gx, gy, gwPx, ghPx);
+      // Swaying lush vegetable rows + wooden fence posts on 3 sides
+      ctx.save();
+      ctx.beginPath(); ctx.rect(gx + 2, gy + 2, Math.max(4, gwPx - 4), Math.max(4, ghPx - 4)); ctx.clip();
+      const rows = Math.max(2, Math.min(5, Math.floor(ghPx / 18)));
+      const cols = Math.max(3, Math.min(7, Math.floor(gwPx / 20)));
+      for (let r = 0; r < rows; r++) {
+        const ry = gy + 10 + r * ((ghPx - 20) / Math.max(1, rows - 1));
+        ctx.fillStyle = 'rgba(120, 53, 15, 0.22)';
+        ctx.fillRect(gx + 6, ry - 4, gwPx - 12, 8);
+        for (let c = 0; c < cols; c++) {
+          const cx = gx + 12 + c * ((gwPx - 24) / Math.max(1, cols - 1)) + Math.sin(t * 3.2 + r + c) * 2.2;
+          ctx.fillStyle = ok ? '#22c55e' : '#84cc16';
+          ctx.beginPath(); ctx.arc(cx, ry, 5.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#bbf7d0';
+          ctx.beginPath(); ctx.arc(cx - 1.5, ry - 1.5, 2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+      // Wooden fence posts along left, bottom, right
+      ctx.fillStyle = '#92400e';
+      for (let k = 0; k <= 3; k++) {
+        const py = gy + (ghPx * k) / 3;
+        ctx.fillRect(gx - 3, py - 3, 6, 6);
+        ctx.fillRect(gx + gwPx - 3, py - 3, 6, 6);
+      }
+      for (let k = 1; k < 4; k++) {
+        ctx.fillRect(gx + (gwPx * k) / 4 - 3, gy + ghPx - 3, 6, 6);
+      }
       ctx.strokeStyle = '#047857'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + ghPx); ctx.lineTo(gx + gwPx, gy + ghPx); ctx.lineTo(gx + gwPx, gy); ctx.stroke();
 
@@ -45056,7 +45991,8 @@ const PROBLEMS = [
       const yT = toY(p.target);
       ctx.save(); ctx.setLineDash([7, 5]); ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(padL, yT); ctx.lineTo(w - padR, yT); ctx.stroke(); ctx.restore();
-      Studio3D.drawBadge(ctx, w - padR - 84, yT - 16, `≥ ${p.target}tr (${nMin} năm)`, '#4c0519', '#fecdd3', '#f43f5e');
+      const __txBadgeX = (nExact > 0 && nExact <= maxY && toX(nExact) > w * 0.54) ? (padL + 86) : (w - padR - 84);
+      Studio3D.drawBadge(ctx, __txBadgeX, yT - 18, `≥ ${p.target}tr (${nMin} năm)`, '#4c0519', '#fecdd3', '#f43f5e');
 
       if (state.viewMode !== 'real') {
         ctx.save();
@@ -45929,7 +46865,7 @@ const PROBLEMS = [
         }
 
         Studio3D.drawBadge(ctx, splitX * 0.5, 24, 'HỘP KHÔNG NẮP 3D — KÉO XOAY / TRẢI PHẲNG', '#14532d', '#ffffff');
-        Studio3D.drawBadge(ctx, splitX * 0.5, 56, isOpt ? `★ THỂ TÍCH CỰC ĐẠI Vmax = ${vMax.toFixed(1)} cm³` : `Thể tích hiện tại V = ${curV.toFixed(1)} cm³`, isOpt ? '#15803d' : '#1e293b', '#ffffff');
+        Studio3D.drawBadge(ctx, splitX * 0.5, 54, isOpt ? `★ CỰC ĐẠI V_max = ${vMax.toFixed(1)} cm³` : `Thể tích V = ${curV.toFixed(1)} cm³`, isOpt ? '#15803d' : '#1e293b', '#ffffff');
       }
 
       // Right: Live V(x) = x(a - 2x)^2 optimization curve
@@ -54272,7 +55208,9 @@ const PROBLEMS = [
     function drawShoe10(w, h) {
       const p = state.params;
       const sizes = [37, 38, 39, 40, 41, 42];
-      const freq = [8, 15, p.s39, p.s40, p.s41, 6];
+      const __st = state.simTime || 0;
+      const __sg = 0.25 + 0.75 * (1 - Math.pow(1 - Math.min(1, (__st % 6) / 1.1), 3));
+      const freq = [8, 15, p.s39, p.s40, p.s41, 6].map(v => Math.round(v * __sg));
       const maxF = Math.max(...freq), modeIdx = freq.indexOf(maxF);
       const total = freq.reduce((a, b) => a + b, 0);
 
@@ -57661,6 +58599,886 @@ const PROBLEMS = [
       ]);
     }
 
+    
+    // === WAVE 3: TOÁN 10 COMPLETE LIVING MOTION & REAL-WORLD VIGNETTE ENGINE ===
+    
+    // === WAVE 4: TOÁN 11 COMPLETE LIVING MOTION & REAL-WORLD VIGNETTE ENGINE ===
+    
+    // === WAVE 5: TOÁN 12 COMPLETE LIVING MOTION & REAL-WORLD VIGNETTE ENGINE ===
+    
+    // === WAVE 6: VIVID LARGE SCENE & MOTION BOOSTER FOR ALL REMAINING STATIC SIMS ===
+    function drawWave6VividBooster(c, w, h, prob, t) {
+      if (!prob) return;
+      const pid = prob.id || '';
+      c.save();
+
+      // 1) Sân bóng chày 27.4m (t10_c3_on_bt319): animated flying baseball with trail + stadium spotlights
+      if (pid === 't10_c3_on_bt319') {
+        const u = (t * 0.48) % 1;
+        const bx = w * (0.28 + u * 0.44);
+        const by = h * (0.72 - u * 0.44) - Math.sin(u * Math.PI) * 34;
+        c.strokeStyle = 'rgba(250, 204, 21, 0.55)'; c.lineWidth = 3; c.setLineDash([5, 5]);
+        c.beginPath(); c.moveTo(w * 0.28, h * 0.72); c.quadraticCurveTo(w * 0.50, h * 0.36, w * 0.72, h * 0.28); c.stroke();
+        c.setLineDash([]);
+        c.fillStyle = '#ffffff'; c.strokeStyle = '#dc2626'; c.lineWidth = 2;
+        c.beginPath(); c.arc(bx, by, 8, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.font = '18px sans-serif'; c.textAlign = 'center'; c.fillText('⚾', bx, by + 6);
+      }
+
+      // 2) Chuyến bay (flight10): animated jet airplane gliding along flight path + drifting clouds
+      else if (pid === 'flight10') {
+        for (let i = 0; i < 3; i++) {
+          const clx = ((w * (0.15 + i * 0.34) + t * (14 + i * 4)) % (w + 100)) - 50;
+          const cly = h * (0.16 + (i % 2) * 0.14);
+          c.fillStyle = 'rgba(255,255,255,0.68)';
+          c.beginPath(); c.arc(clx, cly, 15, 0, Math.PI * 2); c.arc(clx + 16, cly - 4, 18, 0, Math.PI * 2); c.arc(clx + 32, cly, 14, 0, Math.PI * 2); c.fill();
+        }
+        const u = (t * 0.24) % 1;
+        const px = w * (0.14 + u * 0.72), py = h * (0.64 - u * 0.38);
+        c.strokeStyle = 'rgba(255,255,255,0.65)'; c.lineWidth = 4;
+        c.beginPath(); c.moveTo(w * 0.14, h * 0.64); c.lineTo(px, py); c.stroke();
+        c.font = '26px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText('✈️', px, py);
+      }
+
+      // 3) Mưa & Lượng mưa (rain12): falling animated rain streaks + ground splash ripples
+      else if (pid === 'rain12') {
+        c.strokeStyle = 'rgba(56, 189, 248, 0.58)'; c.lineWidth = 2;
+        for (let r = 0; r < 18; r++) {
+          const rx = ((r * 67 + t * 40) % w);
+          const ry = ((t * 240 + r * 53) % (h * 0.85));
+          c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx - 5, ry + 16); c.stroke();
+        }
+        const rip = (t * 1.8) % 1;
+        c.strokeStyle = `rgba(14,165,233,${(0.7*(1-rip)).toFixed(2)})`; c.lineWidth = 1.8;
+        c.beginPath(); c.ellipse(w * 0.25, h * 0.86, 6 + rip * 20, 2 + rip * 6, 0, 0, Math.PI * 2); c.stroke();
+        c.beginPath(); c.ellipse(w * 0.72, h * 0.88, 6 + ((rip + 0.5) % 1) * 20, 2 + ((rip + 0.5) % 1) * 6, 0, 0, Math.PI * 2); c.stroke();
+      }
+
+      // 4) Pin điện thoại (battery12): large animated charging energy wave + glowing lightning
+      else if (pid === 'battery12') {
+        const bx = w - 82, by = 22, bw = 58, bh = 28;
+        const charge = 0.25 + 0.70 * (0.5 + 0.5 * Math.sin(t * 2.2));
+        c.fillStyle = 'rgba(15,23,42,0.86)'; c.strokeStyle = '#38bdf8'; c.lineWidth = 2;
+        c.beginPath(); c.roundRect(bx, by, bw, bh, 6); c.fill(); c.stroke();
+        c.fillStyle = '#38bdf8'; c.fillRect(bx + bw, by + 8, 5, 12);
+        c.fillStyle = charge > 0.5 ? '#22c55e' : '#f59e0b';
+        c.beginPath(); c.roundRect(bx + 4, by + 4, (bw - 8) * charge, bh - 8, 3); c.fill();
+        c.font = '15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText('⚡', bx + bw / 2, by + bh / 2 + 1);
+      }
+
+      // 5) Phòng khám (clinic12): live scrolling green ECG heartbeat pulse monitor badge
+      else if (pid === 'clinic12') {
+        const mx = w - 132, my = 18, mw = 114, mh = 36;
+        c.fillStyle = 'rgba(15,23,42,0.88)'; c.strokeStyle = '#10b981'; c.lineWidth = 1.6;
+        c.beginPath(); c.roundRect(mx, my, mw, mh, 9); c.fill(); c.stroke();
+        c.strokeStyle = '#34d399'; c.lineWidth = 2;
+        c.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const px = mx + 8 + (i / 40) * (mw - 16);
+          const ph = ((i / 40) - (t * 0.8) % 1 + 1) % 1;
+          let py = my + mh * 0.55;
+          if (ph > 0.42 && ph < 0.48) py -= 11;
+          else if (ph >= 0.48 && ph < 0.53) py += 8;
+          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.stroke();
+      }
+
+      // 6) Bóng rổ (basket11): animated basketball shooting along parabolic arc into hoop
+      else if (pid === 'basket11') {
+        const u = (t * 0.52) % 1;
+        const bx = w * (0.20 + u * 0.56);
+        const by = h * (0.68 - 4 * u * (1 - u) * 0.44 - u * 0.14);
+        c.font = '24px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText('🏀', bx, by);
+      }
+
+      // 7) Lều trại (tent11) & Dã ngoại (picnic12): swaying flags, floating balloons & drifting clouds
+      else if (pid === 'tent11' || pid === 'picnic12') {
+        for (let i = 0; i < 3; i++) {
+          const bx = w * (0.14 + i * 0.34) + Math.sin(t * 2 + i) * 8;
+          const by = h * (0.22 + (i % 2) * 0.08) + Math.cos(t * 2.4 + i) * 6;
+          c.font = '22px sans-serif'; c.textAlign = 'center';
+          c.fillText(pid === 'tent11' ? (i === 1 ? '🔥' : '🌲') : ['🎈', '☀️', '🦋'][i], bx, by);
+        }
+      }
+
+      // 8) Kim tự tháp (pyramid11) & Cổng vòm (archway10) & Giàn giáo (scaff11): golden shimmering sunrays & moving sparkle
+      else if (['pyramid11', 'archway10', 'scaff11', 'land10', 'road_angle10'].includes(pid)) {
+        const sx = w * 0.86, sy = h * 0.14;
+        const g = c.createRadialGradient(sx, sy, 4, sx, sy, 48 + Math.sin(t * 3) * 8);
+        g.addColorStop(0, 'rgba(253, 224, 71, 0.72)'); g.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        c.fillStyle = g; c.beginPath(); c.arc(sx, sy, 56, 0, Math.PI * 2); c.fill();
+        if (pid === 'archway10' || pid === 'road_angle10') {
+          const cx = ((t * 70) % (w + 60)) - 30;
+          c.font = '22px sans-serif'; c.textAlign = 'center';
+          c.fillText('🚗', cx, h * 0.84);
+        }
+      }
+
+      // 9) Khách sạn (hotel12), Lợi nhuận (profit11, profit_quad10), Trả góp (tragop11_27): rising sparkling gold coins
+      else if (['hotel12', 'profit11', 'profit_quad10', 'tragop11_27'].includes(pid)) {
+        for (let k = 0; k < 4; k++) {
+          const cp = (t * 0.45 + k * 0.25) % 1;
+          const cx = w * (0.14 + k * 0.22) + Math.sin(t * 3 + k) * 6;
+          const cy = h * 0.82 - cp * h * 0.42;
+          c.globalAlpha = Math.sin(cp * Math.PI);
+          c.font = '20px sans-serif'; c.textAlign = 'center';
+          c.fillText(k % 2 === 0 ? '🪙' : '💰', cx, cy);
+        }
+        c.globalAlpha = 1;
+      }
+
+      // 10) Bayes 3 phân xưởng (bayes3_12): animated quality-inspection conveyor packages + laser scanner
+      else if (pid === 'bayes3_12') {
+        const yBelt = h - 28;
+        c.fillStyle = 'rgba(30,41,59,0.75)';
+        c.beginPath(); c.roundRect(24, yBelt, w - 48, 12, 6); c.fill();
+        for (let i = 0; i < 5; i++) {
+          const bx = 34 + (((t * 58 + i * ((w - 80) / 5)) % (w - 80)));
+          c.font = '18px sans-serif'; c.textAlign = 'center';
+          c.fillText(i === 2 ? '⚠️' : '📦', bx, yBelt - 6);
+        }
+      }
+
+      // 11) Đèn trần (phonghoc12_223, den_tran12_242), Ba dây (ba_day12_29), Rubik (rubik12_28): rich volumetric light & dust motes
+      else if (['phonghoc12_223', 'den_tran12_242', 'ba_day12_29', 'rubik12_28'].includes(pid)) {
+        for (let m = 0; m < 8; m++) {
+          const mx = w * (0.24 + ((m * 19) % 52) / 100) + Math.sin(t * 1.8 + m) * 10;
+          const my = h * (0.26 + ((m * 23) % 48) / 100) + Math.cos(t * 1.5 + m) * 8;
+          const al = 0.25 + 0.55 * Math.abs(Math.sin(t * 2.5 + m));
+          c.fillStyle = `rgba(250, 204, 21, ${al.toFixed(2)})`;
+          c.beginPath(); c.arc(mx, my, 3.2, 0, Math.PI * 2); c.fill();
+        }
+      }
+
+      // 12) Thống kê & Hàm số standalone còn lại (height10/11, score11, round10, outlier10, group_freq11, mode11, compare_cls11, interview11, asymp12, graph12)
+      else if (['height10', 'score11', 'height11', 'round10', 'outlier10', 'group_freq11', 'mode11', 'compare_cls11', 'interview11', 'asymp12', 'graph12'].includes(pid)) {
+        const u = (t * 0.28) % 1;
+        const px = w * (0.12 + u * 0.76);
+        const py = h * (0.52 - Math.sin(u * Math.PI * 2) * 0.16);
+        c.fillStyle = 'rgba(14, 165, 233, 0.24)';
+        c.beginPath(); c.arc(px, py, 12 + 3 * Math.sin(t * 6), 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#0284c7'; c.strokeStyle = '#ffffff'; c.lineWidth = 2;
+        c.beginPath(); c.arc(px, py, 5, 0, Math.PI * 2); c.fill(); c.stroke();
+      }
+
+      c.restore();
+    }
+
+    function drawToan12LiveLayer(c, w, h, prob, t) {
+      if (!prob || prob.grade !== 12) return;
+      const pid = prob.id || '';
+      const ch = prob.chapter || '';
+      c.save();
+
+      const drawCornerBadge = (emoji, borderCol) => {
+        const vx = w - 34, vy = 32 + Math.sin(t * 3.2) * 2.8;
+        c.fillStyle = 'rgba(255,255,255,0.92)';
+        c.strokeStyle = borderCol || '#93c5fd';
+        c.lineWidth = 1.5;
+        c.beginPath(); c.arc(vx, vy, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.font = '15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(emoji, vx, vy + 1);
+      };
+
+      // CHƯƠNG I — Ứng dụng đạo hàm khảo sát & tối ưu hàm số (39 bài)
+      if (ch === 'Chương I') {
+        const wave2SplitIds = new Set([
+          'pop12_15', 'logistic12_19', 'virus12_vd', 'radio12_b3', 'garden12_120',
+          'avgcost12_b4', 'chlorine12_vd', 'koh12_124', 'resistor12_125', 'yeast12_vd2',
+          'marginal12_vd3', 'emission12_vd4', 'bp12_lt1', 'blender12_vd7', 'tv12_vd',
+          'particle12_126', 'apt12_128', 'demand12_129', 'popexp12_145'
+        ]);
+        if (pid === 'boat12_lt2') {
+          // Shimmering river water ripples + gliding boat pulse
+          c.strokeStyle = 'rgba(14, 165, 233, 0.36)'; c.lineWidth = 1.8;
+          for (let row = 0; row < 3; row++) {
+            const ry = h * (0.44 + row * 0.14);
+            c.beginPath();
+            for (let i = 0; i <= 26; i++) {
+              const wx = w * 0.10 + (i / 26) * w * 0.80;
+              const wy = ry + Math.sin(i * 0.8 - t * 4.2 + row) * 2.5;
+              if (i === 0) c.moveTo(wx, wy); else c.lineTo(wx, wy);
+            }
+            c.stroke();
+          }
+          const u = (t * 0.28) % 1;
+          const bx = w * (0.18 + u * 0.42), by = h * (0.34 + u * 0.34);
+          c.fillStyle = 'rgba(245, 158, 11, 0.26)';
+          c.beginPath(); c.arc(bx, by, 10 + 2.5 * Math.sin(t * 6), 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#f59e0b'; c.strokeStyle = '#fff'; c.lineWidth = 1.6;
+          c.beginPath(); c.arc(bx, by, 4.5, 0, Math.PI * 2); c.fill(); c.stroke();
+          drawCornerBadge('🚣', '#38bdf8');
+        } else if (pid === 'lens12_144') {
+          // Animated optical light photons converging through convex lens
+          for (let ray = -1; ray <= 1; ray++) {
+            const u = (t * 0.50 + (ray + 1) * 0.18) % 1;
+            const lx = w * 0.50, ly = h * 0.52 + ray * 26;
+            const fx = w * 0.78, fy = h * 0.52;
+            const px = u < 0.5 ? w * 0.14 + (u * 2) * (lx - w * 0.14) : lx + ((u - 0.5) * 2) * (fx - lx);
+            const py = u < 0.5 ? ly : ly + ((u - 0.5) * 2) * (fy - ly);
+            c.fillStyle = 'rgba(250, 204, 21, 0.32)';
+            c.beginPath(); c.arc(px, py, 8.5, 0, Math.PI * 2); c.fill();
+            c.fillStyle = '#eab308';
+            c.beginPath(); c.arc(px, py, 3.6, 0, Math.PI * 2); c.fill();
+          }
+          drawCornerBadge('🔍', '#fbbf24');
+        } else if (pid === 'motion12_b1') {
+          const u = (t * 0.34) % 1;
+          const px = w * (0.14 + u * 0.72);
+          const py = h * (0.62 - Math.sin(u * Math.PI * 1.5) * 0.24);
+          c.fillStyle = 'rgba(239, 68, 68, 0.24)';
+          c.beginPath(); c.arc(px, py, 11 + 3 * Math.sin(t * 6), 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#ef4444'; c.strokeStyle = '#fff'; c.lineWidth = 1.6;
+          c.beginPath(); c.arc(px, py, 4.8, 0, Math.PI * 2); c.fill(); c.stroke();
+          drawCornerBadge('🚀', '#fca5a5');
+        } else if (!wave2SplitIds.has(pid)) {
+          // Live tangent-slope bead + optimization glow for remaining Ch I sims
+          const u = (t * 0.26) % 1;
+          const px = w * (0.16 + u * 0.68);
+          const py = h * (0.60 - Math.sin(u * Math.PI) * 0.26);
+          const slope = -Math.cos(u * Math.PI) * 0.55;
+          c.strokeStyle = 'rgba(249, 115, 22, 0.75)'; c.lineWidth = 2;
+          c.beginPath(); c.moveTo(px - 20, py - slope * 20); c.lineTo(px + 20, py + slope * 20); c.stroke();
+          c.fillStyle = '#ea580c'; c.strokeStyle = '#fff'; c.lineWidth = 1.6;
+          c.beginPath(); c.arc(px, py, 4.5, 0, Math.PI * 2); c.fill(); c.stroke();
+          const c1Icon = {
+            rect12_113: '📐', box12_114: '📦', cylcost12_115: '🥫',
+            hotel12: '🏨', asymp12: '🧭', graph12: '📈'
+          };
+          drawCornerBadge(c1Icon[pid] || '📈', '#fdba74');
+        }
+      }
+
+      // CHƯƠNG II — Vectơ và hệ trục tọa độ Oxyz (17 bài)
+      else if (ch === 'Chương II' && pid !== 'duongbang12_vd2') {
+        if (pid === 'radar_tau12_224') {
+          // Rotating 30 km radar sweep sector + pulsing sea target blip
+          const cx = w * 0.50, cy = h * 0.54, R = Math.min(w, h) * 0.30;
+          const ang = (t * 1.45) % (Math.PI * 2);
+          c.fillStyle = 'rgba(16, 185, 129, 0.16)';
+          c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R, ang - 0.55, ang); c.closePath(); c.fill();
+          c.strokeStyle = 'rgba(16, 185, 129, 0.72)'; c.lineWidth = 2;
+          c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R); c.stroke();
+          // Pulsing ship blip
+          const bx = cx + R * 0.52, by = cy - R * 0.34;
+          const pr = 5 + 5 * ((t * 1.6) % 1);
+          c.strokeStyle = `rgba(239, 68, 68, ${(1 - ((t * 1.6) % 1)).toFixed(2)})`; c.lineWidth = 1.8;
+          c.beginPath(); c.arc(bx, by, pr, 0, Math.PI * 2); c.stroke();
+          drawCornerBadge('📡', '#34d399');
+        } else if (pid === 'phonghoc12_223' || pid === 'den_tran12_242') {
+          // Warm pulsing ceiling lamp glow
+          const lx = w * 0.50, ly = h * 0.30;
+          const pulse = 0.20 + 0.10 * Math.sin(t * 3.5);
+          const g = c.createRadialGradient(lx, ly, 4, lx, ly, Math.min(w, h) * 0.32);
+          g.addColorStop(0, `rgba(250, 204, 21, ${(pulse + 0.18).toFixed(2)})`);
+          g.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          c.fillStyle = g;
+          c.beginPath(); c.arc(lx, ly, Math.min(w, h) * 0.32, 0, Math.PI * 2); c.fill();
+          drawCornerBadge('💡', '#fbbf24');
+        } else if (pid === 'coord12') {
+          // Pulsing dual 3D laser beam photons
+          const u = (t * 0.55) % 1;
+          const px1 = w * (0.22 + u * 0.54), py1 = h * (0.70 - u * 0.36);
+          const px2 = w * (0.22 + u * 0.50), py2 = h * (0.70 - u * 0.14);
+          c.fillStyle = '#06b6d4'; c.beginPath(); c.arc(px1, py1, 4.2, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#ec4899'; c.beginPath(); c.arc(px2, py2, 4.2, 0, Math.PI * 2); c.fill();
+          drawCornerBadge('🔦', '#67e8f9');
+        } else {
+          // Spatial Oxyz light sweep + rotating 3D compass badge
+          const sweepX = w * (-0.08 + ((t * 0.22) % 1) * 1.16);
+          const beam = c.createLinearGradient(sweepX - 36, 0, sweepX + 36, 0);
+          beam.addColorStop(0, 'rgba(59, 130, 246, 0)');
+          beam.addColorStop(0.5, 'rgba(59, 130, 246, 0.12)');
+          beam.addColorStop(1, 'rgba(59, 130, 246, 0)');
+          c.fillStyle = beam; c.fillRect(sweepX - 36, h * 0.10, 72, h * 0.80);
+          const bx = w - 34, by = 32;
+          c.save(); c.translate(bx, by);
+          c.fillStyle = 'rgba(255,255,255,0.90)'; c.strokeStyle = '#93c5fd'; c.lineWidth = 1.5;
+          c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.rotate(t * 0.95);
+          c.strokeStyle = '#2563eb'; c.lineWidth = 1.6;
+          c.beginPath(); c.moveTo(0, 0); c.lineTo(10, 0); c.moveTo(0, 0); c.lineTo(0, -10); c.moveTo(0, 0); c.lineTo(-7, 7); c.stroke();
+          c.restore();
+        }
+      }
+
+      // CHƯƠNG III — Các số đặc trưng đo mức độ phân tán mẫu ghép nhóm (24 bài)
+      else if (ch === 'Chương III') {
+        const cyc = (t * 0.26) % 1;
+        const scanX = w * (0.10 + cyc * 0.80);
+        const beam = c.createLinearGradient(scanX - 28, 0, scanX + 28, 0);
+        beam.addColorStop(0, 'rgba(14, 165, 233, 0)');
+        beam.addColorStop(0.5, 'rgba(14, 165, 233, 0.15)');
+        beam.addColorStop(1, 'rgba(14, 165, 233, 0)');
+        c.fillStyle = beam;
+        c.fillRect(scanX - 28, h * 0.14, 56, h * 0.70);
+
+        const c3Icons = {
+          ktra12_lt1: '📝', damthoai12_lt2: '📞', thevang12_31: '🟨', thunhap12_32: '💼',
+          chieucao12_33: '📏', doam12_vd: '💧', chay100m12_lt1: '🏃', ximang12_34: '🏗️',
+          linhkien12_35: '🔌', tebao12_36: '🔬', vdv100m12_37: '🏅', tuoithoho12_39: '🐯',
+          pindienthoai12_314: '🔋', dautu12_315: '📈', nhaycao12_316: '🤸', vonke12_317: '⚡',
+          clinic12: '🏥', rain12: '🌧️', battery12: '🔋'
+        };
+        drawCornerBadge(c3Icons[pid] || '📊', '#7dd3fc');
+      }
+
+      // CHƯƠNG IV — Nguyên hàm & Tích phân (26 bài)
+      else if (ch === 'Chương IV') {
+        // Animated Riemann integral area-sweeping scan beam
+        const u = (t * 0.28) % 1;
+        const sweepX = w * (0.14 + u * 0.70);
+        const beam = c.createLinearGradient(sweepX - 30, 0, sweepX + 10, 0);
+        beam.addColorStop(0, 'rgba(79, 70, 229, 0)');
+        beam.addColorStop(0.75, 'rgba(79, 70, 229, 0.16)');
+        beam.addColorStop(1, 'rgba(14, 165, 233, 0.32)');
+        c.fillStyle = beam;
+        c.fillRect(sweepX - 30, h * 0.18, 40, h * 0.64);
+        c.strokeStyle = 'rgba(14, 165, 233, 0.55)'; c.lineWidth = 1.6;
+        c.beginPath(); c.moveTo(sweepX + 8, h * 0.20); c.lineTo(sweepX + 8, h * 0.80); c.stroke();
+
+        if (pid === 't12_c4_on_bt435') {
+          // Spinning pottery wheel indicator rings
+          const cx = w * 0.50, cy = h * 0.76;
+          c.strokeStyle = 'rgba(217, 119, 6, 0.45)'; c.lineWidth = 2;
+          c.beginPath(); c.ellipse(cx, cy, 46, 12, 0, t * 2.5, t * 2.5 + Math.PI * 1.4); c.stroke();
+        } else if (pid === 't12_c4_on_bt431') {
+          // Salmon swimming upstream + current lines
+          const fx = w * (0.82 - ((t * 0.24) % 1) * 0.64);
+          const fy = h * 0.58 + Math.sin(t * 7) * 5;
+          c.font = '18px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText('🐟', fx, fy);
+        } else if (pid === 't12_c4_b12_bt413') {
+          // Poiseuille arterial bloodstream RBC particles (faster at center!)
+          for (let i = 0; i < 7; i++) {
+            const lane = (i % 5) - 2; // -2..2
+            const speed = 1 - 0.18 * lane * lane;
+            const rx = w * 0.14 + (((t * 110 * speed + i * 73) % (w * 0.72)));
+            const ry = h * 0.52 + lane * 14;
+            c.fillStyle = 'rgba(220, 38, 38, 0.78)';
+            c.beginPath(); c.ellipse(rx, ry, 5.5, 3.2, 0, 0, Math.PI * 2); c.fill();
+          }
+        } else if (pid === 't12_c4_b11_bt47') {
+          const bu = (t * 0.36) % 1;
+          const bx = w * (0.20 + bu * 0.60);
+          const by = h * (0.76 - 4 * bu * (1 - bu) * 0.52);
+          c.fillStyle = '#ef4444'; c.strokeStyle = '#fff'; c.lineWidth = 1.6;
+          c.beginPath(); c.arc(bx, by, 4.8, 0, Math.PI * 2); c.fill(); c.stroke();
+        }
+
+        const c4Icons = {
+          t12_c4_b11_vd: '💻', t12_c4_b11_bt47: '🎯', t12_c4_b12_vd2: '🌡️',
+          t12_c4_b12_bt411: '🚗', t12_c4_b12_bt412: '💹', t12_c4_b12_bt413: '🩸',
+          t12_c4_b13_vd1: '⚖️', t12_c4_b13_bt416: '📊', t12_c4_on_bt431: '🐟',
+          t12_c4_on_bt435: '🏺'
+        };
+        drawCornerBadge(c4Icons[pid] || '∫', '#a5b4fc');
+      }
+
+      // CHƯƠNG V — Phương trình mặt phẳng, đường thẳng, mặt cầu Oxyz (32 bài)
+      else if (ch === 'Chương V') {
+        if (pid === 't12_c5_b15_bt518') {
+          // Glowing 3D projectile moving along line trajectory
+          const u = (t * 0.45) % 1;
+          const px = w * (0.16 + u * 0.68), py = h * (0.72 - u * 0.44);
+          c.fillStyle = 'rgba(239, 68, 68, 0.28)';
+          c.beginPath(); c.arc(px, py, 10, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#ef4444'; c.strokeStyle = '#fff'; c.lineWidth = 1.6;
+          c.beginPath(); c.arc(px, py, 4.4, 0, Math.PI * 2); c.fill(); c.stroke();
+          drawCornerBadge('🎯', '#fca5a5');
+        } else if (pid === 't12_c5_on_bt552') {
+          // Shimmering ocean horizon waves
+          c.strokeStyle = 'rgba(14, 165, 233, 0.45)'; c.lineWidth = 2;
+          for (let r = 0; r < 2; r++) {
+            const ry = h * (0.68 + r * 0.08);
+            c.beginPath();
+            for (let i = 0; i <= 28; i++) {
+              const wx = w * 0.10 + (i / 28) * w * 0.80;
+              const wy = ry + Math.sin(i * 0.75 - t * 3.8 + r) * 2.6;
+              if (i === 0) c.moveTo(wx, wy); else c.lineTo(wx, wy);
+            }
+            c.stroke();
+          }
+          drawCornerBadge('🌊', '#38bdf8');
+        } else if (pid === 'cable3d12') {
+          // Gliding cable-car pulse along diagonal 3D cable
+          const u = 0.5 - 0.5 * Math.cos(t * 1.1);
+          const px = w * (0.18 + u * 0.64), py = h * (0.72 - u * 0.40);
+          c.fillStyle = 'rgba(245, 158, 11, 0.30)';
+          c.beginPath(); c.arc(px, py, 11, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#f59e0b'; c.strokeStyle = '#fff'; c.lineWidth = 1.8;
+          c.beginPath(); c.arc(px, py, 5, 0, Math.PI * 2); c.fill(); c.stroke();
+          drawCornerBadge('🚡', '#fcd34d');
+        } else {
+          // Sleek 3D spatial plane/sphere sweep + rotating globe/plane badge
+          const sweepX = w * (-0.08 + ((t * 0.22) % 1) * 1.16);
+          const beam = c.createLinearGradient(sweepX - 38, 0, sweepX + 38, 0);
+          beam.addColorStop(0, 'rgba(99, 102, 241, 0)');
+          beam.addColorStop(0.5, 'rgba(99, 102, 241, 0.12)');
+          beam.addColorStop(1, 'rgba(99, 102, 241, 0)');
+          c.fillStyle = beam; c.fillRect(sweepX - 38, h * 0.10, 76, h * 0.80);
+
+          const bx = w - 34, by = 32;
+          c.save(); c.translate(bx, by);
+          c.fillStyle = 'rgba(255,255,255,0.90)'; c.strokeStyle = '#a5b4fc'; c.lineWidth = 1.5;
+          c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.strokeStyle = '#4f46e5'; c.lineWidth = 1.4;
+          c.beginPath(); c.arc(0, 0, 9.5, 0, Math.PI * 2); c.stroke();
+          c.beginPath(); c.ellipse(0, 0, 9.5, Math.max(2, Math.abs(Math.sin(t * 1.2)) * 8), 0, 0, Math.PI * 2); c.stroke();
+          c.beginPath(); c.ellipse(0, 0, Math.max(2, Math.abs(Math.cos(t * 1.2)) * 8), 9.5, 0, 0, Math.PI * 2); c.stroke();
+          c.restore();
+        }
+      }
+
+      // CHƯƠNG VI — Xác suất có điều kiện & Công thức Bayes (26 bài)
+      else if (ch === 'Chương VI') {
+        // Animated Bayes probability-tree traveling pulse
+        const u = (t * 0.34) % 1;
+        const px = w * (0.14 + u * 0.72);
+        const branchSign = Math.floor(t * 0.34) % 2 === 0 ? -1 : 1;
+        const py = h * (0.50 + branchSign * Math.sin(u * Math.PI) * 0.18);
+        c.fillStyle = 'rgba(236, 72, 153, 0.24)';
+        c.beginPath(); c.arc(px, py, 10 + 3 * Math.sin(t * 6), 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#ec4899'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.6;
+        c.beginPath(); c.arc(px, py, 4.4, 0, Math.PI * 2); c.fill(); c.stroke();
+
+        const c6Icons = {
+          t12_c6_b18_hd1: '🖊️', t12_c6_b18_lt3: '💊', t12_c6_b18_bt63: '🎲',
+          t12_c6_b18_bt65: '🌳', t12_c6_b18_bt66: '🍬', t12_c6_b19_vd: '🧬',
+          t12_c6_b19_hd2: '🧪', t12_c6_b19_lt4: '🍷', t12_c6_b19_bt67: '✈️',
+          t12_c6_b19_bt68: '🐇', t12_c6_b19_bt69: '📦', t12_c6_b19_bt610: '🏅',
+          t12_c6_b19_bt611: '📧', t12_c6_on_bt618: '💉', t12_c6_on_bt619: '💉',
+          t12_c6_on_bt620: '💉', t12_c6_on_bt621: '💉', picnic12: '🏕️', bayes3_12: '🏭'
+        };
+        drawCornerBadge(c6Icons[pid] || '🎯', '#f9a8d4');
+      }
+
+      c.restore();
+    }
+
+    function drawToan11LiveLayer(c, w, h, prob, t) {
+      if (!prob || prob.grade !== 11) return;
+      const pid = prob.id || '';
+      const ch = prob.chapter || '';
+      c.save();
+
+      // CHƯƠNG I — Lượng giác (Snell ánh sáng, Pha Mặt Trăng, Sóng âm, Huyết áp)
+      if (ch === 'Chương I') {
+        if (pid === 'snell11_136') {
+          // Animated light photons traveling from air into water + shimmering water surface
+          const u = (t * 0.55) % 1;
+          const midX = w * 0.5, midY = h * 0.52;
+          const px = u < 0.5 ? w * 0.22 + (u * 2) * (midX - w * 0.22) : midX + ((u - 0.5) * 2) * (w * 0.18);
+          const py = u < 0.5 ? h * 0.18 + (u * 2) * (midY - h * 0.18) : midY + ((u - 0.5) * 2) * (h * 0.34);
+          c.fillStyle = 'rgba(250, 204, 21, 0.32)';
+          c.beginPath(); c.arc(px, py, 11, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#facc15';
+          c.beginPath(); c.arc(px, py, 4.5, 0, Math.PI * 2); c.fill();
+          // Shimmering water wave
+          c.strokeStyle = 'rgba(14, 165, 233, 0.45)'; c.lineWidth = 2;
+          c.beginPath();
+          for (let i = 0; i <= 32; i++) {
+            const wx = w * 0.08 + (i / 32) * w * 0.84;
+            const wy = midY + Math.sin(i * 0.7 - t * 4.5) * 2.5;
+            if (i === 0) c.moveTo(wx, wy); else c.lineTo(wx, wy);
+          }
+          c.stroke();
+        } else if (pid === 'moon11_vd') {
+          // Twinkling stars in space backdrop
+          for (let i = 0; i < 10; i++) {
+            const sx = w * (0.08 + ((i * 37) % 84) / 100);
+            const sy = h * (0.14 + ((i * 23) % 66) / 100);
+            const a = 0.25 + 0.75 * Math.abs(Math.sin(t * 2.5 + i * 1.3));
+            c.fillStyle = `rgba(254, 240, 138, ${a.toFixed(2)})`;
+            c.beginPath(); c.arc(sx, sy, 2.2, 0, Math.PI * 2); c.fill();
+          }
+        } else if (['delay11_b2', 'dtmf11_vd2', 'superpos11_113', 'bp11_135', 'daylight11'].includes(pid)) {
+          // Subtle traveling phase pulse along horizontal midline
+          const px = w * (0.12 + ((t * 0.32) % 1) * 0.76);
+          const py = h * 0.5 + Math.sin(t * 5) * 14;
+          c.fillStyle = 'rgba(14, 165, 233, 0.25)';
+          c.beginPath(); c.arc(px, py, 9, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#0284c7';
+          c.beginPath(); c.arc(px, py, 3.8, 0, Math.PI * 2); c.fill();
+        }
+      }
+
+      // CHƯƠNG II — Dãy số, CSC, CSN (tragop11_27 và các bài dãy số)
+      else if (ch === 'Chương II' && pid === 'tragop11_27') {
+        const u = (t * 0.26) % 1;
+        const bx = w * (0.14 + u * 0.72);
+        const by = h * (0.28 + u * 0.50);
+        c.fillStyle = 'rgba(245, 158, 11, 0.26)';
+        c.beginPath(); c.arc(bx, by, 10 + 2.5 * Math.sin(t * 6), 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#f59e0b'; c.strokeStyle = '#fff'; c.lineWidth = 1.6;
+        c.beginPath(); c.arc(bx, by, 5, 0, Math.PI * 2); c.fill(); c.stroke();
+        Studio3D.drawBadge(c, w - 115, h - 18, '🏦 Trả góp giảm dư nợ từng tháng', '#fffbeb', '#92400e', '#f59e0b');
+      }
+
+      // CHƯƠNG III — Thống kê mẫu số liệu ghép nhóm (TOÀN BỘ 21 bài Toán 11 Ch III)
+      else if (ch === 'Chương III') {
+        const cyc = (t * 0.26) % 1;
+        const scanX = w * (0.10 + cyc * 0.80);
+        const beam = c.createLinearGradient(scanX - 28, 0, scanX + 28, 0);
+        beam.addColorStop(0, 'rgba(16,185,129,0)');
+        beam.addColorStop(0.5, 'rgba(16,185,129,0.16)');
+        beam.addColorStop(1, 'rgba(16,185,129,0)');
+        c.fillStyle = beam;
+        c.fillRect(scanX - 28, h * 0.14, 56, h * 0.70);
+
+        const vx = w - 34, vy = 32 + Math.sin(t * 3.2) * 3;
+        c.fillStyle = 'rgba(255,255,255,0.92)'; c.strokeStyle = '#6ee7b7'; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(vx, vy, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.font = '15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        const iconMap = {
+          bmi11_b8: '⚖️', sanpham11_32: '🏭', ngoaihanganh11_33: '⚽', xemtivi11_lt1: '📺',
+          cayna11_hd2: '🌱', quangvot11_lt2: '🎾', cauhoithi11_lt4: '⏱️', quangduong11_34: '🚗',
+          acquy11_35: '🔋', diemthi11_36: '📝', thoigianngu11_37: '🌙', theduc11_38: '🏃',
+          danso11_313: '🌏', tuoithoong11_314: '🐝', daihoc11_315: '🎓',
+          score11: '📊', height11: '📏', group_freq11: '📚', mode11: '📱', compare_cls11: '🏆'
+        };
+        c.fillText(iconMap[pid] || '📊', vx, vy + 1);
+      }
+
+      // CHƯƠNG IV & VII — Hình học không gian (Quan hệ song song & Quan hệ vuông góc)
+      else if (ch === 'Chương IV' || ch === 'Chương VII') {
+        // Soft 3D spatial light-sweep + floating animated 3D wireframe cube/compass badge
+        const sweepX = w * (-0.08 + ((t * 0.22) % 1) * 1.16);
+        const beam = c.createLinearGradient(sweepX - 38, 0, sweepX + 38, 0);
+        beam.addColorStop(0, 'rgba(99, 102, 241, 0)');
+        beam.addColorStop(0.5, 'rgba(99, 102, 241, 0.11)');
+        beam.addColorStop(1, 'rgba(99, 102, 241, 0)');
+        c.fillStyle = beam;
+        c.fillRect(sweepX - 38, h * 0.10, 76, h * 0.80);
+
+        // Animated rotating 3D indicator badge at top-right
+        const bx = w - 34, by = 32;
+        c.save(); c.translate(bx, by);
+        c.fillStyle = 'rgba(255,255,255,0.88)'; c.strokeStyle = '#a5b4fc'; c.lineWidth = 1.4;
+        c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.rotate(t * 0.9);
+        c.strokeStyle = '#4f46e5'; c.lineWidth = 1.6;
+        c.strokeRect(-7, -7, 14, 14);
+        c.rotate(Math.PI / 4);
+        c.strokeStyle = '#0ea5e9'; c.lineWidth = 1.2;
+        c.strokeRect(-6, -6, 12, 12);
+        c.restore();
+      }
+
+      // CHƯƠNG V — Giới hạn & Hàm số liên tục (Bóng nảy, Cà phê nguội, Nồng độ muối, Tương đối tính)
+      else if (ch === 'Chương V') {
+        if (pid === 'limit11') {
+          // Rising coffee steam curls above cup
+          for (let s = 0; s < 3; s++) {
+            const sp = (t * 0.55 + s * 0.33) % 1;
+            const sx = w * 0.22 + (s - 1) * 14 + Math.sin(t * 3 + s) * 6;
+            const sy = h * 0.42 - sp * 46;
+            c.strokeStyle = `rgba(148, 163, 184, ${(0.7 * (1 - sp)).toFixed(2)})`;
+            c.lineWidth = 2.4;
+            c.beginPath(); c.arc(sx, sy, 6 + sp * 6, 0, Math.PI); c.stroke();
+          }
+        } else if (pid === 'salinity11') {
+          // Animated flowing salt-water bubbles
+          for (let b = 0; b < 7; b++) {
+            const bp = (t * (0.4 + (b % 3) * 0.12) + b * 0.19) % 1;
+            const bx = w * (0.14 + (b % 4) * 0.08) + Math.sin(t * 3 + b) * 5;
+            const by = h * 0.72 - bp * h * 0.32;
+            c.fillStyle = 'rgba(14, 165, 233, 0.38)';
+            c.beginPath(); c.arc(bx, by, 3.5 + (b % 3), 0, Math.PI * 2); c.fill();
+          }
+        } else if (pid === 't11_c5_b15_vd1') {
+          // Animated bouncing rubber ball tracing damped geometric bounces
+          const u = (t * 0.42) % 1;
+          const bx = w * (0.14 + u * 0.72);
+          const bounceH = Math.abs(Math.sin(u * Math.PI * 4)) * Math.pow(0.66, Math.floor(u * 4));
+          const by = h * 0.78 - bounceH * h * 0.48;
+          c.fillStyle = '#f97316'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.8;
+          c.beginPath(); c.arc(bx, by, 7, 0, Math.PI * 2); c.fill(); c.stroke();
+        } else {
+          const u = (t * 0.28) % 1;
+          const px = w * (0.14 + u * 0.72);
+          c.strokeStyle = 'rgba(14, 165, 233, 0.35)'; c.lineWidth = 1.8; c.setLineDash([4, 4]);
+          c.beginPath(); c.moveTo(px, h * 0.18); c.lineTo(px, h * 0.82); c.stroke();
+          c.setLineDash([]);
+        }
+      }
+
+      // CHƯƠNG VI — Hàm số mũ & Lôgarit (12 bài: lãi kép, dân số, Everest, Cacbon-14, vi khuẩn, Benford)
+      else if (ch === 'Chương VI' && !['bank11', 'compound11'].includes(pid)) {
+        const u = (t * 0.25) % 1;
+        const px = w * (0.15 + u * 0.70);
+        const isDecay = ['carbon11', 't11_c6_b19_bt613', 't11_c6_b20_bt618', 't11_c6_b20_bt619', 't11_c6_b21_vd', 't11_c6_b21_bt625', 't11_c6_on_bt638', 't11_c6_on_bt640'].includes(pid);
+        const py = isDecay ? h * (0.28 + Math.pow(u, 0.7) * 0.46) : h * (0.74 - Math.pow(u, 1.6) * 0.46);
+        c.fillStyle = 'rgba(139, 92, 246, 0.24)';
+        c.beginPath(); c.arc(px, py, 11 + 3 * Math.sin(t * 5.5), 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#7c3aed'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.8;
+        c.beginPath(); c.arc(px, py, 4.6, 0, Math.PI * 2); c.fill(); c.stroke();
+
+        const vx = w - 34, vy = 32 + Math.sin(t * 3.2) * 3;
+        c.fillStyle = 'rgba(255,255,255,0.92)'; c.strokeStyle = '#c4b5fd'; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(vx, vy, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.font = '15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        const mIcon = {
+          carbon11: '🏺', t11_c6_b19_bt613: '🏔️', t11_c6_b20_bt618: '☢️',
+          t11_c6_b21_bt625: '🌡️', t11_c6_on_bt639: '🦠', t11_c6_on_bt640: '📊',
+          t11_c6_b18_bt67: '💰', t11_c6_b19_vd: '🏦', t11_c6_b21_bt623: '💎'
+        };
+        c.fillText(mIcon[pid] || '📈', vx, vy + 1);
+      }
+
+      // CHƯƠNG VIII — Quy tắc tính xác suất (10 bài: biến cố hợp/giao, độc lập, sơ đồ cây, phỏng vấn)
+      else if (ch === 'Chương VIII') {
+        const u = (t * 0.34) % 1;
+        const px = w * (0.14 + u * 0.72);
+        const py = h * (0.50 + Math.sin(u * Math.PI * 3) * 0.16);
+        c.fillStyle = 'rgba(236, 72, 153, 0.24)';
+        c.beginPath(); c.arc(px, py, 10 + 3 * Math.sin(t * 6), 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#ec4899'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.6;
+        c.beginPath(); c.arc(px, py, 4.4, 0, Math.PI * 2); c.fill(); c.stroke();
+        const vx = w - 34, vy = 32 + Math.sin(t * 3.4) * 3;
+        c.fillStyle = 'rgba(255,255,255,0.92)'; c.strokeStyle = '#f9a8d4'; c.lineWidth = 1.4;
+        c.beginPath(); c.arc(vx, vy, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.font = '15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        const pIcon = {
+          t11_c8_b28_bt84_85: '🐇', t11_c8_b29_lt2_bt86: '🎱', t11_c8_b29_lt3_bt87: '⚽',
+          t11_c8_b29_bt88_89_810: '📚', t11_c8_on_bt818_825: '✈️', interview11: '💼', disease11: '🚨'
+        };
+        c.fillText(pIcon[pid] || '🎲', vx, vy + 1);
+      }
+
+      // CHƯƠNG IX — Đạo hàm (Rơi tự do, Ném thẳng đứng, Tàu lượn, pH, Chi phí biên, Dòng điện)
+      else if (ch === 'Chương IX') {
+        if (pid === 'current11') {
+          // Animated glowing electrons flowing along horizontal circuit wire
+          for (let e = 0; e < 6; e++) {
+            const ex = w * 0.12 + (((t * 95 + e * (w * 0.13)) % (w * 0.76)));
+            const ey = h * 0.84;
+            c.fillStyle = '#38bdf8';
+            c.beginPath(); c.arc(ex, ey, 4, 0, Math.PI * 2); c.fill();
+          }
+        } else if (['t11_c9_b31_md', 't11_c9_b31_bt94', 't11_c9_b32_md_bt911'].includes(pid)) {
+          // Animated glowing projectile particle moving along vertical/parabolic motion
+          const u = (t * 0.36) % 1;
+          const bx = w * (0.18 + u * 0.64);
+          const by = pid === 't11_c9_b31_md' ? h * (0.22 + u * u * 0.56) : h * (0.76 - 4 * u * (1 - u) * 0.50);
+          c.fillStyle = 'rgba(239, 68, 68, 0.25)';
+          c.beginPath(); c.arc(bx, by, 10 + 3 * Math.sin(t * 6), 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#ef4444'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.8;
+          c.beginPath(); c.arc(bx, by, 4.8, 0, Math.PI * 2); c.fill(); c.stroke();
+        } else {
+          // Live tangent-slope bead tracing derivative curve
+          const u = (t * 0.30) % 1;
+          const px = w * (0.16 + u * 0.68);
+          const py = h * (0.64 - Math.sin(u * Math.PI) * 0.28);
+          c.strokeStyle = '#f97316'; c.lineWidth = 2.2;
+          const slope = -Math.cos(u * Math.PI) * 0.6;
+          c.beginPath(); c.moveTo(px - 22, py - slope * 22); c.lineTo(px + 22, py + slope * 22); c.stroke();
+          c.fillStyle = '#ea580c'; c.strokeStyle = '#fff'; c.lineWidth = 1.6;
+          c.beginPath(); c.arc(px, py, 4.5, 0, Math.PI * 2); c.fill(); c.stroke();
+        }
+      }
+
+      c.restore();
+    }
+
+    function drawToan10LiveLayer(c, w, h, prob, t) {
+      if (!prob || prob.grade !== 10) return;
+      const pid = prob.id || '';
+      const ch = prob.chapter || '';
+      c.save();
+
+      // A. Chương II — Quy hoạch tuyến tính (thuexe10_23, maytinh10_vd, thitbo10_26, traiphieu10_215, quangcao10_216)
+      if (['thuexe10_23', 'maytinh10_vd', 'thitbo10_26', 'traiphieu10_215', 'quangcao10_216'].includes(pid)) {
+        const sweep = 0.5 + 0.5 * Math.sin(t * 1.15);
+        const x1 = w * (0.18 + sweep * 0.36);
+        const y1 = h * 0.22;
+        const x2 = x1 + w * 0.26;
+        const y2 = h * 0.78;
+        c.strokeStyle = 'rgba(234, 88, 12, 0.72)';
+        c.lineWidth = 2.4;
+        c.setLineDash([7, 5]);
+        c.lineDashOffset = -t * 24;
+        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+        c.setLineDash([]);
+        // Pulsing optimal beacon along sweep
+        const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5;
+        const rPulse = 7 + 4 * Math.sin(t * 5);
+        c.fillStyle = 'rgba(249, 115, 22, 0.22)';
+        c.beginPath(); c.arc(mx, my, rPulse + 4, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#ea580c';
+        c.beginPath(); c.arc(mx, my, 4.5, 0, Math.PI * 2); c.fill();
+        // Themed corner vignette pill
+        const themeMap = {
+          thuexe10_23: '🚗 Quãng đường thuê xe • Quét miền nghiệm',
+          maytinh10_vd: '💻 Nhập máy tính A & B • Quét đường F(x;y)',
+          thitbo10_26: '🥩 Dinh dưỡng Protein–Lipid • Tối thiểu chi phí',
+          traiphieu10_215: '📈 Phân bổ trái phiếu • Tối đa tiền lãi',
+          quangcao10_216: '📺 Ngân sách TV & Radio • Quét tối ưu'
+        };
+        Studio3D.drawBadge(c, w - 135, h - 18, themeMap[pid] || '📊 Quét đường mức F(x;y)', '#fff7ed', '#9a3412', '#fb923c');
+      }
+
+      // B. Chương III & IV — Tam giác, Heron, Khối tâm thanh đòn, Tàu biển, Ca nô, Gió
+      else if (pid === 'land10') {
+        const scanX = w * (0.18 + ((t * 0.24) % 1) * 0.64);
+        const grad = c.createLinearGradient(scanX - 24, 0, scanX + 24, 0);
+        grad.addColorStop(0, 'rgba(16,185,129,0)');
+        grad.addColorStop(0.5, 'rgba(16,185,129,0.22)');
+        grad.addColorStop(1, 'rgba(16,185,129,0)');
+        c.fillStyle = grad;
+        c.fillRect(scanX - 24, h * 0.16, 48, h * 0.68);
+        Studio3D.drawBadge(c, w - 115, h - 18, '🗺️ Quét đo đạc diện tích Heron', '#ecfdf5', '#065f46', '#10b981');
+      }
+      else if (pid === 't10_c4_b9_md') {
+        // Gentle oscillating balance fulcrum indicator at bottom-right
+        const bx = w - 92, by = h - 38;
+        const tilt = Math.sin(t * 2.2) * 0.14;
+        c.save(); c.translate(bx, by);
+        c.fillStyle = '#f59e0b';
+        c.beginPath(); c.moveTo(-10, 14); c.lineTo(10, 14); c.lineTo(0, 0); c.closePath(); c.fill();
+        c.rotate(tilt);
+        c.strokeStyle = '#1e293b'; c.lineWidth = 3.5;
+        c.beginPath(); c.moveTo(-42, 0); c.lineTo(42, 0); c.stroke();
+        c.fillStyle = '#3b82f6'; c.beginPath(); c.arc(-36, -6, 6, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#ef4444'; c.beginPath(); c.arc(36, -6, 6, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+      else if (['t10_c3_b6_bt38', 't10_c3_on_bt318', 't10_c4_b7_hd1', 't10_c4_b10_bt419', 't10_c4_on_bt439', 'boat10', 'plane_wind10'].includes(pid)) {
+        // Subtle animated ocean ripples / wind streamlines
+        c.strokeStyle = pid === 'plane_wind10' ? 'rgba(56,189,248,0.34)' : 'rgba(14,165,233,0.28)';
+        c.lineWidth = 1.6;
+        for (let i = 0; i < 4; i++) {
+          const sx = ((t * (42 + i * 11) + i * 160) % (w + 80)) - 40;
+          const sy = h * (0.24 + i * 0.17) + Math.sin(t * 2.5 + i) * 5;
+          c.beginPath();
+          c.moveTo(sx, sy);
+          c.quadraticCurveTo(sx + 20, sy - 6, sx + 40, sy);
+          c.stroke();
+        }
+      }
+
+      // C. Chương V — Thống kê Toán 10 (18 bài tĩnh: t10_c5_*, height10, round10, shoe10, outlier10, approx10)
+      else if (ch === 'Chương V' && pid !== 'salary10') {
+        const cyc = (t * 0.28) % 1;
+        const scanX = w * (0.10 + cyc * 0.80);
+        const beam = c.createLinearGradient(scanX - 28, 0, scanX + 28, 0);
+        beam.addColorStop(0, 'rgba(99,102,241,0)');
+        beam.addColorStop(0.5, 'rgba(99,102,241,0.16)');
+        beam.addColorStop(1, 'rgba(99,102,241,0)');
+        c.fillStyle = beam;
+        c.fillRect(scanX - 28, h * 0.14, 56, h * 0.72);
+        // Animated glowing data-point tracer along bottom axis
+        const pulse = 5 + 2.5 * Math.sin(t * 5.2);
+        c.fillStyle = 'rgba(79,70,229,0.24)';
+        c.beginPath(); c.arc(scanX, h * 0.86, pulse + 3, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#4f46e5';
+        c.beginPath(); c.arc(scanX, h * 0.86, 3.8, 0, Math.PI * 2); c.fill();
+
+        // Contextual animated vignette icon at top-right corner (never blocks title)
+        const vx = w - 34, vy = 32;
+        const bob = Math.sin(t * 3.2) * 3;
+        c.fillStyle = 'rgba(255,255,255,0.88)';
+        c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.2;
+        c.beginPath(); c.arc(vx, vy + bob, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.font = '15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        const iconMap = {
+          shoe10: '👟', height10: '🏀', round10: '🏔️', outlier10: '📊', approx10: '📏',
+          t10_c5_b13_hd5: '👟', t10_c5_b13_bt510: '🏟️', t10_c5_b13_lt2: '🐋',
+          t10_c5_b14_hd2: '🌡️', t10_c5_b12_hd4: '🌾', t10_c5_b12_vd: '🌌',
+          t10_c5_b12_bt52: '⛰️', t10_c5_b13_lt1: '🏃', t10_c5_b14_hd1: '⚽'
+        };
+        c.fillText(iconMap[pid] || '📈', vx, vy + bob + 1);
+      }
+
+      // D. Chương VI — Hàm số bậc hai & Parabol (archway10, profit_quad10, t10_c6_*)
+      else if (ch === 'Chương VI' && pid !== 'garden10' && pid !== 'parabola' && pid !== 'electric10') {
+        // Animated glowing projectile/parabolic bead smoothly tracing an arc across the stage
+        const u = (t * 0.30) % 1;
+        const bx = w * (0.16 + u * 0.68);
+        const by = h * (0.72 - 4 * u * (1 - u) * 0.42);
+        c.fillStyle = 'rgba(249, 115, 22, 0.22)';
+        c.beginPath(); c.arc(bx, by, 10 + 3 * Math.sin(t * 6), 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#f97316'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.8;
+        c.beginPath(); c.arc(bx, by, 4.8, 0, Math.PI * 2); c.fill(); c.stroke();
+        if (pid === 'archway10') {
+          // Animated clearance laser & driving wheel pulse under archway
+          const flash = 0.4 + 0.6 * Math.sin(t * 6);
+          c.strokeStyle = `rgba(16, 185, 129, ${flash.toFixed(2)})`;
+          c.lineWidth = 2; c.setLineDash([4, 4]);
+          c.beginPath(); c.moveTo(w * 0.5, h * 0.22); c.lineTo(w * 0.5, h * 0.78); c.stroke();
+          c.setLineDash([]);
+        }
+      }
+
+      // E. Chương VII — Đường thẳng, Đường tròn & 3 Đường Cônic (flight10, road_angle10, t10_c7_*)
+      else if (ch === 'Chương VII' && pid !== 'ellip10' && pid !== 'lighthouse10' && pid !== 'fishing10') {
+        if (pid === 'flight10') {
+          // Live flying jet tracing parametric path Nội Bài -> Đà Nẵng
+          const u = (t * 0.22) % 1;
+          const fx = w * (0.24 + u * 0.52);
+          const fy = h * (0.28 + u * 0.44);
+          c.strokeStyle = 'rgba(14, 165, 233, 0.45)'; c.lineWidth = 2; c.setLineDash([5, 5]);
+          c.beginPath(); c.moveTo(w * 0.24, h * 0.28); c.lineTo(fx, fy); c.stroke(); c.setLineDash([]);
+          c.font = '18px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText('✈️', fx, fy);
+        } else if (pid === 'road_angle10') {
+          // Animated vehicles moving along intersecting roads
+          const u = (t * 0.32) % 1;
+          c.fillStyle = '#ef4444';
+          c.beginPath(); c.arc(w * (0.18 + u * 0.64), h * (0.34 + u * 0.32), 5.5, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#0284c7';
+          c.beginPath(); c.arc(w * (0.82 - u * 0.64), h * (0.30 + u * 0.40), 5.5, 0, Math.PI * 2); c.fill();
+        } else {
+          // Acoustic / radar / conic focus concentric pulsing waves
+          const fx = w * 0.5, fy = h * 0.52;
+          for (let k = 0; k < 2; k++) {
+            const rad = 14 + ((t * 36 + k * 42) % 84);
+            const alpha = Math.max(0, 0.42 * (1 - rad / 98));
+            c.strokeStyle = `rgba(14, 165, 233, ${alpha.toFixed(2)})`;
+            c.lineWidth = 1.8;
+            c.beginPath(); c.arc(fx, fy, rad, 0, Math.PI * 2); c.stroke();
+          }
+        }
+      }
+
+      // F. Chương VIII & IX — Đại số tổ hợp & Xác suất (18 bài: t10_c8_*, t10_c9_*, committee10)
+      else if (ch === 'Chương VIII' || ch === 'Chương IX') {
+        if (pid === 't10_c9_b27_hd2_lt2') {
+          // Animated spinning lucky-wheel compass at top-right
+          const wx = w - 42, wy = 44;
+          c.save(); c.translate(wx, wy); c.rotate(t * 2.4);
+          const cols = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+          for (let i = 0; i < 6; i++) {
+            c.fillStyle = cols[i];
+            c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 20, i * Math.PI / 3, (i + 1) * Math.PI / 3); c.closePath(); c.fill();
+          }
+          c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, 0, 5, 0, Math.PI * 2); c.fill();
+          c.restore();
+        } else {
+          // Animated tree-branch / selection pulse traveling smoothly across combinatorics & probability board
+          const u = (t * 0.34) % 1;
+          const px = w * (0.14 + u * 0.72);
+          const py = h * (0.50 + Math.sin(u * Math.PI * 3) * 0.16);
+          c.fillStyle = 'rgba(139, 92, 246, 0.22)';
+          c.beginPath(); c.arc(px, py, 10 + 3 * Math.sin(t * 6), 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#8b5cf6'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.6;
+          c.beginPath(); c.arc(px, py, 4.2, 0, Math.PI * 2); c.fill(); c.stroke();
+          // Floating animated probability/dice/route icon badge
+          const vx = w - 34, vy = 32 + Math.sin(t * 3.4) * 3;
+          c.fillStyle = 'rgba(255,255,255,0.9)'; c.strokeStyle = '#c4b5fd'; c.lineWidth = 1.4;
+          c.beginPath(); c.arc(vx, vy, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.font = '15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText(ch === 'Chương IX' ? '🎲' : '🎯', vx, vy + 1);
+        }
+      }
+
+      c.restore();
+    }
+
     function drawLiveMotionOverlay(c, w, h) {
       if (!state.problemId) return;
       const t = state.simTime || 0;
@@ -57716,75 +59534,53 @@ const PROBLEMS = [
         }
       }
 
-      // 3) Step-Synchronized Floating Stage Ribbon (shows active step + live step motion progress)
-      if (step >= 0 && stepsArr[step]) {
-        const rawTitle = String(stepsArr[step].title || '').replace(/<[^>]*>/g, '').replace(/^Bước\s*\d+\s*[:.\-–]?\s*/i, '');
-        const shortTitle = rawTitle.length > 44 ? rawTitle.slice(0, 42) + '…' : rawTitle;
-        const label = `Bước ${step + 1}/${totalSteps}${shortTitle ? ' • ' + shortTitle : ''}`;
-        c.font = '800 11.5px "Nunito", sans-serif';
-        const tw = c.measureText(label).width;
-        const pillW = Math.min(w - 28, tw + 44);
-        const pillH = 26;
-        const px = (w - pillW) / 2;
-        const py = 8;
-
-        const enterFrac = Math.min(1, st / 0.35);
-        const slideY = py - (1 - enterFrac) * 14;
-
-        c.fillStyle = isFinalStep ? 'rgba(6, 95, 70, 0.88)' : 'rgba(15, 23, 42, 0.82)';
-        c.strokeStyle = isFinalStep ? 'rgba(52, 211, 153, 0.9)' : 'rgba(99, 102, 241, 0.85)';
-        c.lineWidth = 1.4;
-        c.beginPath();
-        if (typeof c.roundRect === 'function') c.roundRect(px, slideY, pillW, pillH, 13);
-        else c.rect(px, slideY, pillW, pillH);
-        c.fill(); c.stroke();
-
-        const dotR = 3.5 + 1.1 * Math.sin(t * 6);
-        c.fillStyle = isFinalStep ? '#34d399' : '#38bdf8';
-        c.beginPath(); c.arc(px + 13, slideY + pillH / 2, dotR, 0, Math.PI * 2); c.fill();
-
-        c.fillStyle = '#f8fafc';
-        c.textAlign = 'left';
-        c.textBaseline = 'middle';
-        c.fillText(label, px + 24, slideY + pillH / 2 + 0.5, pillW - 34);
-
-        const stepProg = Math.min(1, st / 3.8);
-        c.fillStyle = isFinalStep ? '#34d399' : '#60a5fa';
-        c.fillRect(px + 10, slideY + pillH - 2.5, (pillW - 20) * stepProg, 2);
-
-        if (isFinalStep) {
-          const glowA = 0.22 + 0.14 * Math.sin(t * 4);
-          c.strokeStyle = `rgba(16, 185, 129, ${glowA.toFixed(3)})`;
-          c.lineWidth = 4;
-          c.strokeRect(2, 2, w - 4, h - 4);
+      // 3) Step-Synchronized External HTML Ribbon above Canvas (ZERO overlap with simulation titles + real KaTeX!)
+      const __rib = document.getElementById('liveStepRibbon');
+      if (__rib) {
+        if (step >= 0 && stepsArr[step]) {
+          __rib.classList.remove('hidden');
+          const rawTitle = String(stepsArr[step].title || '').replace(/<[^>]*>/g, '').replace(/^Bước\s*\d+\s*[:.\-–]?\s*/i, '');
+          const label = `Bước ${step + 1}/${totalSteps}${rawTitle ? ' • ' + rawTitle : ''}`;
+          const __txt = document.getElementById('liveStepText');
+          const __dot = document.getElementById('liveStepDot');
+          const __prog = document.getElementById('liveStepProg');
+          if (__txt && __txt.dataset.rawLabel !== label) {
+            __txt.dataset.rawLabel = label;
+            const kHtml = __formatInlineLatexHtml(label);
+            if (kHtml) __txt.innerHTML = kHtml; else __txt.textContent = label;
+          }
+          if (__dot) __dot.className = isFinalStep ? 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0' : 'inline-block w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse shrink-0';
+          if (__prog) __prog.style.width = `${Math.round(Math.min(1, st / 3.2) * 100)}%`;
+        } else {
+          __rib.classList.add('hidden');
         }
       }
 
-      // 4) Sleek live animated progress wave along the bottom 3.5px edge of the canvas
-      if (state.playing) {
-        const barW = w * ((t * 0.16) % 1);
-        const grad = c.createLinearGradient(0, h - 3.5, w, h - 3.5);
-        grad.addColorStop(0, '#38bdf8');
-        grad.addColorStop(0.5, '#818cf8');
-        grad.addColorStop(1, '#34d399');
-        c.fillStyle = grad;
-        c.fillRect(0, h - 3.5, barW, 3.5);
-        c.fillStyle = '#ffffff';
-        c.beginPath(); c.arc(barW, h - 2, 3, 0, Math.PI * 2); c.fill();
-      }
       c.restore();
     }
 
     function drawFrame() {
       const rect = canvas.parentElement.getBoundingClientRect();
-      const rawW = rect.width, rawH = rect.height;
-      ctx.clearRect(0, 0, rawW, rawH);
+      const rawW = Math.max(240, Math.floor(rect.width)), rawH = Math.max(200, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetBufW = Math.max(240, Math.floor(rawW * dpr));
+      const targetBufH = Math.max(200, Math.floor(rawH * dpr));
+      if (canvas.width !== targetBufW || canvas.height !== targetBufH) {
+        canvas.width = targetBufW;
+        canvas.height = targetBufH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rawW + 2, rawH + 2);
 
-      // Virtual Stage Auto-Scaling: keeps objects LARGE & proportional on wide desktop and Fullscreen!
-      // Reference virtual stage = 650x400 -> on 1200x660 fullscreen, autoScale = 1.65x (2.7x visual area!)
-      const autoScale = Math.max(1, Math.min(rawW / 650, rawH / 400));
+      // Two-Way Responsive Virtual Stage Auto-Scaling:
+      // - On wide Desktop / Fullscreen: scales UP cleanly (autoScale > 1) for sharp, large visuals
+      // - On Mobile / narrow screens: scales DOWN cleanly (autoScale down to 0.54) so EVERY one of 510
+      //   simulations ALWAYS gets >= ~600px virtual width and badges/axes/labels NEVER overlap or clip!
+      const autoScale = Math.max(0.54, Math.min(rawW / 640, rawH / 390));
       const w = rawW / autoScale;
       const h = rawH / autoScale;
+      window.__virtualStageW = w;
+      window.__virtualStageH = h;
       const zoom = state.stageZoom || 1;
 
       ctx.save();
@@ -58003,8 +59799,12 @@ const PROBLEMS = [
           const cp = currentProblem();
           if (cp && typeof cp.customDraw === 'function') {
             try {
+              const __stElapsed = Math.max(0, (state.simTime || 0) - (state.stepStartTime || 0));
+              let __totSteps = 3;
+              try { if (typeof cp.steps === 'function') __totSteps = (cp.steps(state.params) || []).length || 3; } catch (_) {}
               cp.customDraw(ctx, w, h, state.params, state.simTime || 0, {
-                drawStudioBackdrop, drawSkyAndGround, drawCloud, drawArrow, drawAxes, setTelemetry, Studio3D, CinemaFX, Geo3D, viewMode: state.viewMode, stepIndex: state.stepIndex
+                drawStudioBackdrop, drawSkyAndGround, drawCloud, drawArrow, drawAxes, setTelemetry, Studio3D, CinemaFX, Geo3D,
+                viewMode: state.viewMode, stepIndex: state.stepIndex, stepElapsed: __stElapsed, totalSteps: __totSteps, playing: state.playing
               });
             } catch (err) {
               drawStudioBackdrop(w, h, '#f8fafc');
@@ -58015,9 +59815,16 @@ const PROBLEMS = [
           break;
         }
       }
+      try { drawToan10LiveLayer(ctx, w, h, currentProblem(), state.simTime || 0); } catch (_) {}
+      try { drawToan11LiveLayer(ctx, w, h, currentProblem(), state.simTime || 0); } catch (_) {}
+      try { drawToan12LiveLayer(ctx, w, h, currentProblem(), state.simTime || 0); } catch (_) {}
+      try { drawWave6VividBooster(ctx, w, h, currentProblem(), state.simTime || 0); } catch (_) {}
+      } catch (err) {
+        if (typeof console !== 'undefined' && console.error) console.error('[SimRenderError]', state && state.problemId, err);
       } finally {
         __canvasBoostActive = false;
         ctx.restore();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       drawLiveMotionOverlay(ctx, rawW, rawH);
     }
@@ -58769,9 +60576,16 @@ const PROBLEMS = [
     });
 
     const sfxBadgeBtn = document.getElementById('soundEffectBadge');
-    if (sfxBadgeBtn) sfxBadgeBtn.addEventListener('click', () => {
-      SoundFX.playSceneFoley(currentProblem().sfxLabel);
-    });
+    if (sfxBadgeBtn) {
+      sfxBadgeBtn.style.cursor = 'pointer';
+      sfxBadgeBtn.title = 'Bấm để nghe âm thanh vui nhộn của mô phỏng này!';
+      sfxBadgeBtn.addEventListener('click', () => {
+        SoundFX.unlock();
+        SoundFX.playSceneFoley(currentProblem().sfxLabel || currentProblem().title);
+        sfxBadgeBtn.style.transform = 'scale(0.95)';
+        setTimeout(() => { sfxBadgeBtn.style.transform = ''; }, 140);
+      });
+    }
 
     // Also stop auto-stepping & play realistic foley when switching problems or resetting
     const origResetSim = resetSim;
@@ -59035,6 +60849,151 @@ const PROBLEMS = [
             drawCode: `H.drawStudioBackdrop(w,h,'#eef2ff'); const ox=w*0.5, oy=h*0.14, omega=Math.sqrt(p.g/p.L), ang=(p.a0*Math.PI/180)*Math.cos(omega*t), pixL=Math.min(h*0.58, 70+p.L*68); const bx=ox+pixL*Math.sin(ang), by=oy+pixL*Math.cos(ang); ctx.fillStyle='#334155'; ctx.fillRect(ox-60,oy-8,120,10); ctx.strokeStyle='#94a3b8'; ctx.setLineDash([5,5]); ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox,oy+pixL+18); ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle='#1e293b'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(bx,by); ctx.stroke(); const g=ctx.createRadialGradient(bx-5,by-5,3,bx,by,20); g.addColorStop(0,'#fb7185'); g.addColorStop(1,'#be123c'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(bx,by,18,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#0f172a'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center'; ctx.fillText('T = '+(2*Math.PI*Math.sqrt(p.L/p.g)).toFixed(2)+' s • l = '+p.L.toFixed(1)+' m', ox, h*0.92);`
           };
         }
+        if (/chuẩn độ|buret|naoh|phenolphtalein|trung hòa|titration/.test(low)) {
+          return {
+            id, subject: 'Hóa học', icon: '🧪',
+            shortTitle: 'Chuẩn độ Axit – Bazơ (HCl + NaOH)',
+            title: promptText ? promptText.slice(0, 90) : 'Mô phỏng thí nghiệm chuẩn độ dung dịch NaOH bằng HCl (chỉ thị Phenolphtalein)',
+            source: 'Xưởng AI Đa Môn • Hóa học',
+            statement: promptText || 'Nhỏ từ từ dung dịch HCl nồng độ C₁ (M) từ buret vào bình tam giác chứa V₂ (ml) dung dịch NaOH nồng độ C₂ (M) có vài giọt phenolphtalein. Quan sát sự đổi màu chỉ thị và xác định điểm tương đương.',
+            sliders: [
+              { key: 'vAdd', label: 'Thể tích HCl nhỏ vào V₁', min: 0, max: 50, step: 1, unit: 'ml', default: 25 },
+              { key: 'cAcid', label: 'Nồng độ HCl (C₁)', min: 0.05, max: 0.5, step: 0.05, unit: 'M', default: 0.1 },
+              { key: 'vBase', label: 'Thể tích NaOH ban đầu V₂', min: 10, max: 40, step: 5, unit: 'ml', default: 25 },
+              { key: 'cBase', label: 'Nồng độ NaOH (C₂)', min: 0.05, max: 0.5, step: 0.05, unit: 'M', default: 0.1 }
+            ],
+            modelDesc: 'Phương trình phản ứng: <span class="math-chip">HCl + NaOH → NaCl + H₂O</span> (tỉ lệ 1:1). Điểm tương đương khi <span class="math-chip">n_HCl = n_NaOH ⇔ C₁·V₁ = C₂·V₂</span>.',
+            metricsCode: `const nA=p.cAcid*p.vAdd/1000, nB=p.cBase*p.vBase/1000, diff=nB-nA; const vTot=(p.vAdd+p.vBase)/1000; let pH=7; if(diff>1e-7){pH=Math.min(14,14+Math.log10(diff/vTot));} else if(diff<-1e-7){pH=Math.max(0,-Math.log10(-diff/vTot));} const env=Math.abs(diff)<=1e-6?'Trung tính (Mất màu)':(diff>0?'Bazơ (Màu hồng)':'Axit (Không màu)'); return [{label:'n(HCl) thêm',value:nA.toFixed(4)+' mol',color:'text-sky-600'},{label:'n(NaOH) đầu',value:nB.toFixed(4)+' mol',color:'text-rose-600'},{label:'Độ pH dung dịch',value:pH.toFixed(2),color:'text-indigo-600'},{label:'Tính chất & Màu',value:env,color:diff>1e-6?'text-pink-600':(Math.abs(diff)<=1e-6?'text-emerald-600':'text-amber-600')}];`,
+            stepsCode: `const nA=p.cAcid*p.vAdd/1000, nB=p.cBase*p.vBase/1000, vEq=(p.cBase*p.vBase)/p.cAcid, diff=nB-nA; const env=Math.abs(diff)<=1e-6?'Trung tính (đạt điểm tương đương, dung dịch vừa mất màu hồng)':(diff>0?'Môi trường Bazơ (còn dư OH⁻, phenolphtalein vẫn có màu hồng)':'Môi trường Axit (dư H⁺, dung dịch trong suốt không màu)'); return [
+              {title:'Bước 1: Chuẩn bị hệ chuẩn độ & trạng thái ban đầu', body:\`Bình tam giác chứa <span class="math-chip">V₂ = \${p.vBase} ml</span> NaOH <span class="math-chip">\${p.cBase} M</span> (<span class="math-chip">n_NaOH = \${nB.toFixed(4)} mol</span>) cùng vài giọt phenolphtalein nên ban đầu có <b>màu hồng cánh sen</b>.\`},
+              {title:'Bước 2: Mở khóa buret nhỏ từ từ HCl & phản ứng trung hòa', body:\`Phản ứng xảy ra theo tỉ lệ 1:1: <span class="math-chip">H⁺ + OH⁻ → H₂O</span>. Khi nhỏ <span class="math-chip">V₁ = \${p.vAdd} ml</span> HCl <span class="math-chip">\${p.cAcid} M</span>, số mol axit là <span class="math-chip">n_HCl = \${nA.toFixed(4)} mol</span>. Điểm tương đương ứng với <span class="math-chip">V_tđ = \${vEq.toFixed(1)} ml</span>.\`},
+              {title:'Bước 3: Xác định môi trường & hiện tượng màu sắc', body:\`So sánh <span class="math-chip">n_HCl = \${nA.toFixed(4)}</span> và <span class="math-chip">n_NaOH = \${nB.toFixed(4)}</span> ⇒ <b>\${env}</b>.\`}
+            ];`,
+            drawCode: `H.drawStudioBackdrop(w,h,'#f8fafc');
+              const step = typeof H.stepIndex === 'number' ? H.stepIndex : 1;
+              const st = H.stepElapsed || t || 0;
+              const vEq = (p.cBase * p.vBase) / Math.max(0.01, p.cAcid);
+              const targetV = Math.max(p.vAdd, step >= 1 ? Math.min(50, vEq * 1.1) : 0);
+              const effV = step <= 0 ? 0 : (step === 1 ? Math.min(targetV, targetV * Math.min(1, st / 3.2)) : p.vAdd);
+              const nA = p.cAcid * effV / 1000, nB = p.cBase * p.vBase / 1000, diff = nB - nA;
+              const vTot = Math.max(0.001, (effV + p.vBase) / 1000);
+              let pH = 7;
+              if (diff > 1e-7) pH = Math.min(14, 14 + Math.log10(diff / vTot));
+              else if (diff < -1e-7) pH = Math.max(0, -Math.log10(-diff / vTot));
+
+              // Safe layout coordinates (y >= 48 to never collide with top step pill, x inside [18, w-18])
+              const cx = w * 0.42, topY = 52, botY = h - 24;
+              const burTop = topY + 6, burBot = h * 0.43;
+              const flaskTop = h * 0.52, flaskBot = botY - 8;
+
+              // Retort stand
+              ctx.strokeStyle = '#64748b'; ctx.lineWidth = 5;
+              ctx.beginPath(); ctx.moveTo(cx - 78, botY); ctx.lineTo(cx - 78, topY + 12); ctx.stroke();
+              ctx.fillStyle = '#475569'; ctx.fillRect(cx - 104, botY - 6, 92, 8);
+              ctx.fillStyle = '#94a3b8'; ctx.fillRect(cx - 78, burTop + 34, 68, 7);
+
+              // Burette (ABOVE flask with clear air gap for falling droplets!)
+              const burW = 18;
+              const hclFill = Math.max(0.12, 1 - effV / 55);
+              ctx.fillStyle = 'rgba(186,230,253,0.75)';
+              ctx.fillRect(cx - burW/2 + 2, burTop + (burBot - burTop - 16) * (1 - hclFill), burW - 4, (burBot - burTop - 16) * hclFill);
+              ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.2;
+              ctx.strokeRect(cx - burW/2, burTop, burW, burBot - burTop - 16);
+              // Burette tip & stopcock
+              ctx.beginPath(); ctx.moveTo(cx - burW/2, burBot - 16); ctx.lineTo(cx - 3, burBot); ctx.lineTo(cx + 3, burBot); ctx.lineTo(cx + burW/2, burBot - 16); ctx.stroke();
+              ctx.fillStyle = step === 1 ? '#10b981' : '#ef4444';
+              ctx.fillRect(cx - 14, burBot - 22, 28, 6);
+              // Graduations
+              ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1;
+              for (let g = 0; g <= 5; g++) {
+                const gy = burTop + 8 + g * ((burBot - burTop - 32) / 5);
+                ctx.beginPath(); ctx.moveTo(cx - burW/2, gy); ctx.lineTo(cx - burW/2 + 6, gy); ctx.stroke();
+              }
+
+              // Animated falling droplets during reaction!
+              const isDripping = (step === 1) || (step >= 2 && effV > 0 && (t % 2.4) < 1.2);
+              const liqTopY = flaskBot - (flaskBot - flaskTop) * Math.min(0.72, 0.36 + (effV / 50) * 0.28);
+              if (isDripping) {
+                for (let d = 0; d < 2; d++) {
+                  const ph = ((t * 1.9 + d * 0.5) % 1);
+                  const dy = burBot + 4 + ph * (liqTopY - burBot - 6);
+                  ctx.fillStyle = '#38bdf8';
+                  ctx.beginPath();
+                  ctx.moveTo(cx, dy - 7);
+                  ctx.quadraticCurveTo(cx + 5, dy + 2, cx, dy + 5);
+                  ctx.quadraticCurveTo(cx - 5, dy + 2, cx, dy - 7);
+                  ctx.fill();
+                }
+              }
+
+              // Conical flask & dynamic phenolphthalein color transition!
+              const pinkAlpha = pH >= 10 ? 0.85 : (pH <= 8.2 ? 0.06 : 0.06 + 0.79 * ((pH - 8.2) / 1.8));
+              const flaskPath = () => {
+                ctx.beginPath();
+                ctx.moveTo(cx - 18, flaskTop); ctx.lineTo(cx - 18, flaskTop + 22);
+                ctx.lineTo(cx - 64, flaskBot - 8); ctx.quadraticCurveTo(cx - 66, flaskBot, cx - 56, flaskBot);
+                ctx.lineTo(cx + 56, flaskBot); ctx.quadraticCurveTo(cx + 66, flaskBot, cx + 64, flaskBot - 8);
+                ctx.lineTo(cx + 18, flaskTop + 22); ctx.lineTo(cx + 18, flaskTop);
+                ctx.closePath();
+              };
+              ctx.save();
+              flaskPath(); ctx.clip();
+              // Liquid with gentle wave surface
+              ctx.fillStyle = pinkAlpha > 0.12 ? \`rgba(244,114,182,\${pinkAlpha.toFixed(2)})\` : 'rgba(224,242,254,0.65)';
+              ctx.beginPath();
+              ctx.moveTo(cx - 72, flaskBot + 4);
+              for (let x = -72; x <= 72; x += 6) {
+                const wave = Math.sin(x * 0.12 + t * 5.5) * (isDripping ? 2.6 : 1.1);
+                ctx.lineTo(cx + x, liqTopY + wave);
+              }
+              ctx.lineTo(cx + 72, flaskBot + 4); ctx.closePath(); ctx.fill();
+              // Animated swirling ion reaction particles (H+ & OH-)
+              for (let k = 0; k < 8; k++) {
+                const ang = t * 1.8 + k * 0.8;
+                const px = cx + Math.cos(ang) * (20 + (k % 3) * 10);
+                const py = liqTopY + 14 + ((k * 13) % Math.max(16, flaskBot - liqTopY - 20)) + Math.sin(t * 3 + k) * 3;
+                ctx.fillStyle = (k % 2 === 0 && effV > 0) ? 'rgba(14,165,233,0.75)' : 'rgba(225,29,72,0.55)';
+                ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill();
+              }
+              // Surface ripple when droplet hits
+              if (isDripping) {
+                const rip = ((t * 1.9) % 1);
+                ctx.strokeStyle = \`rgba(255,255,255,\${(1 - rip) * 0.85})\`; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.ellipse(cx, liqTopY + 1, 6 + rip * 26, 2.5 + rip * 4, 0, 0, Math.PI * 2); ctx.stroke();
+              }
+              ctx.restore();
+              flaskPath(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.stroke();
+
+              // Right-side Live Lab Dashboard (never clips on mobile!)
+              const rx = Math.max(cx + 78, w * 0.62);
+              const rw = Math.max(100, w - rx - 14);
+              ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+              ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(rx, topY + 8, rw, h - topY - 40, 12); else ctx.rect(rx, topY + 8, rw, h - topY - 40);
+              ctx.fill(); ctx.stroke();
+              ctx.textAlign = 'left'; ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Nunito, sans-serif';
+              ctx.fillText('🧪 Hiện tượng & Tính chất', rx + 10, topY + 28, rw - 18);
+              ctx.font = 'bold 11.5px Nunito, sans-serif'; ctx.fillStyle = '#0284c7';
+              ctx.fillText(\`• HCl nhỏ vào: \${effV.toFixed(1)} ml\`, rx + 10, topY + 52, rw - 18);
+              ctx.fillStyle = '#4f46e5';
+              ctx.fillText(\`• Độ pH đo được: \${pH.toFixed(2)}\`, rx + 10, topY + 74, rw - 18);
+              // pH color strip
+              const barW = rw - 20;
+              const pg = ctx.createLinearGradient(rx + 10, 0, rx + 10 + barW, 0);
+              pg.addColorStop(0, '#ef4444'); pg.addColorStop(0.5, '#22c55e'); pg.addColorStop(1, '#a855f7');
+              ctx.fillStyle = pg; ctx.fillRect(rx + 10, topY + 86, barW, 10);
+              const phX = rx + 10 + (pH / 14) * barW;
+              ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(phX, topY + 91, 5, 0, Math.PI * 2); ctx.fill();
+              // Qualitative status badge
+              const statusTxt = Math.abs(diff) <= 1e-6 ? 'Điểm tương đương: Mất màu hồng!' : (diff > 0 ? 'Dư OH⁻: Dung dịch màu HỒNG' : 'Dư H⁺: Dung dịch KHÔNG MÀU');
+              ctx.fillStyle = diff > 1e-6 ? '#db2777' : (Math.abs(diff) <= 1e-6 ? '#059669' : '#d97706');
+              ctx.font = 'bold 11.5px Nunito, sans-serif';
+              ctx.fillText(statusTxt, rx + 10, topY + 122, rw - 18);
+              ctx.fillStyle = '#475569'; ctx.font = '11px Nunito, sans-serif';
+              ctx.fillText('PTHH: HCl + NaOH → NaCl + H₂O', rx + 10, topY + 146, rw - 18);
+              ctx.fillText(step <= 0 ? 'Trạng thái: Ban đầu (chưa mở van)' : (step === 1 ? 'Đang nhỏ giọt & phản ứng...' : 'Hoàn tất: Quan sát màu chỉ thị'), rx + 10, topY + 168, rw - 18);
+            `
+          };
+        }
         if (/hóa|phản ứng|hcl|zn|nhiệt độ|ph|axit|bazơ|khí/.test(low)) {
           return {
             id, subject: 'Hóa học', icon: '🧪',
@@ -59131,10 +61090,12 @@ const PROBLEMS = [
         AIVoice.stop();
         state.problemId = prob.id;
         initParams(prob);
-        state.stepIndex = -1;
+        state.stepIndex = 0;
+        state.stepStartTime = 0;
         SoundFX.victory();
         renderAll();
-        resetSim(false);
+        resetSim(true);
+        if (typeof ensureLoopRunning === 'function') ensureLoopRunning();
         setTimeout(() => { resizeCanvas(); drawFrame(); }, 50);
         renderCustomList();
       }
@@ -59278,14 +61239,19 @@ CHỈ TRẢ VỀ DUY NHẤT 1 ĐỐI TƯỢNG JSON HỢP LỆ (không markdown \
   "modelDesc": "Mô hình toán học / công thức khoa học chuẩn dùng thẻ <span class=\\"math-chip\\">...</span> với ký hiệu chuẩn SGK",
   "metricsCode": "Thân hàm JS (CHỈ phần thân, không bọc function(){}) nhận biến (p) và return mảng đúng 4 thẻ: [{label, value, color}]. Màu hợp lệ: text-indigo-600, text-sky-600, text-rose-600, text-emerald-600, text-amber-600.",
   "stepsCode": "Thân hàm JS (CHỈ phần thân, không bọc function(){}) nhận biến (p) và return mảng 3–4 bước: [{title:'Bước 1: ...', body:'...'}]. Công thức bọc trong <span class=\\"math-chip\\">...</span>, tính số liệu động từ p.",
-  "drawCode": "Thân hàm JS (CHỈ phần thân, không bọc function(){}) nhận (ctx, w, h, p, t, H) để vẽ mô phỏng 2D/3D trực quan sắc nét trên Canvas kích thước w x h theo thời gian t (giây). Mở đầu bằng H.drawStudioBackdrop(w, h, '#eef2ff'); vẽ mô hình vật thể/hình học/đồ thị ĐÚNG với bài toán người dùng yêu cầu, có chuyển động theo t, nhãn số liệu tiếng Việt rõ ràng, không tràn khung."
+  "drawCode": "Thân hàm JS (CHỈ phần thân, không bọc function(){}) nhận (ctx, w, h, p, t, H) để vẽ MÔ PHỎNG ĐỘNG 60FPS ĐỒNG BỘ THEO TỪNG BƯỚC trên Canvas w x h. BẮT BUỘC dùng t (giây), H.stepIndex (0: Bước 1, 1: Bước 2, 2+: Bước 3/Kết luận) và H.stepElapsed (giây trong bước hiện tại). Mở đầu bằng H.drawStudioBackdrop(w, h, '#f8fafc');"
 }
 
-QUY TẮC BẮT BUỘC:
-- Có từ 2 đến 4 thanh trượt trong "sliders", mỗi key chỉ gồm chữ cái/số tiếng Anh (a, b, v0, alpha, L, R, m, T...), default nằm giữa min và max.
-- Trong "metricsCode", "stepsCode", "drawCode": chỉ dùng JS thuần an toàn, KHÔNG lỗi cú pháp, KHÔNG gọi hàm bên ngoài ngoài Math, ctx và H.drawStudioBackdrop(w, h, hex), H.drawSkyAndGround(w, h, groundRatio), H.drawCloud(x, y, scale), H.drawArrow(x1, y1, x2, y2, color, width).
-- Phải trả về giá trị hợp lệ (return [...]) trong metricsCode và stepsCode.
-- Nếu có ảnh chụp đề bài, đọc chính xác toàn bộ số liệu và yêu cầu trong ảnh để đưa vào đề bài, thanh trượt, hình vẽ và lời giải.`;
+QUY TẮC BẮT BUỘC CHO THÍ NGHIỆM & MÔ PHỎNG ĐỘNG:
+1. PHÂN VAI RÕ RÀNG: Phần lời giải ("stepsCode") tính toán ĐỊNH LƯỢNG (mol, pH, vận tốc, lực, thể tích...). Phần mô phỏng ("drawCode") PHẢI THỂ HIỆN TRỰC QUAN TÍNH CHẤT & HIỆN TƯỢNG VẬT LÍ / HÓA HỌC ĐANG DIỄN RA (nhỏ từng giọt từ buret đặt PHÍA TRÊN miệng bình, gợn sóng mặt thoáng, đổi màu chất chỉ thị mượt theo pH, sủi bọt khí bay lên, kết tủa lắng xuống, tỏa/thu nhiệt, hạt ion/phân tử chuyển động, sóng/con lắc/tia sáng chuyển động), TUYỆT ĐỐI KHÔNG VẼ ẢNH TĨNH!
+2. ĐỒNG BỘ CHUYỂN ĐỘNG THEO TỪNG BƯỚC (H.stepIndex & H.stepElapsed):
+   - Bước 1 (H.stepIndex <= 0): Dựng dụng cụ & trạng thái ban đầu (chất ban đầu, màu sắc ban đầu, gợn sóng nhẹ).
+   - Bước 2 (H.stepIndex === 1): PHẢN ỨNG / QUÁ TRÌNH CHẠY ĐỘNG THỰC SỰ theo t và H.stepElapsed (giọt rơi liên tục, lượng chất tăng dần tự động từ 0 đến giá trị phản ứng, màu sắc biến đổi dần, bọt khí/kết tủa/chuyển động tăng tốc).
+   - Bước 3+ (H.stepIndex >= 2): HIỆN TƯỢNG & TÍNH CHẤT CUỐI CÙNG (điểm tương đương, màu dung dịch cuối, thang đo pH/nhiệt độ, kết tủa/khí tạo thành, trạng thái cân bằng) kèm nhãn nhận xét tính chất rõ ràng.
+3. THÔNG SỐ MẶC ĐỊNH HỢP LÍ: Trong "sliders" (2–4 thanh trượt), KHÔNG đặt default = 0 cho chất phản ứng chính (VD: thể tích nhỏ vào phải đặt default > 0 như 20–25 ml) để ngay khi mở mô phỏng đã có số liệu định lượng và hiện tượng phản ứng rõ ràng.
+4. VÙNG AN TOÀN KHUNG HÌNH (CHỐNG CẮT CHỮ TRÊN ĐIỆN THOẠI): Mọi dụng cụ và chữ PHẢI nằm trong y ∈ [48, h - 18] (chừa 48px phía trên cho thanh Bước k/N) và x ∈ [18, w - 18]; luôn truyền maxWidth cho ctx.fillText(..., maxWidth) để KHÔNG BAO GIỜ bị cắt chữ ở mép phải.
+5. AN TOÀN MÃ JS: Chỉ dùng JS thuần, Math, ctx và các hàm trong H (H.drawStudioBackdrop, H.drawSkyAndGround, H.drawCloud, H.drawArrow, H.stepIndex, H.stepElapsed, H.totalSteps). Phải return mảng hợp lệ trong metricsCode và stepsCode.
+6. Nếu có ảnh chụp đề bài, đọc chính xác toàn bộ số liệu và yêu cầu trong ảnh.`;
 
       function extractJsonSafe(rawText) {
         const cleaned = String(rawText || '')
@@ -59404,8 +61370,9 @@ QUY TẮC BẮT BUỘC:
               headers: { 'Content-Type': 'application/json' },
               signal: ctrl.signal,
               body: JSON.stringify({
-                prompt: promptText,
+                prompt: promptText + (promptText ? "\n\n[Yêu cầu kỹ thuật cho drawCode/sliders — KHÔNG chép vào statement: Mô phỏng PHẢI có chuyển động 60fps liên tục theo thời gian t và đồng bộ theo từng bước H.stepIndex (Bước 1: trạng thái ban đầu; Bước 2: quá trình/phản ứng diễn ra động như nhỏ giọt từ buret đặt phía trên bình, gợn sóng, sủi bọt khí, kết tủa, đổi màu chỉ thị mượt theo pH; Bước 3+: thể hiện rõ tính chất & hiện tượng sau phản ứng). Đặt default thanh trượt > 0 để thấy ngay phản ứng. Vẽ toàn bộ dụng cụ & chữ trong vùng an toàn y >= 48 và x ∈ [18, w-18] có maxWidth để không bị cắt chữ trên điện thoại.]" : ""),
                 subject: selectedSubject,
+                systemPrompt: AI_STUDIO_SYS_PROMPT,
                 imageBase64: attachedFile?.base64 || null,
                 imageMimeType: attachedFile?.mimeType || null,
                 fileText: attachedFile?.text || null
