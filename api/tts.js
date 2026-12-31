@@ -486,14 +486,14 @@ module.exports = async function handler(req, res) {
     const edgeRate = /^[+-]\d{1,2}%$/.test(String(body.edgeRate || '')) ? String(body.edgeRate) : '+6%';
     const edgePitch = /^[+-]\d{1,2}Hz$/.test(String(body.edgePitch || '')) ? String(body.edgePitch) : '+0Hz';
 
-    // 0) Tầng 0 — Vercel Blob Global CDN Cache (Singapore Edge): phát tức thì ~0.1s, 0 tốn quota Gemini!
+    // 0) Tầng 0 — Vercel Blob Global CDN Cache (Singapore Edge): áp dụng cho MỌI chế độ (auto & studio) để phát tức thì ~0.1s!
     const cacheHash = crypto
       .createHash('sha256')
-      .update(`v2|${mode}|${voiceName}|${stylePrompt}|${text}`)
+      .update(`v2|${voiceName}|${text}`)
       .digest('hex')
       .slice(0, 32);
 
-    if (mode === 'studio' && blobToken) {
+    if (blobToken) {
       const cachedHit = await lookupVercelBlobCache(blobToken, cacheHash);
       if (cachedHit) {
         res.setHeader('Cache-Control', 'public, max-age=86400');
