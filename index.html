@@ -41894,10 +41894,10 @@ const PROBLEMS = [
           showVoiceToast(true, `🎙️ ${presetPreviewCheck.label.split('(')[0].trim()} đang tải giọng, sắp đọc ngay...`);
           return;
         }
-        // 1) Mở khóa Web Audio API ĐỒNG BỘ ngay trong click/tap trước khi gọi mạng!
-        unlockTtsAudioSync();
-        // 2) Dừng giọng cũ gọn gàng
+        // 1) Dừng giọng cũ TRƯỚC, rồi mới mở khóa sharedAudio ĐỒNG BỘ ngay trong cú chạm
+        // (nếu gọi stop() sau unlock thì stop() sẽ gọi sharedAudio.pause() làm hỏng lệnh mở khóa loa trên iPhone/iOS!)
         stop();
+        unlockTtsAudioSync();
         activeSpokenKey = reqKey;
         isFetchingVoice = true;
         const myToken = ++playToken;
@@ -61816,19 +61816,15 @@ const PROBLEMS = [
       const now = Date.now();
       if (now - lastWelcomeClickAt < 1800) return; // Chống bấm liên tục làm ngắt giọng AI
       lastWelcomeClickAt = now;
-      SoundFX.unlock();
-      AIVoice.unlockAudio();
       welcomeAudioPlayed = true;
       const btn = document.getElementById('playWelcomeGreetingBtn');
       if (btn) btn.classList.remove('animate-bounce');
       if (welcomeSpeakTimer) { clearTimeout(welcomeSpeakTimer); welcomeSpeakTimer = null; }
       if (SoundFX.isEnabled()) SoundFX.welcomeFanfare();
-      welcomeSpeakTimer = setTimeout(() => {
-        welcomeSpeakTimer = null;
-        if (state.welcomeMode && AIVoice.isEnabled()) {
-          AIVoice.speak(WELCOME_GREETING_TEXT);
-        }
-      }, 260);
+      // Gọi AIVoice.speak ĐỒNG BỘ ngay trong thao tác chạm (KHÔNG bọc setTimeout) để iPhone/Safari không chặn tiếng!
+      if (state.welcomeMode && AIVoice.isEnabled()) {
+        AIVoice.speak(WELCOME_GREETING_TEXT);
+      }
     }
 
     const playWelcomeBtn = document.getElementById('playWelcomeGreetingBtn');
@@ -61989,9 +61985,7 @@ const PROBLEMS = [
 
     const autoStepsBtn = document.getElementById('autoStepsBtn');
     if (autoStepsBtn) autoStepsBtn.addEventListener('click', () => {
-      // Mở khóa âm thanh ĐỒNG BỘ ngay trong thao tác bấm nút (bắt buộc cho iPhone/Android/Chrome!)
       SoundFX.unlock();
-      AIVoice.unlockAudio();
       if (isAutoStepping) {
         stopAutoSteps();
         AIVoice.stop();
@@ -63218,7 +63212,7 @@ QUY TẮC BẮT BUỘC CHO THÍ NGHIỆM & MÔ PHỎNG ĐỘNG:
         setSession(guestUser);
         applySessionUI();
         SoundFX.pop();
-        if (typeof playWelcomeIntro === 'function') setTimeout(() => playWelcomeIntro(true), 120);
+        if (typeof playWelcomeIntro === 'function') playWelcomeIntro(true);
       });
 
       // Tabs
@@ -63258,7 +63252,7 @@ QUY TẮC BẮT BUỘC CHO THÍ NGHIỆM & MÔ PHỎNG ĐỘNG:
         setSession(found);
         applySessionUI();
         SoundFX.victory();
-        if (typeof playWelcomeIntro === 'function') setTimeout(() => playWelcomeIntro(true), 180);
+        if (typeof playWelcomeIntro === 'function') playWelcomeIntro(true);
       });
 
       // Register
