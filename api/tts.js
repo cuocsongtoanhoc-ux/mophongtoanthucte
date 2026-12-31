@@ -277,8 +277,8 @@ async function lookupVercelBlobCache(blobToken, cacheKeyHash) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 2200);
   try {
-    const prefix = `tts-v2/${cacheKeyHash}.wav`;
-    const res = await fetch(`https://blob.vercel-storage.com?prefix=${encodeURIComponent(prefix)}&limit=1`, {
+    const prefix = `tts-v2/${cacheKeyHash}`;
+    const res = await fetch(`https://blob.vercel-storage.com?prefix=${encodeURIComponent(prefix)}&limit=3`, {
       method: 'GET',
       signal: ctrl.signal,
       headers: {
@@ -289,31 +289,36 @@ async function lookupVercelBlobCache(blobToken, cacheKeyHash) {
     clearTimeout(timer);
     if (!res.ok) return null;
     const data = await res.json();
-    const hit = Array.isArray(data?.blobs) ? data.blobs.find(b => b.pathname === prefix || b.pathname?.startsWith(`tts-v2/${cacheKeyHash}`)) : null;
-    return hit && hit.url ? hit.url : null;
+    const blobs = Array.isArray(data?.blobs) ? data.blobs : [];
+    // Prefer Gemini Southern .wav if present, otherwise Google Neural2 .mp3
+    const wavHit = blobs.find(b => b.pathname === `${prefix}.wav`);
+    if (wavHit && wavHit.url) return { url: wavHit.url, mimeType: 'audio/wav', engine: 'gemini-tts' };
+    const mp3Hit = blobs.find(b => b.pathname === `${prefix}.mp3`);
+    if (mp3Hit && mp3Hit.url) return { url: mp3Hit.url, mimeType: 'audio/mpeg', engine: 'google-neural2' };
+    return null;
   } catch (_) {
     clearTimeout(timer);
     return null;
   }
 }
 
-async function saveToVercelBlobCache(blobToken, cacheKeyHash, wavBuffer) {
-  if (!blobToken || !wavBuffer || wavBuffer.length < 200) return null;
+async function saveToVercelBlobCache(blobToken, cacheKeyHash, audioBuffer, ext = 'wav', contentType = 'audio/wav') {
+  if (!blobToken || !audioBuffer || audioBuffer.length < 200) return null;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 5000);
   try {
-    const pathname = `tts-v2/${cacheKeyHash}.wav`;
+    const pathname = `tts-v2/${cacheKeyHash}.${ext}`;
     const res = await fetch(`https://blob.vercel-storage.com/${pathname}`, {
       method: 'PUT',
       signal: ctrl.signal,
       headers: {
         'Authorization': `Bearer ${blobToken}`,
         'x-api-version': '7',
-        'x-content-type': 'audio/wav',
+        'x-content-type': contentType,
         'x-cache-control-max-age': '31536000',
         'x-add-random-suffix': '0'
       },
-      body: wavBuffer
+      body: audioBuffer
     });
     clearTimeout(timer);
     if (!res.ok) return null;
@@ -322,6 +327,49 @@ async function saveToVercelBlobCache(blobToken, cacheKeyHash, wavBuffer) {
   } catch (_) {
     clearTimeout(timer);
     return null;
+  }
+}
+
+async function fetchGoogleCloudNeural2Mp3(gttsKey, text, isMale = true, timeoutMs = 6000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const voiceName = isMale ? 'vi-VN-Neural2-D' : 'vi-VN-Neural2-A';
+    const ssmlBody = escapeXml(text)
+      .replace(/(Bước\s*\d+\.)\s*/gi, "$1<break time='260ms'/> ")
+      .replace(/([.!?])\s+/g, "$1<break time='210ms'/> ");
+    const ssml = `<speak>${ssmlBody}</speak>`;
+    const res = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(gttsKey)}`, {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        input: { ssml },
+        voice: { languageCode: 'vi-VN', name: voiceName },
+        audioConfig: {
+          audioEncoding: 'MP3',
+          speakingRate: isMale ? 1.07 : 1.05,
+          pitch: isMale ? 0.6 : 0.8,
+          effectsProfileId: ['headphone-class-device']
+        }
+      })
+    });
+    clearTimeout(timer);
+    if (!res.ok) {
+      const errTxt = await res.text().catch(() => '');
+      throw new Error(`Google Cloud TTS HTTP ${res.status}: ${errTxt.slice(0, 100)}`);
+    }
+    const data = await res.json();
+    if (!data?.audioContent) throw new Error('Google Cloud TTS returned empty audio');
+    return {
+      data: data.audioContent,
+      mimeType: 'audio/mpeg',
+      engine: 'google-neural2',
+      voice: voiceName
+    };
+  } catch (err) {
+    clearTimeout(timer);
+    throw err;
   }
 }
 
@@ -395,17 +443,25 @@ module.exports = async function handler(req, res) {
 
   const rawKeys = (process.env.GEMINI_API_KEY || '').trim();
   const apiKeys = rawKeys.split(/[,\n;]+/).map(k => k.trim()).filter(Boolean);
+  const gttsKey = (process.env.GOOGLE_TTS_API_KEY || '').trim();
   const blobToken = (process.env.BLOB_READ_WRITE_TOKEN || '').trim();
 
   if (req.method === 'GET') {
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({
       ok: true,
-      hasKey: apiKeys.length > 0,
+      hasKey: apiKeys.length > 0 || gttsKey.length > 0,
       keyCount: apiKeys.length,
       geminiConfigured: apiKeys.length > 0,
+      googleNeural2Ready: gttsKey.length > 0,
       blobCacheReady: blobToken.length > 0,
-      engines: [...(blobToken ? ['vercel-blob-cdn'] : []), ...(apiKeys.length ? ['gemini-tts'] : []), 'edge-neural', 'google-vi']
+      engines: [
+        ...(blobToken ? ['vercel-blob-cdn'] : []),
+        ...(gttsKey ? ['google-neural2'] : []),
+        ...(apiKeys.length ? ['gemini-tts'] : []),
+        'edge-neural',
+        'google-vi'
+      ]
     });
   }
 
@@ -438,13 +494,13 @@ module.exports = async function handler(req, res) {
       .slice(0, 32);
 
     if (mode === 'studio' && blobToken) {
-      const cachedUrl = await lookupVercelBlobCache(blobToken, cacheHash);
-      if (cachedUrl) {
+      const cachedHit = await lookupVercelBlobCache(blobToken, cacheHash);
+      if (cachedHit) {
         res.setHeader('Cache-Control', 'public, max-age=86400');
         return res.status(200).json({
-          url: cachedUrl,
-          mimeType: 'audio/wav',
-          engine: 'gemini-tts',
+          url: cachedHit.url,
+          mimeType: cachedHit.mimeType,
+          engine: cachedHit.engine,
           cached: true
         });
       }
@@ -452,8 +508,36 @@ module.exports = async function handler(req, res) {
 
     const errors = [];
     let geminiQuotaExceeded = false;
+    const isMaleVoice = edgeVoice === 'vi-VN-NamMinhNeural' || ['Puck', 'Charon', 'Fenrir', 'Orus'].includes(voiceName);
+    const preferGemini = Boolean(body.preferGemini);
 
-    // 1) Ưu tiên 1: Giọng AI Miền Nam Gemini -> tự động lưu vĩnh viễn vào Vercel Blob cho mọi người dùng sau!
+    // 1) Ưu tiên 1 (Siêu nhanh ~0.3s, 1M ký tự miễn phí/tháng): Google Cloud Neural2 MP3 -> lưu vĩnh viễn vào Vercel Blob
+    if (!preferGemini && gttsKey) {
+      try {
+        const gRes = await fetchGoogleCloudNeural2Mp3(gttsKey, text, isMaleVoice, 6000);
+        if (blobToken && gRes?.data) {
+          const mp3Buf = Buffer.from(gRes.data, 'base64');
+          const savedUrl = await saveToVercelBlobCache(blobToken, cacheHash, mp3Buf, 'mp3', 'audio/mpeg');
+          if (savedUrl) {
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+            return res.status(200).json({
+              url: savedUrl,
+              mimeType: 'audio/mpeg',
+              engine: 'google-neural2',
+              voice: gRes.voice,
+              cached: false,
+              savedToBlob: true
+            });
+          }
+        }
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        return res.status(200).json(gRes);
+      } catch (e) {
+        errors.push('google-neural2:' + (e?.message || e));
+      }
+    }
+
+    // 2) Dự phòng / Khi yêu cầu đặc biệt Gemini Miền Nam: Gemini TTS -> lưu vĩnh viễn vào Vercel Blob
     if (mode === 'studio' && apiKeys.length > 0) {
       try {
         const gem = await fetchGeminiTtsWithPool(apiKeys, text, voiceName, stylePrompt);
@@ -463,7 +547,7 @@ module.exports = async function handler(req, res) {
           const wavBuf = /wav|mpeg|mp3/i.test(gem.mimeType || '')
             ? Buffer.from(gem.data, 'base64')
             : pcmBase64ToWavBufferServer(gem.data, sr);
-          const savedUrl = await saveToVercelBlobCache(blobToken, cacheHash, wavBuf);
+          const savedUrl = await saveToVercelBlobCache(blobToken, cacheHash, wavBuf, 'wav', 'audio/wav');
           if (savedUrl) {
             res.setHeader('Cache-Control', 'public, max-age=86400');
             return res.status(200).json({

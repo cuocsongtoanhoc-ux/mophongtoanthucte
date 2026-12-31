@@ -41517,9 +41517,11 @@ const PROBLEMS = [
         const effRate = Math.max(0.78, Math.min(1.38, rate));
         const engineTag = packet.engine === 'gemini-tts'
           ? 'Gemini AI Miền Nam'
-          : (packet.quotaFallback
-            ? (packet.engine === 'edge-neural' ? 'Edge VN • Gemini hết lượt miễn phí' : 'Google VN • Gemini hết lượt miễn phí')
-            : (packet.engine === 'edge-neural' ? 'Edge Neural VN' : 'Google VN'));
+          : (packet.engine === 'google-neural2'
+            ? 'Google Neural2 Studio'
+            : (packet.quotaFallback
+              ? (packet.engine === 'edge-neural' ? 'Edge VN • Gemini hết lượt miễn phí' : 'Google VN • Gemini hết lượt miễn phí')
+              : (packet.engine === 'edge-neural' ? 'Edge Neural VN' : 'Google VN')));
         const statusMsg = `${labelText} (${engineTag})`;
 
         // Ưu tiên 1: Web Audio API (đã mở khóa đồng bộ ngay lúc bấm -> KHÔNG BAO GIỜ bị chặn trên iPhone/Android/Chrome!)
