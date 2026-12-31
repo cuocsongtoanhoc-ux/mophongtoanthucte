@@ -5766,7 +5766,7 @@ const PROBLEMS = [
           const dh = AC * Math.sin(p.alpha * Math.PI / 180);
           const hBuild = p.hEye + dh;
           return [
-            { title: 'Bước 1: Tính các góc của ΔABC', body: `• <span class="math-chip">∠BAC = ${p.beta}° − ${p.alpha}° = ${gA}°</span><br>• <span class="math-chip">∠ABC = 90° − ${p.beta}°° = ${gB}°</span><br>• <span class="math-chip">∠ACB = 180° − ${gA}° − ${gB}° = ${gC}°</span>.` },
+            { title: 'Bước 1: Tính các góc của ΔABC', body: `• <span class="math-chip">∠BAC = ${p.beta}° − ${p.alpha}° = ${gA}°</span><br>• <span class="math-chip">∠ABC = 90° − ${p.beta}° = ${gB}°</span><br>• <span class="math-chip">∠ACB = 180° − ${gA}° − ${gB}° = ${gC}°</span>.` },
             { title: 'Bước 2: Tính cạnh AC bằng Định lí sin', body: `<span class="math-chip">AC / sin B = BC / sin A ⇒ AC = ${p.hAnt}·sin ${gB}° / sin ${gA}° ≈ ${AC.toFixed(2)} m</span>.` },
             { title: 'Bước 3: Tính chênh lệch độ cao từ A đến nóc nhà C', body: `Gọi H là hình chiếu của C lên phương ngang qua A:<br><span class="math-chip">CH = AC·sin ${p.alpha}° ≈ ${dh.toFixed(2)} m</span>.` },
             { title: 'Bước 4: Cộng độ cao vị trí A để ra chiều cao toà nhà', body: `Chiều cao toà nhà là <span class="math-chip">h = ${p.hEye} + ${dh.toFixed(2)} ≈ ${hBuild.toFixed(2)} m</span>.` }
@@ -7029,13 +7029,15 @@ const PROBLEMS = [
         ],
         modelHtml: (p) => {
           const info = calcFishing(p);
-          return `Điểm <b>E(${p.ae}; 12)</b>, <b>F(15; ${p.cf})</b> ⇒ đường biên <span class="math-chip">EF: ${info.A}x + ${info.B}y + ${info.C} = 0</span>. Khoảng cách <span class="math-chip">d(B, EF) ≈ ${info.dist.toFixed(2)} m</span> ${p.castR >= info.dist ? '≤ R ⇒ <b class="text-rose-600">Có thể rơi vào khu vịt!</b>' : '> R ⇒ <b class="text-emerald-700">An toàn, không rơi vào khu vịt!</b>'}`;
+          const cTerm = info.C < 0 ? `− ${Math.abs(info.C)}` : `+ ${info.C}`;
+          return `Điểm <b>E(${p.ae}; 12)</b>, <b>F(15; ${p.cf})</b> ⇒ đường biên <span class="math-chip">EF: ${info.A}x + ${info.B}y ${cTerm} = 0</span>. Khoảng cách <span class="math-chip">d(B, EF) ≈ ${info.dist.toFixed(2)} m</span> ${p.castR >= info.dist ? '≤ R ⇒ <b class="text-rose-600">Có thể rơi vào khu vịt!</b>' : '> R ⇒ <b class="text-emerald-700">An toàn, không rơi vào khu vịt!</b>'}`;
         },
         steps: (p) => {
           const info = calcFishing(p);
+          const cTerm = info.C < 0 ? `− ${Math.abs(info.C)}` : `+ ${info.C}`;
           return [
             { title: 'Bước 1: Xác định toạ độ các điểm trên hệ trục Oxy', body: `Đặt B(0;0), C(15;0), A(0;12), D(15;12). Suy ra:<br>• <span class="math-chip">E(${p.ae}; 12)</span> và <span class="math-chip">F(15; ${p.cf})</span>.` },
-            { title: 'Bước 2: Viết phương trình tổng quát đường biên EF', body: `Vectơ chỉ phương <span class="math-chip">EF⃗ = (${15 - p.ae}; ${p.cf - 12})</span> ⇒ VTPT <span class="math-chip">n⃗ = (${info.A}; ${info.B})</span>.<br>Phương trình: <span class="math-chip">${info.A}x + ${info.B}y + ${info.C} = 0</span>.` },
+            { title: 'Bước 2: Viết phương trình tổng quát đường biên EF', body: `Vectơ chỉ phương <span class="math-chip">EF⃗ = (${15 - p.ae}; ${p.cf - 12})</span> ⇒ VTPT <span class="math-chip">n⃗ = (${info.A}; ${info.B})</span>.<br>Phương trình: <span class="math-chip">${info.A}x + ${info.B}y ${cTerm} = 0</span>.` },
             { title: 'Bước 3: Tính khoảng cách từ B(0; 0) đến đường thẳng EF', body: `<span class="math-chip">d(B, EF) = |${info.C}| / √(${info.A}² + ${info.B}²) ≈ ${info.dist.toFixed(2)} m</span>.` },
             { title: 'Bước 4: So sánh với tầm quăng R = ' + p.castR + ' m', body: `Vì <b>${p.castR} m ${p.castR >= info.dist ? '≥' : '<'} ${info.dist.toFixed(2)} m</b> nên lưỡi câu <b>${p.castR >= info.dist ? 'CÓ THỂ' : 'KHÔNG THỂ'} rơi vào nơi nuôi vịt</b>.` }
           ];
@@ -7799,10 +7801,13 @@ const PROBLEMS = [
           const halfRad = (p.dPhiDeg * Math.PI) / 360;
           const A = Math.abs(2 * p.amp * Math.cos(halfRad));
           const phiAvgDeg = 30 - p.dPhiDeg / 2;
+          const phi2 = 30 - p.dPhiDeg;
+          const sgn2 = phi2 < 0 ? `− ${Math.abs(phi2)}°` : `+ ${phi2}°`;
+          const sgnAvg = phiAvgDeg < 0 ? `− ${Math.abs(phiAvgDeg).toFixed(1)}°` : `+ ${phiAvgDeg.toFixed(1)}°`;
           return [
-            { title: 'Bước 1: Viết phương trình dao động tổng hợp x(t) = x₁ + x₂', body: `<span class="math-chip">x(t) = ${p.amp}·[cos(πt/3 + 30°) + cos(πt/3 + ${(30 - p.dPhiDeg)}°)]</span>.` },
-            { title: 'Bước 2: Áp dụng công thức biến đổi tổng thành tích', body: `Dùng <span class="math-chip">cos u + cos v = 2·cos((u+v)/2)·cos((u−v)/2)</span>:<br>• (u + v)/2 = πt/3 + ${phiAvgDeg.toFixed(1)}°<br>• (u − v)/2 = ${(p.dPhiDeg / 2).toFixed(1)}°.` },
-            { title: 'Bước 3: Rút gọn biên độ A và pha ban đầu φ', body: `<span class="math-chip">x(t) = ${2*p.amp}·cos(${(p.dPhiDeg/2).toFixed(1)}°)·cos(πt/3 + ${phiAvgDeg.toFixed(1)}°)</span>.<br>Biên độ: <span class="math-chip">A = ${A.toFixed(2)} cm</span>${p.amp===2 && p.dPhiDeg===90 ? ' (= <b>2√2 cm</b>)' : ''}.` },
+            { title: 'Bước 1: Viết phương trình dao động tổng hợp x(t) = x₁ + x₂', body: `<span class="math-chip">x(t) = ${p.amp}·[cos(πt/3 + 30°) + cos(πt/3 ${sgn2})]</span>.` },
+            { title: 'Bước 2: Áp dụng công thức biến đổi tổng thành tích', body: `Dùng <span class="math-chip">cos u + cos v = 2·cos((u+v)/2)·cos((u−v)/2)</span>:<br>• (u + v)/2 = πt/3 ${sgnAvg}<br>• (u − v)/2 = ${(p.dPhiDeg / 2).toFixed(1)}°.` },
+            { title: 'Bước 3: Rút gọn biên độ A và pha ban đầu φ', body: `<span class="math-chip">x(t) = ${2*p.amp}·cos(${(p.dPhiDeg/2).toFixed(1)}°)·cos(πt/3 ${sgnAvg})</span>.<br>Biên độ: <span class="math-chip">A = ${A.toFixed(2)} cm</span>${p.amp===2 && p.dPhiDeg===90 ? ' (= <b>2√2 cm</b>)' : ''}.` },
             { title: 'Bước 4: Kết luận theo bài 1.13 SGK', body: `Dao động tổng hợp có biên độ <b>A ≈ ${A.toFixed(2)} cm</b> và pha ban đầu <b>φ = ${phiAvgDeg.toFixed(1)}°</b>${p.dPhiDeg===90 ? ' (<b>−π/12 rad</b>)' : ''}.` }
           ];
         },
@@ -27359,7 +27364,7 @@ const PROBLEMS = [
           const t2 = disc > 0 ? (10 + Math.sqrt(disc)) / 4.9 : NaN;
           const inZone = hCur > Hlim;
           return `<div class="space-y-1.5 text-sm">
-            <div>Bất phương trình: <b>−4,9t² + 20t + 1 > ${Hlim}</b> ⇔ <b>−4,9t² + 20t + ${(1 - Hlim)} > 0</b>.</div>
+            <div>Bất phương trình: <b>−4,9t² + 20t + 1 > ${Hlim}</b> ⇔ <b>−4,9t² + 20t ${1 - Hlim < 0 ? '− ' + Math.abs(1 - Hlim) : '+ ' + (1 - Hlim)} > 0</b>.</div>
             <div>Nghiệm: <b>t ∈ (${t1.toFixed(2).replace('.', ',')}; ${t2.toFixed(2).replace('.', ',')}) giây</b> (khoảng thời gian dài <b>${(t2 - t1).toFixed(2).replace('.', ',')} s</b>).</div>
             <div>Tại t = ${p.tVal.toFixed(2).replace('.', ',')} s: h = <b>${hCur.toFixed(2).replace('.', ',')} m</b> (${inZone ? 'Cao hơn ngưỡng ✓' : 'Thấp hơn ngưỡng'}).</div>
           </div>`;
@@ -34336,7 +34341,7 @@ const PROBLEMS = [
           const blocked = oi <= p.R;
           return [
             { title: 'Bước 1: Tìm vectơ chỉ phương của tia nhìn MN', body: `Ta có <b>MN⃗ = (${vx.toFixed(1)}; ${vy.toFixed(1)}; ${vz})</b>. Chia cho 3 lấy u⃗ = (${(vx/3).toFixed(2)}; ${(vy/3).toFixed(2)}; 4).` },
-            { title: 'Bước 2: Lập phương trình tham số đường thẳng MN', body: `<span class="math-box">x = ${p.mx} + ${(vx/3).toFixed(2)}t ; y = ${p.my} + ${(vy/3).toFixed(2)}t ; z = −4 + 4t</span>.` },
+            { title: 'Bước 2: Lập phương trình tham số đường thẳng MN', body: `<span class="math-box">x = ${p.mx} ${vx/3 < 0 ? '− ' + Math.abs(vx/3).toFixed(2) : '+ ' + (vx/3).toFixed(2)}t ; y = ${p.my} ${vy/3 < 0 ? '− ' + Math.abs(vy/3).toFixed(2) : '+ ' + (vy/3).toFixed(2)}t ; z = −4 + 4t</span>.` },
             { title: 'Bước 3: Tìm giao điểm I với mặt phẳng (Oxy)', body: `Cho z = 0 ⇒ −4 + 4t = 0 ⇒ <b>t = 1</b>. Thay vào phương trình được <b>I(${ix.toFixed(2)}; ${iy.toFixed(2)}; 0)</b> (nằm giữa M và N).` },
             { title: 'Bước 4: So sánh khoảng cách OI với bán kính R', body: `<b>OI = ${oi.toFixed(2)}</b> ${blocked ? `≤ R = ${p.R.toFixed(1)} ⇒ điểm I nằm trên tấm bìa nên <b>BỊ CHE KHUẤT</b>!` : `> R = ${p.R.toFixed(1)} ⇒ tia nhìn đi lọt ngoài tấm bìa nên <b>NHÌN THẤY VẬT</b>!`}` }
           ];
@@ -42057,6 +42062,7 @@ const PROBLEMS = [
           }
           if (ch === '\\') {
             let j = i + 1;
+            if (j < len && /[,;:!]/.test(str[j])) break;
             while (j < len && /[A-Za-z]/.test(str[j])) j++;
             const cmd = str.slice(i, j);
             if (STOP_OPS.test(cmd) || MULT_OPS.test(cmd)) break;
@@ -42131,8 +42137,10 @@ const PROBLEMS = [
         .replace(/[₀₁₂₃₄₅₆₇₈₉ₙₖᵢₘ]+/g, m => '_{' + [...m].map(c => subMap[c] || c).join('') + '}')
         .replace(/−/g, '-');
 
-      // 1) Set difference A \ B -> A \setminus B MUST run BEFORE any LaTeX commands are inserted!
-      s = s.replace(/([A-Za-z0-9)\]}])\s+\\\s+([A-Za-z0-9(\[{])/g, '$1 \\setminus $2');
+      // 1) Set difference A \ B (with or without spaces) -> A \setminus B MUST run BEFORE any LaTeX commands are inserted!
+      s = s.replace(/([A-Za-z0-9)\]}])\s*\\\s*([A-Za-z0-9(\[{])/g, '$1 \\setminus $2');
+      // Escape bare ampersand '&' so KaTeX does not treat it as an alignment tab
+      s = s.replace(/(?<!\\)&/g, '\\&');
 
       // 2) Convert limits lim(x → 2⁻), lim(t → 0⁺), lim(t → +∞) into textbook \displaystyle \lim_{...}
       s = s.replace(/\blim\s*\(\s*([^)→]+?)\s*→\s*([^)]+?)\s*\)/gi, (_, lhs, rhs) => {
@@ -42183,15 +42191,17 @@ const PROBLEMS = [
       s = s.replace(/√\[([^\]]+)\]/g, '\\sqrt{$1}');
       s = s.replace(/√(\d+(?:[.,]\d+)?|[A-Za-z])/g, '\\sqrt{$1}');
 
-      // 8) Powers with Unicode superscripts & multi-char caret exponents
+      // 8) Powers with Unicode superscripts, parenthesized exponents ^(expr), & multi-char caret exponents
       s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿᵗˣ]+/g, m => '^{' + [...m].map(c => supMap[c] || c).join('') + '}');
+      s = s.replace(/\^\(([^()]+)\)/g, '^{$1}');
       s = s.replace(/\^(\d+(?:[.,]\d+)?)/g, '^{$1}');
 
       // 9) Remaining Unicode subscripts
       s = s.replace(/[₀₁₂₃₄₅₆₇₈₉ₙₖᵢₘ]+/g, m => '_{' + [...m].map(c => subMap[c] || c).join('') + '}');
 
-      // 10) Named subscripts like h_max, T_tb, v_tb, S_TD, S_SX, M_e, M_o, Δ_Q, S_n, u_n, v_0
-      s = s.replace(/_(max|min|đ|kéo|TB|tb|TD|SX|trung\s*bình)\b/g, '_{\\text{$1}}');
+      // 10) Named & Vietnamese subscripts like h_max, R_gốc, S_lưới, S_đáy, r_tối ưu, x_CĐ
+      s = s.replace(/_(max|min|đ|kéo|TB|tb|TD|SX|tối\s*ưu|trung\s*bình)\b/gi, '_{\\text{$1}}');
+      s = s.replace(/_([A-Za-zÀ-ỹ]*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐ][A-Za-zÀ-ỹ]*)/g, '_{\\text{$1}}');
       s = s.replace(/_([A-Za-z0-9]{2,})/g, '_{$1}');
 
       // 11) Upright physical & math units right after numbers/expressions
@@ -42229,15 +42239,15 @@ const PROBLEMS = [
       // 14) Convert ALL mathematical fractions (a/b, 50x/\sqrt{x^2+16}, (a+b)/c, ...) into proper LaTeX \dfrac{...}{...}
       s = convertSlashesToFrac(s);
 
-      // 15) Wrap contiguous Vietnamese phrases (preserving spaces & adjacent unaccented words) inside \text{...}
+      // 15) Wrap contiguous Vietnamese phrases (never swallowing LaTeX commands like \circ or subscripts/superscripts)
       const __viAccent = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐ]/;
-      s = s.replace(/(\\text\{[^}]*\}|\\mathrm\{[^}]*\})|((?:[A-Za-zÀ-ỹ]{2,}\s+)*[A-Za-zÀ-ỹ]*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐ][A-Za-zÀ-ỹ]*(?:\s+[A-Za-zÀ-ỹ]{2,})*)/g, (m, keep, phrase) => {
+      s = s.replace(/(\\text\{[^}]*\}|\\mathrm\{[^}]*\}|\\[A-Za-z]+)|((?:(?<![\\_^{])[A-Za-zÀ-ỹ]{2,}\s+)*[A-Za-zÀ-ỹ]*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐ][A-Za-zÀ-ỹ]*(?:\s+(?![\\])[A-Za-zÀ-ỹ]{2,})*)/g, (m, keep, phrase) => {
         if (keep) return keep;
-        if (!phrase || !__viAccent.test(phrase)) return m;
-        // Avoid swallowing LaTeX command names
-        if (phrase.includes('\\')) return m;
+        if (!phrase || !__viAccent.test(phrase) || phrase.includes('\\')) return m;
         return `\\,\\text{${phrase.trim()}}\\,`;
       });
+      // Strip any dangling trailing _ or ^ that would break KaTeX
+      s = s.replace(/[_^]\s*$/, '');
       return s.replace(/\s+/g, ' ').trim();
     }
 
@@ -42248,11 +42258,16 @@ const PROBLEMS = [
       if (!/(M_e|M_o|Δ_Q|Q[₁₂₃]|x̄(?:_[A-Z])?|s(?:_[A-Z])?²|C_n²|[CPR]'\(x\)|[va]\(t\)|P\([A-Z]\|[A-Z]\)|\bOxyz\b|[A-Za-z]_[a-zA-Z0-9đĐ{]+|[a-zA-Z]²\s*[<>≤≥]\s*[a-zA-Z]²|Vmax|Smax|hmax|\b[A-Z]\s*⇒\s*[A-Z]\b|\b[xyz]\s*[=><≤≥]\s*0\b)/u.test(src)) {
         return null;
       }
-      // Escape HTML first
+      // Escape HTML first; store rendered KaTeX fragments in placeholder array so later rules NEVER match inside earlier KaTeX HTML!
       let out = src.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const __kTokens = [];
       const k = (tex) => {
-        try { return window.katex.renderToString(tex, { throwOnError: false, displayMode: false }); }
-        catch (_) { return tex; }
+        let html = tex;
+        try { html = window.katex.renderToString(tex, { throwOnError: false, displayMode: false }); }
+        catch (_) {}
+        const idx = __kTokens.length;
+        __kTokens.push(html);
+        return `@@KTX${idx}@@`;
       };
       // Ordered replacements for crisp KaTeX math in titles & step headings
       const rules = [
@@ -42298,40 +42313,42 @@ const PROBLEMS = [
           changed = true;
         }
       }
-      return changed ? out : null;
+      return changed ? out.replace(/@@KTX(\d+)@@/g, (_, idx) => __kTokens[Number(idx)] || '') : null;
     }
 
     function renderInlineMathInElement(el) {
       if (!el || typeof window === 'undefined' || !window.katex) return;
-      if (el.dataset && el.dataset.inlineMathSrc === el.textContent) return;
-      const htmlRes = __formatInlineLatexHtml(el.textContent || '');
+      // CRITICAL: Never re-read textContent once KaTeX nodes exist (avoids duplicating <annotation> as "P⇒QP \Rightarrow QP⇒Q")!
+      if (el.querySelector && el.querySelector('.katex')) return;
+      const rawText = el.textContent || '';
+      if (el.dataset && el.dataset.inlineMathSrc === rawText) return;
+      const htmlRes = __formatInlineLatexHtml(rawText);
       if (htmlRes) {
         el.innerHTML = htmlRes;
-        if (el.dataset) el.dataset.inlineMathSrc = el.textContent;
+        if (el.dataset) el.dataset.inlineMathSrc = rawText;
       }
     }
 
     function renderLatexInContainer(root) {
       if (!root || typeof window === 'undefined' || !window.katex) return;
       // 1. Render all .math-box and .math-chip elements with KaTeX
-      if (root.matches && root.matches('#problemTitle, #problemStatement, .step-title')) { renderInlineMathInElement(root); }
+      if (root.matches && root.matches('#problemTitle, #problemStatement, .step-title') && !root.querySelector('.katex')) { renderInlineMathInElement(root); }
       root.querySelectorAll('.step-title, .telemetry-label, h3, h4').forEach(el => { if (!el.querySelector('.katex')) renderInlineMathInElement(el); });
       root.querySelectorAll('.math-box, .math-chip').forEach(el => {
-        if (el.dataset.katexDone === '1') return;
+        if (el.dataset.katexDone === '1' || el.querySelector('.katex')) return;
         const raw = (el.textContent || '').normalize('NFC');
         // Skip purely Vietnamese sentence callouts without math operators or symbols
         if (!/[=≤≥≠≈⇔⇒→∫√²³₀₁₂₃πφθαωΔ⃗̄⊥∥∠△_/]|\blim\b/i.test(raw)) return;
-        // If this chip is mostly Vietnamese prose (e.g. "Nếu a² < b² thì 0 < a < b" or "Không mua món nào"),
+        // If this chip/box is mostly Vietnamese prose (e.g. "Nếu a² < b² thì 0 < a < b" or long conclusion sentence),
         // format only inline math tokens so Vietnamese words keep crisp spacing & accents!
         const viWords = raw.match(/[A-Za-zÀ-ỹ]*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐ][A-Za-zÀ-ỹ]*/g) || [];
-        if (viWords.length >= 2 && !el.classList.contains('math-box')) {
+        if ((viWords.length >= 2 && !el.classList.contains('math-box')) || viWords.length >= 6) {
           const inlineRes = __formatInlineLatexHtml(raw);
           if (inlineRes) {
             el.innerHTML = inlineRes;
             el.dataset.katexDone = '1';
             return;
           }
-          // Even if no inline rule matched, avoid passing long Vietnamese prose into raw math mode
           if (viWords.length >= 3) {
             el.dataset.katexDone = '1';
             return;
@@ -42365,7 +42382,7 @@ const PROBLEMS = [
         inlineMathRe.lastIndex = 0;
         let m;
         while ((m = inlineMathRe.exec(text)) !== null) {
-          let matchStr = m[0].replace(/[.,;:]+$/, '');
+          let matchStr = m[0].replace(/[.,;:_^]+$/, '');
           while (matchStr.endsWith(')') && (matchStr.match(/\(/g) || []).length < (matchStr.match(/\)/g) || []).length) matchStr = matchStr.slice(0, -1);
           if (matchStr.length < 2 || /^[A-Za-z]+$/.test(matchStr)) continue;
           if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
