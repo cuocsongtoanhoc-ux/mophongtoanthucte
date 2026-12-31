@@ -38930,6 +38930,1147 @@ const PROBLEMS = [
             { title: 'Bước 3: Kết luận truy vết nguồn gốc', body: `<span class="math-box">Khả năng cao nhất phế phẩm xuất phát từ ${maxL}!</span>` }
           ];
         }
+      },
+
+      // ============================================================
+      // BỔ SUNG 16 MÔ PHỎNG MỞ ĐẦU & THỰC TẾ SGK KNTT TOÁN 10 – 11 – 12
+      // ============================================================
+      {
+        id: 't10_c1_b1_md',
+        grade: 10,
+        chapter: 'Chương I',
+        badge: 'Toán 10 • Chương I',
+        source: 'SGK Toán 10 Tập 1 – Bài 1 (Mở đầu), tr. 5',
+        icon: '⛵',
+        shortTitle: 'Vịnh Hạ Long: Câu nào là Mệnh đề?',
+        title: 'Phân biệt Mệnh đề toán học qua các phát biểu thực tế về Vịnh Hạ Long (Mở đầu Bài 1)',
+        sfxLabel: '🌊 Tiếng sóng biển Vịnh Hạ Long & hiệu ứng phân loại logic',
+        colorClass: 'from-sky-100 to-cyan-50 border-sky-300 text-sky-900',
+        statement: 'Khi tham quan Vịnh Hạ Long, các bạn học sinh đưa ra 4 câu nói: (1) "Vịnh Hạ Long là di sản thiên nhiên thế giới"; (2) "Vịnh Hạ Long nằm ở tỉnh Thanh Hóa"; (3) "Vịnh Hạ Long có bao nhiêu hòn đảo?"; (4) "Cảnh đẹp Vịnh Hạ Long thật tuyệt vời!". Hãy xác định câu nào là mệnh đề, câu nào không phải mệnh đề.',
+        defaults: { stmtIdx: 1 },
+        sliders: [
+          { key: 'stmtIdx', label: 'Chọn câu phát biểu (1 → 4)', min: 1, max: 4, step: 1, unit: '' }
+        ],
+        modelHtml: (p) => {
+          const info = [
+            { txt: '"Vịnh Hạ Long là di sản thiên nhiên thế giới."', isProp: true, val: 'ĐÚNG', why: 'Khẳng định có tính đúng–sai rõ ràng (UNESCO công nhận).' },
+            { txt: '"Vịnh Hạ Long nằm ở tỉnh Thanh Hóa."', isProp: true, val: 'SAI', why: 'Khẳng định sai vì Vịnh Hạ Long thuộc tỉnh Quảng Ninh — vẫn là một Mệnh đề!' },
+            { txt: '"Vịnh Hạ Long có bao nhiêu hòn đảo?"', isProp: false, val: 'KHÔNG PHẢI MỆNH ĐỀ', why: 'Đây là câu nghi vấn (câu hỏi), không có tính đúng hay sai.' },
+            { txt: '"Cảnh đẹp Vịnh Hạ Long thật tuyệt vời!"', isProp: false, val: 'KHÔNG PHẢI MỆNH ĐỀ', why: 'Đây là câu cảm thán thể hiện cảm xúc, không xác định đúng–sai.' }
+          ][(p.stmtIdx || 1) - 1];
+          return `Câu (${p.stmtIdx}): <b>${info.txt}</b> → <span class="math-chip">${info.isProp ? 'LÀ MỆNH ĐỀ (' + info.val + ')' : info.val}</span>. ${info.why}`;
+        },
+        steps: (p) => [
+          { title: 'Bước 1: Nhớ định nghĩa Mệnh đề toán học', body: 'Mệnh đề là một <b>câu khẳng định</b> có tính <b>đúng</b> hoặc <b>sai</b> rõ ràng (không thể vừa đúng vừa sai).' },
+          { title: 'Bước 2: Loại bỏ câu hỏi, câu cảm thán, câu mệnh lệnh', body: 'Câu (3) là câu hỏi và câu (4) là câu cảm thán nên <b>không phải mệnh đề</b>.' },
+          { title: 'Bước 3: Xác định chân trị của các mệnh đề', body: 'Câu (1) là <b>Mệnh đề ĐÚNG</b>; Câu (2) là <b>Mệnh đề SAI</b> (dù sai nhưng vẫn là mệnh đề!).' }
+        ],
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const items = [
+            { id: 1, text: '"Vịnh Hạ Long là di sản thiên nhiên thế giới."', isProp: true, isTrue: true, tag: '✅ MỆNH ĐỀ ĐÚNG', col: '#059669' },
+            { id: 2, text: '"Vịnh Hạ Long nằm ở tỉnh Thanh Hóa."', isProp: true, isTrue: false, tag: '📌 MỆNH ĐỀ SAI', col: '#d97706' },
+            { id: 3, text: '"Vịnh Hạ Long có bao nhiêu hòn đảo?"', isProp: false, isTrue: null, tag: '❓ CÂU HỎI (Không phải MĐ)', col: '#dc2626' },
+            { id: 4, text: '"Cảnh đẹp Vịnh Hạ Long thật tuyệt vời!"', isProp: false, isTrue: null, tag: '💬 CẢM THÁN (Không phải MĐ)', col: '#7c3aed' }
+          ];
+          const cur = items[(p.stmtIdx || 1) - 1] || items[0];
+          setTelemetry([
+            { label: 'Phát biểu đang xét', value: `Câu (${cur.id}/4)`, color: '#2563eb' },
+            { label: 'Có là Mệnh đề?', value: cur.isProp ? 'CÓ' : 'KHÔNG', color: cur.isProp ? '#059669' : '#dc2626' },
+            { label: 'Chân trị', value: cur.isProp ? (cur.isTrue ? 'ĐÚNG' : 'SAI') : 'Không xác định', color: cur.col },
+            { label: 'Tiêu chí SGK', value: 'Câu khẳng định Đúng/Sai', color: '#4f46e5' }
+          ]);
+          // Vivid Ha Long Bay animated backdrop
+          const sky = ctx.createLinearGradient(0, 0, 0, h * 0.56);
+          sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#e0f2fe');
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h * 0.56);
+          // Sun & moving clouds
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(w * 0.84, h * 0.17, 24 + Math.sin(t * 2) * 2, 0, Math.PI * 2); ctx.fill();
+          for (let i = 0; i < 3; i++) {
+            const cx = ((t * (16 + i * 5) + i * w * 0.36) % (w + 100)) - 50;
+            const cy = h * (0.14 + i * 0.07);
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.arc(cx + 16, cy - 4, 18, 0, Math.PI * 2); ctx.arc(cx + 34, cy, 13, 0, Math.PI * 2); ctx.fill();
+          }
+          // Limestone karsts silhouettes
+          const seaY = h * 0.54;
+          [[0.16, 75, 58], [0.34, 92, 74], [0.58, 110, 86], [0.78, 84, 64]].forEach(([rx, mw, mh]) => {
+            ctx.fillStyle = '#0f766e';
+            ctx.beginPath();
+            ctx.moveTo(w * rx - mw / 2, seaY);
+            ctx.quadraticCurveTo(w * rx - mw * 0.25, seaY - mh, w * rx, seaY - mh);
+            ctx.quadraticCurveTo(w * rx + mw * 0.28, seaY - mh * 0.9, w * rx + mw / 2, seaY);
+            ctx.closePath(); ctx.fill();
+          });
+          // Animated Emerald Sea
+          const sea = ctx.createLinearGradient(0, seaY, 0, h);
+          sea.addColorStop(0, '#0ea5e9'); sea.addColorStop(1, '#0369a1');
+          ctx.fillStyle = sea; ctx.fillRect(0, seaY, w, h - seaY);
+          ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2;
+          for (let r = 0; r < 3; r++) {
+            const wy = seaY + 18 + r * 26;
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 24) {
+              const y = wy + Math.sin(x * 0.04 - t * 3 + r) * 3;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+          // Sailing Junk Boat
+          const bx = ((t * 36) % (w + 90)) - 45, by = seaY + 16 + Math.sin(t * 3.5) * 3;
+          ctx.fillStyle = '#92400e';
+          ctx.beginPath(); ctx.moveTo(bx - 24, by); ctx.lineTo(bx + 26, by); ctx.lineTo(bx + 18, by + 11); ctx.lineTo(bx - 16, by + 11); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fef3c7';
+          ctx.beginPath(); ctx.moveTo(bx - 2, by - 2); ctx.lineTo(bx - 2, by - 34); ctx.lineTo(bx + 20, by - 6); ctx.closePath(); ctx.fill();
+
+          // Large crisp Logic Classification Card at bottom
+          const cardX = w * 0.06, cardW = w * 0.88, cardY = h * 0.62, cardH = h * 0.31;
+          ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.strokeStyle = cur.col; ctx.lineWidth = 2.6;
+          _rr(ctx, cardX, cardY, cardW, cardH, 16); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px "Be Vietnam Pro", sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(`Câu (${cur.id}): ${cur.text}`, w * 0.5, cardY + cardH * 0.38);
+          Studio3D.drawBadge(ctx, w * 0.5, cardY + cardH * 0.74, cur.tag, cur.col + '18', cur.col, cur.col);
+        }
+      },
+
+      {
+        id: 't10_c3_b5_md',
+        grade: 10,
+        chapter: 'Chương III',
+        badge: 'Toán 10 • Chương III',
+        source: 'SGK Toán 10 Tập 1 – Bài 5 (Mở đầu & HĐ1), tr. 33–34',
+        icon: '🎡',
+        shortTitle: 'Nửa đường tròn đơn vị & Góc tù (0°–180°)',
+        title: 'Mở rộng giá trị lượng giác sin α, cos α cho góc tù trên nửa đường tròn đơn vị (Mở đầu Bài 5)',
+        sfxLabel: '🎡 Tiếng vòng quay nửa đường tròn lượng giác',
+        colorClass: 'from-amber-100 to-orange-50 border-amber-300 text-amber-900',
+        statement: 'Trên nửa đường tròn đơn vị tâm O bán kính R = 1, một điểm M(x₀; y₀) di chuyển ứng với góc quay α ∈ [0°; 180°]. Quan sát sự thay đổi dấu của cos α = x₀ và sin α = y₀ khi α vượt qua 90° sang góc tù.',
+        defaults: { alpha: 120 },
+        sliders: [
+          { key: 'alpha', label: 'Góc quay α (0° → 180°)', min: 0, max: 180, step: 5, unit: '°' }
+        ],
+        modelHtml: (p) => {
+          const rad = p.alpha * Math.PI / 180;
+          return `Với <span class="math-chip">α = ${p.alpha}°</span>: <span class="math-chip">sin α = y₀ = ${Math.sin(rad).toFixed(3)}</span>, <span class="math-chip">cos α = x₀ = ${Math.cos(rad).toFixed(3)}</span> (${p.alpha > 90 ? 'Góc tù nên cos α < 0' : p.alpha === 90 ? 'Góc vuông nên cos 90° = 0' : 'Góc nhọn nên cos α > 0'}).`;
+        },
+        steps: (p) => {
+          const rad = p.alpha * Math.PI / 180;
+          return [
+            { title: 'Bước 1: Xác định điểm M(x₀; y₀) trên nửa đường tròn đơn vị', body: `Tia OM tạo với tia Ox góc α = ${p.alpha}° cắt nửa đường tròn đơn vị tại M(${Math.cos(rad).toFixed(2)}; ${Math.sin(rad).toFixed(2)}).` },
+            { title: 'Bước 2: Đọc giá trị sin α và cos α từ tọa độ điểm M', body: `<span class="math-chip">sin ${p.alpha}° = y₀ = ${Math.sin(rad).toFixed(3)}</span> (luôn ≥ 0); <span class="math-chip">cos ${p.alpha}° = x₀ = ${Math.cos(rad).toFixed(3)}</span>.` },
+            { title: 'Bước 3: Nhận xét quan hệ góc bù α và 180° − α', body: `sin(180° − α) = sin α = <b>${Math.sin(rad).toFixed(3)}</b>; cos(180° − α) = −cos α = <b>${(-Math.cos(rad)).toFixed(3)}</b>.` }
+          ];
+        },
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const rad = p.alpha * Math.PI / 180;
+          const s = Math.sin(rad), c = Math.cos(rad);
+          setTelemetry([
+            { label: 'Góc quay α', value: `${p.alpha}°`, color: '#ea580c' },
+            { label: 'sin α = y₀', value: s.toFixed(3), color: '#e11d48' },
+            { label: 'cos α = x₀', value: c.toFixed(3), color: c < 0 ? '#dc2626' : '#0284c7' },
+            { label: 'Loại góc', value: p.alpha > 90 ? 'Góc tù' : (p.alpha === 90 ? 'Góc vuông' : 'Góc nhọn'), color: '#059669' }
+          ]);
+          Studio3D.drawGridPaper(ctx, w, h, '#fffbeb');
+          const ox = w * 0.5, oy = h * 0.78, R = Math.min(w * 0.38, h * 0.58);
+          // Semicircle + axes
+          ctx.fillStyle = 'rgba(251,191,36,0.10)';
+          ctx.beginPath(); ctx.arc(ox, oy, R, Math.PI, 0); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(ox, oy, R, Math.PI, 0); ctx.stroke();
+          drawArrow(ox - R - 26, oy, ox + R + 28, oy, '#334155', 2);
+          drawArrow(ox, oy + 14, ox, oy - R - 26, '#334155', 2);
+          // Swept angle sector
+          const pulse = 0.20 + 0.06 * Math.sin(t * 3.5);
+          ctx.fillStyle = p.alpha > 90 ? `rgba(225,29,72,${pulse.toFixed(2)})` : `rgba(14,165,233,${pulse.toFixed(2)})`;
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.arc(ox, oy, R * 0.42, -rad, 0); ctx.closePath(); ctx.fill();
+          const mx = ox + R * c, my = oy - R * s;
+          // Dashed projections
+          ctx.strokeStyle = '#0284c7'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx, oy); ctx.stroke();
+          ctx.strokeStyle = '#e11d48';
+          ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(ox, my); ctx.stroke(); ctx.setLineDash([]);
+          // Solid cos/sin segments on axes
+          ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(mx, oy); ctx.stroke();
+          ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, my); ctx.stroke();
+          // Radius vector OM
+          drawArrow(ox, oy, mx, my, '#f97316', 3.4);
+          ctx.fillStyle = '#ea580c'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(mx, my, 7 + Math.sin(t * 5) * 1.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          Studio3D.drawBadge(ctx, mx, Math.max(46, my - 22), `M(${c.toFixed(2)}; ${s.toFixed(2)})`, '#ffffff', '#9a3412', '#f97316');
+          Studio3D.drawBadge(ctx, w * 0.5, 22, `🎡 Nửa đường tròn đơn vị: α = ${p.alpha}° • cos α = ${c.toFixed(2)} • sin α = ${s.toFixed(2)}`, '#1e1b4b', '#fde047', '#f59e0b');
+        }
+      },
+
+      {
+        id: 't10_c4_b11_md',
+        grade: 10,
+        chapter: 'Chương IV',
+        badge: 'Toán 10 • Chương IV',
+        source: 'SGK Toán 10 Tập 1 – Bài 11 (Mở đầu), tr. 66',
+        icon: '📦',
+        shortTitle: 'Công sinh bởi lực kéo nghiêng góc α',
+        title: 'Tính công sinh bởi lực kéo F nghiêng góc α khi kéo thùng hàng trên sàn (Mở đầu Bài 11)',
+        sfxLabel: '📦 Tiếng kéo thùng hàng trên sàn kho',
+        colorClass: 'from-orange-100 to-amber-50 border-orange-300 text-orange-900',
+        statement: 'Một người dùng lực không đổi F (N) hợp với phương chuyển dời nằm ngang một góc α để kéo một thùng hàng dịch chuyển đoạn đường d (m). Hãy tính công cơ học A = F·d·cos α và quan sát trường hợp α < 90°, α = 90° và α > 90°.',
+        defaults: { F: 60, alpha: 35, d: 8 },
+        sliders: [
+          { key: 'F', label: 'Độ lớn lực kéo F', min: 20, max: 120, step: 5, unit: 'N' },
+          { key: 'alpha', label: 'Góc hợp bởi lực & phương ngang α', min: 0, max: 150, step: 5, unit: '°' },
+          { key: 'd', label: 'Quãng đường dịch chuyển d', min: 2, max: 15, step: 1, unit: 'm' }
+        ],
+        modelHtml: (p) => {
+          const A = p.F * p.d * Math.cos(p.alpha * Math.PI / 180);
+          return `Tích vô hướng <span class="math-chip">A = F⃗ · d⃗ = |F⃗|·|d⃗|·cos α = ${p.F}·${p.d}·cos(${p.alpha}°) = ${A.toFixed(1)} J</span> (${A > 0 ? 'Công phát động' : A < 0 ? 'Công cản' : 'Không sinh công'}).`;
+        },
+        steps: (p) => {
+          const rad = p.alpha * Math.PI / 180;
+          const A = p.F * p.d * Math.cos(rad);
+          return [
+            { title: 'Bước 1: Xác định góc giữa vectơ lực F⃗ và vectơ độ dời d⃗', body: `Góc giữa hai vectơ là <span class="math-chip">(F⃗, d⃗) = α = ${p.alpha}°</span>.` },
+            { title: 'Bước 2: Áp dụng công thức tích vô hướng tính công A', body: `<span class="math-chip">A = F · d · cos α = ${p.F} · ${p.d} · (${Math.cos(rad).toFixed(3)}) = ${A.toFixed(1)} J</span>.` },
+            { title: 'Bước 3: Ý nghĩa vật lí', body: A > 0.1 ? 'Lực tạo ra <b>công phát động (A > 0)</b> giúp thùng hàng tiến lên.' : (A < -0.1 ? 'Góc tù (α > 90°) tạo ra <b>công cản (A < 0)</b> hãm chuyển động!' : 'Lực vuông góc phương chuyển dời (α = 90°) nên <b>không sinh công (A = 0)</b>.') }
+          ];
+        },
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const rad = p.alpha * Math.PI / 180;
+          const A = p.F * p.d * Math.cos(rad);
+          setTelemetry([
+            { label: 'Lực kéo F', value: `${p.F} N`, color: '#ea580c' },
+            { label: 'Góc kéo α', value: `${p.alpha}°`, color: '#4f46e5' },
+            { label: 'Quãng đường d', value: `${p.d} m`, color: '#0284c7' },
+            { label: 'Công cơ học A', value: `${A.toFixed(1)} J`, color: A >= 0 ? '#059669' : '#dc2626' }
+          ]);
+          Studio3D.drawGridPaper(ctx, w, h, '#fff7ed');
+          const floorY = h * 0.72;
+          ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, floorY, w, h - floorY);
+          const shift = (t * 40) % 48;
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.6;
+          for (let x = -48; x <= w + 48; x += 48) {
+            ctx.beginPath(); ctx.moveTo(x - shift, floorY); ctx.lineTo(x - shift - 24, h); ctx.stroke();
+          }
+          // Crate sliding smoothly
+          const u = (t * 0.25) % 1;
+          const bx = w * 0.18 + u * w * 0.26, by = floorY - 64;
+          const cg = ctx.createLinearGradient(bx, by, bx + 78, by + 64);
+          cg.addColorStop(0, '#f59e0b'); cg.addColorStop(1, '#b45309');
+          ctx.fillStyle = cg; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2;
+          _rr(ctx, bx, by, 78, 64, 8); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(bx + 8, by + 8); ctx.lineTo(bx + 70, by + 56); ctx.moveTo(bx + 70, by + 8); ctx.lineTo(bx + 8, by + 56); ctx.stroke();
+          // Force vector F & displacement vector d
+          const ox = bx + 74, oy = by + 26;
+          const fLen = Math.min(w * 0.24, 58 + p.F * 0.9);
+          const fx = fLen * Math.cos(rad), fy = -fLen * Math.sin(rad);
+          drawArrow(ox, oy, ox + fx, oy + fy, '#ea580c', 4, `F = ${p.F}N`);
+          drawArrow(bx + 39, floorY + 24, bx + 39 + Math.min(w * 0.34, 60 + p.d * 11), floorY + 24, '#0284c7', 3.5, `d = ${p.d}m`);
+          ctx.fillStyle = 'rgba(249,115,22,0.20)';
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.arc(ox, oy, 34, -rad, 0); ctx.closePath(); ctx.fill();
+          Studio3D.drawBadge(ctx, w * 0.5, 24, `📦 Công cơ học: A = F·d·cos(${p.alpha}°) = ${A.toFixed(1)} J`, '#1e1b4b', '#fde047', '#f97316');
+        }
+      },
+
+      {
+        id: 't10_c6_b18_md',
+        grade: 10,
+        chapter: 'Chương VI',
+        badge: 'Toán 10 • Chương VI',
+        source: 'SGK Toán 10 Tập 2 – Bài 18 (Mở đầu), tr. 23',
+        icon: '🏊',
+        shortTitle: 'Chạy bờ cát & bơi ra phao (PT chứa căn)',
+        title: 'Tìm vị trí xuống nước để tổng quãng đường chạy và bơi đạt giá trị cho trước (Mở đầu Bài 18)',
+        sfxLabel: '🌊 Tiếng sóng biển & người bơi ra phao',
+        colorClass: 'from-cyan-100 to-sky-50 border-cyan-300 text-cyan-900',
+        statement: 'Một vận động viên xuất phát từ điểm A trên bờ biển thẳng, chạy dọc bờ cát một đoạn AM = x (m) rồi bơi thẳng ra phao B cách bờ 40 m (hình chiếu H của B trên bờ cách A 100 m). Hãy tìm x sao cho tổng quãng đường hoặc thời gian đi từ A → M → B đạt yêu cầu (dẫn đến phương trình chứa căn √((100−x)² + 40²)).',
+        defaults: { x: 60, hDist: 40 },
+        sliders: [
+          { key: 'x', label: 'Đoạn chạy trên bờ AM = x', min: 0, max: 100, step: 2, unit: 'm' },
+          { key: 'hDist', label: 'Khoảng cách phao tới bờ BH', min: 20, max: 70, step: 5, unit: 'm' }
+        ],
+        modelHtml: (p) => {
+          const swim = Math.hypot(100 - p.x, p.hDist);
+          const tot = p.x + swim;
+          return `Quãng đường bơi <span class="math-chip">MB = √((100 − x)² + ${p.hDist}²) = ${swim.toFixed(2)} m</span>. Tổng đường đi: <span class="math-chip">L(x) = x + √((100 − x)² + ${p.hDist}²) = ${tot.toFixed(2)} m</span>.`;
+        },
+        steps: (p) => {
+          const swim = Math.hypot(100 - p.x, p.hDist);
+          return [
+            { title: 'Bước 1: Biểu diễn đoạn bơi MB bằng định lí Pythagore', body: `Trong tam giác vuông MHB: <span class="math-chip">MB = √((100 − x)² + ${p.hDist}²)</span>.` },
+            { title: 'Bước 2: Lập phương trình chứa căn bậc hai', body: `Khi biết tổng quãng đường L: <span class="math-chip">√((100 − x)² + ${p.hDist}²) = L − x</span> (dạng √(f(x)) = g(x)).` },
+            { title: 'Bước 3: Bình phương hai vế & thử lại nghiệm', body: `Với x = ${p.x} m, đoạn bơi MB = <b>${swim.toFixed(2)} m</b> và tổng đường đi = <b>${(p.x + swim).toFixed(2)} m</b>.` }
+          ];
+        },
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const swim = Math.hypot(100 - p.x, p.hDist);
+          const tot = p.x + swim;
+          setTelemetry([
+            { label: 'Chạy trên bờ AM', value: `${p.x} m`, color: '#d97706' },
+            { label: 'Bơi ra phao MB', value: `${swim.toFixed(2)} m`, color: '#0284c7' },
+            { label: 'Tổng đường đi', value: `${tot.toFixed(2)} m`, color: '#059669' },
+            { label: 'PT đặc trưng', value: '√(f(x)) = g(x)', color: '#4f46e5' }
+          ]);
+          const shoreY = h * 0.64;
+          // Sea & Sand
+          const sea = ctx.createLinearGradient(0, 0, 0, shoreY);
+          sea.addColorStop(0, '#0284c7'); sea.addColorStop(1, '#38bdf8');
+          ctx.fillStyle = sea; ctx.fillRect(0, 0, w, shoreY);
+          ctx.fillStyle = '#fde68a'; ctx.fillRect(0, shoreY, w, h - shoreY);
+          // Animated shoreline wave
+          ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 18) {
+            const wy = shoreY + Math.sin(x * 0.05 - t * 3.5) * 3;
+            if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+          }
+          ctx.stroke();
+          // Key points A, M, H, B
+          const ax = w * 0.14, hx = w * 0.86;
+          const mx = ax + (p.x / 100) * (hx - ax);
+          const by = shoreY - (p.hDist / 80) * (shoreY - 68);
+          ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(hx, shoreY); ctx.lineTo(hx, by); ctx.stroke(); ctx.setLineDash([]);
+          // Path A -> M (run) -> B (swim)
+          ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(ax, shoreY + 12); ctx.lineTo(mx, shoreY + 12); ctx.stroke();
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(mx, shoreY + 12); ctx.lineTo(hx, by); ctx.stroke();
+          // Animated athlete moving A -> M -> B
+          const u = (t * 0.30) % 1;
+          const split = p.x / Math.max(1, tot);
+          let rx, ry, emo;
+          if (u < split) {
+            const f = u / Math.max(0.01, split);
+            rx = ax + (mx - ax) * f; ry = shoreY + 12; emo = '🏃';
+          } else {
+            const f = (u - split) / Math.max(0.01, 1 - split);
+            rx = mx + (hx - mx) * f; ry = (shoreY + 12) + (by - shoreY - 12) * f; emo = '🏊';
+          }
+          ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('🛟', hx, by + 4);
+          ctx.fillText(emo, rx, ry - 4);
+          Studio3D.drawBadge(ctx, ax, shoreY + 34, 'A (0)', '#fff', '#9a3412', '#f97316');
+          Studio3D.drawBadge(ctx, mx, shoreY + 34, `M (x=${p.x}m)`, '#fff7ed', '#ea580c', '#fb923c');
+          Studio3D.drawBadge(ctx, hx, shoreY + 34, 'H (100m)', '#fff', '#0369a1', '#38bdf8');
+          Studio3D.drawBadge(ctx, w * 0.5, 22, `🏊 Tổng quãng đường: L = ${p.x} + √(${100-p.x}² + ${p.hDist}²) = ${tot.toFixed(1)} m`, '#0f172a', '#fde047', '#38bdf8');
+        }
+      },
+
+      {
+        id: 't10_c7_b19_md',
+        grade: 10,
+        chapter: 'Chương VII',
+        badge: 'Toán 10 • Chương VII',
+        source: 'SGK Toán 10 Tập 2 – Bài 19 (Mở đầu), tr. 30',
+        icon: '🚢',
+        shortTitle: 'Chuyển động thẳng đều trên Oxy (PT tham số)',
+        title: 'Lập phương trình tham số quỹ đạo chuyển động thẳng đều của tàu thủy trên hải đồ Oxy (Mở đầu Bài 19)',
+        sfxLabel: '🚢 Tiếng còi tàu biển trên hải đồ tọa độ',
+        colorClass: 'from-blue-100 to-sky-50 border-blue-300 text-blue-900',
+        statement: 'Trên mặt phẳng tọa độ Oxy, một con tàu xuất phát từ bến M₀(2; 1) chuyển động thẳng đều với vectơ vận tốc v⃗ = (vx; vy) (km/h). Hãy xác định tọa độ của tàu sau t giờ theo phương trình tham số: x = 2 + vx·t, y = 1 + vy·t.',
+        defaults: { vx: 3, vy: 2, tHour: 2.5 },
+        sliders: [
+          { key: 'vx', label: 'Vận tốc theo Ox (vx)', min: 1, max: 5, step: 0.5, unit: 'km/h' },
+          { key: 'vy', label: 'Vận tốc theo Oy (vy)', min: 0.5, max: 4, step: 0.5, unit: 'km/h' },
+          { key: 'tHour', label: 'Thời gian di chuyển t', min: 0, max: 4, step: 0.2, unit: 'giờ' }
+        ],
+        modelHtml: (p) => {
+          const xt = 2 + p.vx * p.tHour, yt = 1 + p.vy * p.tHour;
+          return `Phương trình tham số: <span class="math-chip">x = 2 + ${p.vx}t, y = 1 + ${p.vy}t</span>. Sau <b>${p.tHour} giờ</b>, tàu ở vị trí <span class="math-chip">M(${xt.toFixed(1)}; ${yt.toFixed(1)})</span>.`;
+        },
+        steps: (p) => {
+          const xt = 2 + p.vx * p.tHour, yt = 1 + p.vy * p.tHour;
+          return [
+            { title: 'Bước 1: Xác định điểm đi qua và vectơ chỉ phương', body: `Đường đi của tàu qua <span class="math-chip">M₀(2; 1)</span> và có vectơ chỉ phương <span class="math-chip">u⃗ = v⃗ = (${p.vx}; ${p.vy})</span>.` },
+            { title: 'Bước 2: Viết phương trình tham số đường thẳng', body: `<span class="math-chip">x = 2 + ${p.vx}t</span> ; <span class="math-chip">y = 1 + ${p.vy}t</span> (t ≥ 0).` },
+            { title: 'Bước 3: Xác định vị trí tàu tại thời điểm t = ' + p.tHour + ' giờ', body: `Thay t = ${p.tHour}: tàu đến điểm <b>M(${xt.toFixed(1)}; ${yt.toFixed(1)})</b>, quãng đường đã đi <b>${(Math.hypot(p.vx, p.vy) * p.tHour).toFixed(2)} km</b>.` }
+          ];
+        },
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const xt = 2 + p.vx * p.tHour, yt = 1 + p.vy * p.tHour;
+          const spd = Math.hypot(p.vx, p.vy);
+          setTelemetry([
+            { label: 'Vị trí M(t)', value: `(${xt.toFixed(1)}; ${yt.toFixed(1)})`, color: '#2563eb' },
+            { label: 'Vận tốc |v⃗|', value: `${spd.toFixed(2)} km/h`, color: '#059669' },
+            { label: 'Thời gian t', value: `${p.tHour} giờ`, color: '#d97706' },
+            { label: 'Quãng đường', value: `${(spd * p.tHour).toFixed(2)} km`, color: '#e11d48' }
+          ]);
+          Studio3D.drawGridPaper(ctx, w, h, '#0f172a');
+          const ox = 56, oy = h - 46, sx = (w - 96) / 24, sy = (h - 92) / 18;
+          const toX = x => ox + x * sx, toY = y => oy - y * sy;
+          drawArrow(ox - 10, oy, w - 26, oy, '#38bdf8', 2);
+          drawArrow(ox, oy + 10, ox, 34, '#38bdf8', 2);
+          // Trajectory line
+          ctx.strokeStyle = 'rgba(56,189,248,0.45)'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(toX(2), toY(1)); ctx.lineTo(toX(2 + p.vx * 4.5), toY(1 + p.vy * 4.5)); ctx.stroke(); ctx.setLineDash([]);
+          // Active swept segment
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(toX(2), toY(1)); ctx.lineTo(toX(xt), toY(yt)); ctx.stroke();
+          // Animated ghost ship pulsing along path
+          const u = (t * 0.35) % 1;
+          const gx = toX(2 + p.vx * p.tHour * u), gy = toY(1 + p.vy * p.tHour * u);
+          ctx.fillStyle = 'rgba(250,204,21,0.3)'; ctx.beginPath(); ctx.arc(gx, gy, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('🚢', toX(xt), toY(yt) + 4);
+          drawArrow(toX(2), toY(1), toX(2 + p.vx), toY(1 + p.vy), '#10b981', 3, 'v⃗');
+          Studio3D.drawBadge(ctx, w * 0.5, 22, `🚢 PT Tham số: x = 2 + ${p.vx}t, y = 1 + ${p.vy}t → M(${xt.toFixed(1)}; ${yt.toFixed(1)})`, '#1e1b4b', '#7dd3fc', '#38bdf8');
+        }
+      },
+
+      {
+        id: 't10_c7_b21_md',
+        grade: 10,
+        chapter: 'Chương VII',
+        badge: 'Toán 10 • Chương VII',
+        source: 'SGK Toán 10 Tập 2 – Bài 21 (Mở đầu), tr. 43',
+        icon: '📡',
+        shortTitle: 'Vùng phủ sóng trạm phát Wi-Fi / BTS (Đường tròn)',
+        title: 'Xác định vùng phủ sóng bán kính R của trạm phát sóng bằng phương trình đường tròn (Mở đầu Bài 21)',
+        sfxLabel: '📡 Tiếng quét sóng ra đa & kết nối Wi-Fi',
+        colorClass: 'from-indigo-100 to-sky-50 border-indigo-300 text-indigo-900',
+        statement: 'Một trạm thu phát sóng di động đặt tại tâm I(a; b) có bán kính phủ sóng R (km). Thiết bị của người dùng ở vị trí M(mx; my). Thiết bị có bắt được sóng hay không phụ thuộc vào phương trình đường tròn (x − a)² + (y − b)² = R².',
+        defaults: { R: 5, mx: 6, my: 5 },
+        sliders: [
+          { key: 'R', label: 'Bán kính phủ sóng R', min: 2, max: 8, step: 0.5, unit: 'km' },
+          { key: 'mx', label: 'Hoành độ thiết bị mx', min: 0, max: 12, step: 0.5, unit: 'km' },
+          { key: 'my', label: 'Tung độ thiết bị my', min: 0, max: 10, step: 0.5, unit: 'km' }
+        ],
+        modelHtml: (p) => {
+          const d = Math.hypot(p.mx - 5, p.my - 5);
+          const ok = d <= p.R + 1e-6;
+          return `Trạm tại I(5; 5), PT đường tròn: <span class="math-chip">(x − 5)² + (y − 5)² = ${p.R}²</span>. Khoảng cách <span class="math-chip">IM = ${d.toFixed(2)} km</span> → <b>${ok ? '✅ Bắt được sóng!' : '❌ Ngoài vùng phủ sóng!'}</b>`;
+        },
+        steps: (p) => {
+          const d = Math.hypot(p.mx - 5, p.my - 5);
+          return [
+            { title: 'Bước 1: Lập phương trình đường tròn ranh giới phủ sóng', body: `Tâm I(5; 5), bán kính R = ${p.R} km: <span class="math-chip">(x − 5)² + (y − 5)² = ${(p.R * p.R).toFixed(2)}</span>.` },
+            { title: 'Bước 2: Tính khoảng cách IM từ thiết bị đến trạm', body: `<span class="math-chip">IM = √((${p.mx} − 5)² + (${p.my} − 5)²) = ${d.toFixed(2)} km</span>.` },
+            { title: 'Bước 3: Kết luận vùng phủ sóng', body: d <= p.R ? `Vì IM = ${d.toFixed(2)} ≤ ${p.R} nên thiết bị <b>nằm trong vùng phủ sóng 5G/Wi-Fi</b>.` : `Vì IM = ${d.toFixed(2)} > ${p.R} nên thiết bị <b>mất tín hiệu</b>.` }
+          ];
+        },
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const d = Math.hypot(p.mx - 5, p.my - 5);
+          const ok = d <= p.R + 1e-6;
+          setTelemetry([
+            { label: 'Bán kính R', value: `${p.R} km`, color: '#4f46e5' },
+            { label: 'Khoảng cách IM', value: `${d.toFixed(2)} km`, color: '#0284c7' },
+            { label: 'Trạng thái sóng', value: ok ? '📶 Có sóng' : '📵 Mất sóng', color: ok ? '#059669' : '#dc2626' },
+            { label: 'Tâm trạm BTS', value: 'I(5; 5)', color: '#7c3aed' }
+          ]);
+          Studio3D.drawGridPaper(ctx, w, h, '#0f172a');
+          const sc = Math.min((w - 110) / 14, (h - 90) / 11);
+          const ox = w * 0.5 - 5.5 * sc, oy = h * 0.5 + 4.8 * sc;
+          const toX = x => ox + x * sc, toY = y => oy - y * sc;
+          const ix = toX(5), iy = toY(5), rPx = p.R * sc;
+          // Animated pulsing concentric radio waves
+          for (let k = 0; k < 3; k++) {
+            const frac = ((t * 0.45 + k / 3) % 1);
+            ctx.strokeStyle = `rgba(56,189,248,${(0.65 * (1 - frac)).toFixed(2)})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(ix, iy, rPx * frac, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.fillStyle = 'rgba(14,165,233,0.16)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(ix, iy, rPx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          const mx = toX(p.mx), my = toY(p.my);
+          ctx.strokeStyle = ok ? '#34d399' : '#fb7185'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(mx, my); ctx.stroke(); ctx.setLineDash([]);
+          ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('📡', ix, iy + 6);
+          ctx.fillText(ok ? '📱' : '📵', mx, my + 6);
+          Studio3D.drawBadge(ctx, w * 0.5, 22, `📡 Đường tròn (x−5)²+(y−5)²=${p.R}² • IM = ${d.toFixed(2)} km (${ok ? 'TRONG VÙNG' : 'NGOÀI VÙNG'})`, '#1e1b4b', ok ? '#a7f3d0' : '#fecdd3', ok ? '#10b981' : '#f43f5e');
+        }
+      },
+
+      {
+        id: 't10_c8_b25_md',
+        grade: 10,
+        chapter: 'Chương VIII',
+        badge: 'Toán 10 • Chương VIII',
+        source: 'SGK Toán 10 Tập 2 – Bài 25 (Mở đầu), tr. 71',
+        icon: '🔺',
+        shortTitle: 'Tam giác Pascal & Bàn đinh Nhị thức Newton',
+        title: 'Khám phá hệ số khai triển (a + b)ⁿ qua Tam giác Pascal và Bàn đinh Galton (Mở đầu Bài 25)',
+        sfxLabel: '🔔 Tiếng viên bi rơi qua các tầng đinh Tam giác Pascal',
+        colorClass: 'from-violet-100 to-fuchsia-50 border-violet-300 text-violet-900',
+        statement: 'Thả viên bi từ đỉnh bàn đinh có n tầng (n = 4 hoặc n = 5). Tại mỗi đinh, bi rẽ trái (a) hoặc rẽ phải (b). Số đường đi tới ô thứ k chính là hệ số tổ hợp C_n^k trong khai triển Nhị thức Newton (a + b)ⁿ.',
+        defaults: { n: 4 },
+        sliders: [
+          { key: 'n', label: 'Số tầng đinh / Bậc n', min: 2, max: 5, step: 1, unit: '' }
+        ],
+        modelHtml: (p) => {
+          const row = [];
+          for (let k = 0; k <= p.n; k++) row.push(nCr(p.n, k));
+          return `Hàng thứ <b>n = ${p.n}</b> của Tam giác Pascal: <span class="math-chip">${row.join(' – ')}</span>. Tổng hệ số: <span class="math-chip">2^${p.n} = ${Math.pow(2, p.n)}</span> đường đi.`;
+        },
+        steps: (p) => {
+          const row = [];
+          for (let k = 0; k <= p.n; k++) row.push(`C_${p.n}^${k}=${nCr(p.n, k)}`);
+          return [
+            { title: 'Bước 1: Đếm số đường đi tại mỗi nút đinh', body: 'Mỗi nút ở hàng dưới bằng tổng 2 nút liền kề ngay phía trên (quy tắc cộng Tam giác Pascal).' },
+            { title: 'Bước 2: Đọc dãy hệ số nhị thức bậc n = ' + p.n, body: `<span class="math-chip">${row.join(', ')}</span>.` },
+            { title: 'Bước 3: Kết nối công thức Nhị thức Newton', body: `Mỗi số ở đáy chính là hệ số của <span class="math-chip">a^{${p.n}−k}·b^k</span> trong khai triển (a + b)^${p.n}.` }
+          ];
+        },
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const n = p.n || 4;
+          const row = [];
+          for (let k = 0; k <= n; k++) row.push(nCr(n, k));
+          setTelemetry([
+            { label: 'Bậc khai triển n', value: `${n}`, color: '#7c3aed' },
+            { label: 'Số hạng khai triển', value: `${n + 1} hạng tử`, color: '#2563eb' },
+            { label: 'Tổng hệ số (2ⁿ)', value: `${Math.pow(2, n)}`, color: '#059669' },
+            { label: 'Hệ số lớn nhất', value: `${Math.max(...row)}`, color: '#ea580c' }
+          ]);
+          Studio3D.drawGridPaper(ctx, w, h, '#faf5ff');
+          const topY = 58, stepY = Math.min(58, (h - 140) / (n + 1)), stepX = Math.min(68, (w - 90) / (n + 1.5));
+          // Draw Pascal Triangle nodes + edges
+          for (let r = 0; r <= n; r++) {
+            for (let k = 0; k <= r; k++) {
+              const x = w * 0.5 + (k - r / 2) * stepX;
+              const y = topY + r * stepY;
+              if (r < n) {
+                const xl = w * 0.5 + (k - (r + 1) / 2) * stepX;
+                const xr = w * 0.5 + (k + 1 - (r + 1) / 2) * stepX;
+                ctx.strokeStyle = 'rgba(139,92,246,0.35)'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(xl, y + stepY); ctx.moveTo(x, y); ctx.lineTo(xr, y + stepY); ctx.stroke();
+              }
+              const val = nCr(r, k);
+              const isBot = r === n;
+              ctx.fillStyle = isBot ? '#7c3aed' : '#ffffff';
+              ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.arc(x, y, isBot ? 18 : 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = isBot ? '#ffffff' : '#4c1d95';
+              ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(String(val), x, y + 1);
+            }
+          }
+          ctx.textBaseline = 'alphabetic';
+          // Animated glowing balls falling through Pascal paths
+          for (let b = 0; b < 4; b++) {
+            const prog = ((t * 0.55 + b * 0.25) % 1) * n;
+            const seg = Math.min(n - 1, Math.floor(prog));
+            const f = prog - seg;
+            const dirSeed = (b + 1) * 7;
+            let kCur = 0;
+            for (let s = 0; s < seg; s++) if (((dirSeed >> s) & 1) === 1) kCur++;
+            const kNext = kCur + (((dirSeed >> seg) & 1) === 1 ? 1 : 0);
+            const x1 = w * 0.5 + (kCur - seg / 2) * stepX, y1 = topY + seg * stepY;
+            const x2 = w * 0.5 + (kNext - (seg + 1) / 2) * stepX, y2 = topY + (seg + 1) * stepY;
+            ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+          Studio3D.drawBadge(ctx, w * 0.5, 22, `🔺 Tam giác Pascal bậc n = ${n}: (a + b)^${n} → [${row.join(', ')}]`, '#1e1b4b', '#e9d5ff', '#8b5cf6');
+        }
+      },
+
+      {
+        id: 't11_c2_b5_md',
+        grade: 11,
+        chapter: 'Chương II',
+        badge: 'Toán 11 • Chương II',
+        source: 'SGK Toán 11 Tập 1 – Bài 5 (Mở đầu), tr. 42',
+        icon: '🐚',
+        shortTitle: 'Dãy số Fibonacci & Xoắn ốc vàng tự nhiên',
+        title: 'Khám phá dãy số truy hồi Fibonacci (1, 1, 2, 3, 5, 8, 13...) và Xoắn ốc vàng trong tự nhiên (Mở đầu Bài 5)',
+        sfxLabel: '🐚 Tiếng nốt nhạc hòa âm theo tỉ lệ vàng Fibonacci',
+        colorClass: 'from-amber-100 to-yellow-50 border-amber-300 text-amber-900',
+        statement: 'Trong tự nhiên (vỏ ốc anh vũ, cánh hoa hướng dương, số cặp thỏ sinh sản theo từng tháng), dãy số Fibonacci u₁ = 1, u₂ = 1, u_{n+2} = u_{n+1} + u_n xuất hiện kỳ diệu và tạo nên Xoắn ốc vàng tuyệt đẹp.',
+        defaults: { terms: 7 },
+        sliders: [
+          { key: 'terms', label: 'Số hạng hiển thị n', min: 3, max: 9, step: 1, unit: 'số hạng' }
+        ],
+        modelHtml: (p) => {
+          const fib = [1, 1];
+          for (let i = 2; i < p.terms; i++) fib.push(fib[i - 1] + fib[i - 2]);
+          const ratio = fib[fib.length - 1] / fib[fib.length - 2];
+          return `Dãy Fibonacci (${p.terms} số hạng): <span class="math-chip">${fib.join(', ')}</span>. Tỉ số <span class="math-chip">u_n / u_{n−1} ≈ ${ratio.toFixed(4)}</span> (tiến dần về tỉ lệ vàng φ ≈ 1,618).`;
+        },
+        steps: (p) => {
+          const fib = [1, 1];
+          for (let i = 2; i < p.terms; i++) fib.push(fib[i - 1] + fib[i - 2]);
+          return [
+            { title: 'Bước 1: Quy luật truy hồi của dãy số Fibonacci', body: `<span class="math-chip">u₁ = 1, u₂ = 1, u_{n+2} = u_{n+1} + u_n</span> (mỗi số bằng tổng 2 số ngay trước nó).` },
+            { title: 'Bước 2: Liệt kê ' + p.terms + ' số hạng đầu tiên', body: `<b>${fib.join(' → ')}</b>.` },
+            { title: 'Bước 3: Tỉ lệ vàng trong tự nhiên', body: `Khi n tăng, tỉ số hai số hạng liên tiếp hội tụ nhanh về tỉ lệ vàng <span class="math-chip">φ = (1 + √5)/2 ≈ 1,618</span>.` }
+          ];
+        },
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const n = p.terms || 7;
+          const fib = [1, 1];
+          for (let i = 2; i < n; i++) fib.push(fib[i - 1] + fib[i - 2]);
+          const ratio = fib[n - 1] / fib[n - 2];
+          setTelemetry([
+            { label: 'Số hạng thứ n', value: `u_${n} = ${fib[n - 1]}`, color: '#d97706' },
+            { label: 'Số hạng trước', value: `u_${n - 1} = ${fib[n - 2]}`, color: '#2563eb' },
+            { label: 'Tỉ số u_n / u_{n-1}', value: ratio.toFixed(4), color: '#059669' },
+            { label: 'Tỉ lệ vàng φ', value: '≈ 1.6180', color: '#7c3aed' }
+          ]);
+          Studio3D.drawGridPaper(ctx, w, h, '#fffbeb');
+          // Left: Golden Spiral squares
+          const unit = Math.min((w * 0.44) / Math.max(8, fib[n - 1] * 1.65), (h - 90) / Math.max(8, fib[n - 1] * 1.25));
+          let x = w * 0.34, y = h * 0.54;
+          const cols = ['#fde68a', '#fed7aa', '#fecaca', '#ddd6fe', '#bfdbfe', '#a7f3d0', '#fbcfe8', '#fde047', '#bae6fd'];
+          let minX = x, maxX = x, minY = y, maxY = y;
+          const boxes = [];
+          for (let i = 0; i < n; i++) {
+            const s = fib[i] * unit;
+            let bx = x, by = y;
+            const dir = i % 4;
+            if (i === 0) { bx = x; by = y; }
+            else if (dir === 1) { bx = maxX; by = minY; }
+            else if (dir === 2) { bx = minX; by = minY - s; }
+            else if (dir === 3) { bx = minX - s; by = minY; }
+            else { bx = minX; by = maxY; }
+            minX = Math.min(minX, bx); maxX = Math.max(maxX, bx + s);
+            minY = Math.min(minY, by); maxY = Math.max(maxY, by + s);
+            boxes.push({ bx, by, s, val: fib[i], col: cols[i % cols.length] });
+          }
+          const shiftX = w * 0.30 - (minX + maxX) / 2;
+          const shiftY = h * 0.54 - (minY + maxY) / 2;
+          const reveal = Math.min(n, ((t * 1.1) % (n + 2)) + 1);
+          boxes.forEach((b, i) => {
+            if (i > reveal) return;
+            const rx = b.bx + shiftX, ry = b.by + shiftY;
+            ctx.fillStyle = b.col; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.6;
+            ctx.fillRect(rx, ry, b.s, b.s); ctx.strokeRect(rx, ry, b.s, b.s);
+            if (b.s >= 18) {
+              ctx.fillStyle = '#78350f'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'center';
+              ctx.fillText(String(b.val), rx + b.s / 2, ry + b.s / 2 + 4);
+            }
+          });
+          // Right: Growth Bar Chart
+          const gx = w * 0.60, gw = w * 0.35, gy = 68, gh = h - 110;
+          const maxF = fib[n - 1];
+          const bw = Math.max(12, (gw / n) * 0.66);
+          fib.forEach((v, i) => {
+            const bh = (v / maxF) * gh;
+            const bx = gx + i * (gw / n) + 4;
+            ctx.fillStyle = i === n - 1 ? '#ea580c' : '#f59e0b';
+            _rr(ctx, bx, gy + gh - bh, bw, bh, [5, 5, 0, 0]); ctx.fill();
+            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(String(v), bx + bw / 2, gy + gh - bh - 4);
+            ctx.fillText(`u${i + 1}`, bx + bw / 2, gy + gh + 14);
+          });
+          Studio3D.drawBadge(ctx, w * 0.5, 22, `🐚 Dãy Fibonacci: u_{n+2} = u_{n+1} + u_n  (u_${n}/u_${n-1} ≈ ${ratio.toFixed(3)})`, '#1e1b4b', '#fde68a', '#f59e0b');
+        }
+      },
+
+      {
+        id: 't11_c3_b8_md',
+        grade: 11,
+        chapter: 'Chương III',
+        badge: 'Toán 11 • Chương III',
+        source: 'SGK Toán 11 Tập 1 – Bài 8 (Mở đầu), tr. 61',
+        icon: '📊',
+        shortTitle: 'Ghép nhóm mẫu số liệu thời gian dùng điện thoại',
+        title: 'Chuyển mẫu số liệu rời rạc thành bảng tần số ghép nhóm [a; b) (Mở đầu Bài 8)',
+        sfxLabel: '📊 Tiếng phân loại dữ liệu vào các nhóm thống kê',
+        colorClass: 'from-emerald-100 to-teal-50 border-emerald-300 text-emerald-900',
+        statement: 'Khảo sát thời gian sử dụng điện thoại mỗi ngày (phút) của 40 học sinh. Khi số liệu quá nhiều giá trị khác nhau, ta chia thành k nhóm đều nhau [a; b) để lập bảng tần số ghép nhóm và dễ dàng nhận ra xu thế trung tâm.',
+        defaults: { kGroups: 5 },
+        sliders: [
+          { key: 'kGroups', label: 'Số nhóm cần ghép (k)', min: 3, max: 6, step: 1, unit: 'nhóm' }
+        ],
+        modelHtml: (p) => {
+          const width = Math.round(120 / p.kGroups);
+          return `Miền dữ liệu [0; 120) phút chia thành <b>k = ${p.kGroups} nhóm</b> ⇒ Độ dài mỗi nhóm: <span class="math-chip">L = 120 / ${p.kGroups} = ${width} phút</span>.`;
+        },
+        steps: (p) => {
+          const width = Math.round(120 / p.kGroups);
+          return [
+            { title: 'Bước 1: Xác định miền dữ liệu & số nhóm k', body: `Thời gian nằm trong [0; 120) phút, chia đều thành <b>${p.kGroups} nhóm</b> có độ dài <b>${width} phút</b>.` },
+            { title: 'Bước 2: Đếm tần số học sinh rơi vào từng nửa khoảng [a_i; a_{i+1})', body: 'Mỗi học sinh chỉ thuộc đúng 1 nhóm (lấy đầu mút trái, không lấy đầu mút phải).' },
+            { title: 'Bước 3: Dựng biểu đồ tần số ghép nhóm', body: 'Nhóm có cột cao nhất cho biết khoảng thời gian sử dụng điện thoại phổ biến nhất của lớp.' }
+          ];
+        },
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const raw = [12,18,22,25,28,31,34,36,38,40,42,45,46,48,50,52,54,55,58,60,62,64,66,68,70,72,74,76,78,80,84,88,92,95,98,102,106,110,114,118];
+          const k = p.kGroups || 5, step = 120 / k;
+          const bins = [], freqs = [];
+          for (let i = 0; i < k; i++) {
+            const lo = Math.round(i * step), hi = Math.round((i + 1) * step);
+            bins.push([lo, hi]);
+            freqs.push(raw.filter(v => v >= lo && v < hi).length);
+          }
+          const maxIdx = freqs.indexOf(Math.max(...freqs));
+          setTelemetry([
+            { label: 'Cỡ mẫu n', value: '40 học sinh', color: '#059669' },
+            { label: 'Số nhóm k', value: `${k} nhóm`, color: '#2563eb' },
+            { label: 'Độ dài nhóm', value: `${Math.round(step)} phút`, color: '#d97706' },
+            { label: 'Nhóm đông nhất', value: `[${bins[maxIdx][0]}; ${bins[maxIdx][1]})`, color: '#e11d48' }
+          ]);
+          drawCh3_11Viz(ctx, w, h, t, {
+            title: `Mẫu số liệu ghép nhóm (${k} nhóm, độ dài ${Math.round(step)} phút)`,
+            subtitle: 'Khảo sát thời gian dùng điện thoại/ngày của 40 học sinh',
+            bins, freqs, highlightMode: true, stats: { modeIdx: maxIdx }
+          });
+        }
+      },
+
+      {
+        id: 't11_c6_b19_md',
+        grade: 11,
+        chapter: 'Chương VI',
+        badge: 'Toán 11 • Chương VI',
+        source: 'SGK Toán 11 Tập 2 – Bài 19 (Mở đầu), tr. 12',
+        icon: '🌋',
+        shortTitle: 'Độ lớn động đất Richter & Khái niệm Lôgarit',
+        title: 'Hiểu ý nghĩa phép toán Lôgarit qua thang đo địa chấn Richter M = log(A/A₀) (Mở đầu Bài 19)',
+        sfxLabel: '🌋 Tiếng rung chấn địa chấn kế Richter',
+        colorClass: 'from-rose-100 to-orange-50 border-rose-300 text-rose-900',
+        statement: 'Biên độ sóng địa chấn A có thể gấp hàng triệu lần biên độ chuẩn A₀. Nhà địa chấn học Richter dùng công thức lôgarit thập phân M = log(A/A₀) để quy đổi những con số khổng lồ (10³ → 10⁸) về thang đo gọn gàng từ 3 đến 8 độ Richter.',
+        defaults: { M: 5.5 },
+        sliders: [
+          { key: 'M', label: 'Độ lớn động đất M (Richter)', min: 2, max: 8, step: 0.5, unit: 'độ' }
+        ],
+        modelHtml: (p) => {
+          const ratio = Math.pow(10, p.M);
+          return `<span class="math-chip">M = log(A / A₀) = ${p.M}</span> ⇔ <span class="math-chip">A / A₀ = 10^${p.M} ≈ ${ratio >= 1e6 ? (ratio / 1e6).toFixed(1) + ' triệu' : Math.round(ratio).toLocaleString('vi-VN')} lần</span> biên độ chuẩn!`;
+        },
+        steps: (p) => [
+          { title: 'Bước 1: Chuyển từ phương trình mũ sang Lôgarit', body: `Nếu biên độ gấp <span class="math-chip">10^M</span> lần chuẩn thì độ lớn Richter là <span class="math-chip">M = log₁₀(A/A₀)</span>.` },
+          { title: 'Bước 2: So sánh khi tăng thêm 1 độ Richter', body: 'Mỗi khi M tăng thêm <b>1 độ</b>, biên độ rung chấn thực tế tăng gấp <b>10 lần</b>!' },
+          { title: 'Bước 3: Kết luận cho M = ' + p.M + ' độ', body: `Động đất ${p.M} độ có biên độ gấp <b>10^${p.M} lần</b> biên độ chuẩn A₀.` }
+        ],
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const ratio = Math.pow(10, p.M);
+          setTelemetry([
+            { label: 'Độ Richter M', value: `${p.M} độ`, color: '#e11d48' },
+            { label: 'Tỉ số A / A₀', value: `10^${p.M}`, color: '#7c3aed' },
+            { label: 'Cường độ thực', value: ratio >= 1e6 ? `${(ratio / 1e6).toFixed(1)} triệu×` : `${Math.round(ratio).toLocaleString('vi-VN')}×`, color: '#ea580c' },
+            { label: 'Mức cảnh báo', value: p.M >= 6.5 ? '🚨 Rất mạnh' : (p.M >= 4.5 ? '⚠️ Trung bình' : '✅ Nhẹ'), color: p.M >= 6.5 ? '#dc2626' : '#059669' }
+          ]);
+          Studio3D.drawGridPaper(ctx, w, h, '#0f172a');
+          // Live Seismograph paper drum & oscillating needle
+          const py = h * 0.52, amp = Math.min(h * 0.30, 8 + Math.pow(p.M - 1.5, 2.15) * 2.6);
+          ctx.strokeStyle = 'rgba(148,163,184,0.25)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(24, py); ctx.lineTo(w - 24, py); ctx.stroke();
+          ctx.save();
+          ctx.strokeStyle = p.M >= 6 ? '#f43f5e' : '#38bdf8'; ctx.lineWidth = 2.6;
+          ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 10;
+          ctx.beginPath();
+          for (let x = 24; x <= w - 44; x += 4) {
+            const env = Math.exp(-Math.pow((x - w * 0.55) / (w * 0.28), 2));
+            const wave = Math.sin(x * 0.12 - t * 14) * Math.cos(x * 0.05 + t * 5);
+            const y = py + wave * amp * (0.25 + 0.75 * env);
+            if (x === 24) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+          // Seismograph stylus needle at right
+          const tipY = py + Math.sin(t * 16) * amp * 0.35;
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(w - 14, py); ctx.lineTo(w - 44, tipY); ctx.stroke();
+          ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(w - 44, tipY, 5, 0, Math.PI * 2); ctx.fill();
+          Studio3D.drawBadge(ctx, w * 0.5, 24, `🌋 Địa chấn kế: M = log(A/A₀) = ${p.M}  ⇔  A/A₀ = 10^${p.M}`, '#1e1b4b', '#fecdd3', '#f43f5e');
+        }
+      },
+
+      {
+        id: 't11_c7_b23_md',
+        grade: 11,
+        chapter: 'Chương VII',
+        badge: 'Toán 11 • Chương VII',
+        source: 'SGK Toán 11 Tập 2 – Bài 23 (Mở đầu), tr. 30',
+        icon: '🚩',
+        shortTitle: 'Dựng cột cờ vuông góc mặt sân trường',
+        title: 'Kiểm tra cột cờ dựng thẳng đứng vuông góc với mặt sân bằng hai đường thẳng cắt nhau (Mở đầu Bài 23)',
+        sfxLabel: '🚩 Tiếng lá cờ tung bay trước gió trên sân trường',
+        colorClass: 'from-red-100 to-amber-50 border-red-300 text-red-900',
+        statement: 'Để dựng cột cờ thẳng đứng vuông góc với mặt sân phẳng (P), người thợ kiểm tra góc giữa cột cờ với hai đường thẳng cắt nhau a và b nằm trên mặt sân. Kéo thanh trượt góc nghiêng để thấy cột cờ chỉ vuông góc mặt sân khi đồng thời vuông góc cả a và b.',
+        defaults: { tilt: 0 },
+        sliders: [
+          { key: 'tilt', label: 'Độ lệch nghiêng cột cờ', min: -25, max: 25, step: 1, unit: '°' }
+        ],
+        modelHtml: (p) => {
+          const ok = Math.abs(p.tilt) === 0;
+          return `Góc cột cờ với mặt sân: <span class="math-chip">${90 - Math.abs(p.tilt)}°</span> → <b>${ok ? '✅ Cột cờ ⊥ (P) (Vuông góc cả 2 phương a, b!)' : '⚠️ Cột cờ bị nghiêng ' + Math.abs(p.tilt) + '°!'}</b>`;
+        },
+        steps: (p) => [
+          { title: 'Bước 1: Định lí đường thẳng vuông góc với mặt phẳng', body: 'Nếu đường thẳng d vuông góc với <b>hai đường thẳng cắt nhau</b> a, b cùng nằm trong mặt phẳng (P) thì <span class="math-chip">d ⊥ (P)</span>.' },
+          { title: 'Bước 2: Quan sát 2 thước êke kiểm tra dưới chân cột cờ', body: `Khi góc lệch = 0°, cả 2 góc với phương a và phương b đều bằng <b>90°</b>.` },
+          { title: 'Bước 3: Kết luận thực tế', body: Math.abs(p.tilt) === 0 ? 'Cột cờ đã dựng <b>thẳng đứng chuẩn xác</b>!' : `Cần chỉnh cột cờ lại ${Math.abs(p.tilt)}° để đạt vuông góc 90°.` }
+        ],
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const ok = Math.abs(p.tilt) === 0;
+          const rad = (p.tilt || 0) * Math.PI / 180;
+          setTelemetry([
+            { label: 'Góc lệch nghiêng', value: `${Math.abs(p.tilt)}°`, color: ok ? '#059669' : '#dc2626' },
+            { label: 'Góc với mặt sân', value: `${90 - Math.abs(p.tilt)}°`, color: '#2563eb' },
+            { label: 'Quan hệ d & (P)', value: ok ? 'd ⊥ (P)' : 'Chưa vuông góc', color: ok ? '#059669' : '#ea580c' },
+            { label: 'Điều kiện đủ', value: 'd ⊥ a và d ⊥ b', color: '#4f46e5' }
+          ]);
+          const sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
+          sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#e0f2fe');
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h * 0.62);
+          // Perspective schoolyard plane (P)
+          const gy = h * 0.74;
+          ctx.fillStyle = '#cbd5e1';
+          ctx.beginPath(); ctx.moveTo(w * 0.08, h * 0.90); ctx.lineTo(w * 0.92, h * 0.90); ctx.lineTo(w * 0.76, h * 0.56); ctx.lineTo(w * 0.24, h * 0.56); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6; ctx.stroke();
+          // Two intersecting ground lines a & b through flagpole base
+          const bx = w * 0.48, by = gy;
+          ctx.strokeStyle = ok ? '#059669' : '#f97316'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(bx - 130, by); ctx.lineTo(bx + 130, by); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(bx - 70, by + 34); ctx.lineTo(bx + 70, by - 34); ctx.stroke();
+          // Flagpole with tilt + waving red flag
+          const poleH = h * 0.52;
+          const tx = bx + Math.sin(rad) * poleH, ty = by - Math.cos(rad) * poleH;
+          ctx.strokeStyle = '#475569'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
+          // Waving red flag with yellow star
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.moveTo(tx, ty + 4);
+          for (let i = 1; i <= 12; i++) ctx.lineTo(tx + i * 6, ty + 4 + Math.sin(t * 6 - i * 0.6) * 3.5);
+          for (let i = 12; i >= 0; i--) ctx.lineTo(tx + i * 6, ty + 42 + Math.sin(t * 6 - i * 0.6) * 3.5);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fde047'; ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('★', tx + 34, ty + 29 + Math.sin(t * 6 - 3) * 2.5);
+          // Right-angle marker when perpendicular
+          if (ok) {
+            ctx.strokeStyle = '#059669'; ctx.lineWidth = 2.4;
+            ctx.strokeRect(bx, by - 18, 18, 18);
+          }
+          Studio3D.drawBadge(ctx, w * 0.5, 22, ok ? '✅ Cột cờ vuông góc mặt sân: d ⊥ a và d ⊥ b ⇒ d ⊥ (P)' : `⚠️ Cột cờ đang nghiêng ${Math.abs(p.tilt)}° — Kéo về 0° để dựng thẳng đứng`, '#1e1b4b', ok ? '#a7f3d0' : '#fde68a', ok ? '#10b981' : '#f59e0b');
+        }
+      },
+
+      {
+        id: 't11_c9_b33_md',
+        grade: 11,
+        chapter: 'Chương IX',
+        badge: 'Toán 11 • Chương IX',
+        source: 'SGK Toán 11 Tập 2 – Bài 33 (Vận dụng mở rộng), tr. 95',
+        icon: '🚀',
+        shortTitle: 'Gia tốc phóng tên lửa s(t) → v(t) → a(t)',
+        title: 'Ý nghĩa cơ học của đạo hàm cấp hai qua chuyển động tăng tốc của tên lửa (Bài 33)',
+        sfxLabel: '🚀 Tiếng động cơ tên lửa tăng tốc rời bệ phóng',
+        colorClass: 'from-indigo-100 to-rose-50 border-indigo-300 text-indigo-900',
+        statement: 'Một tên lửa bay thẳng đứng theo phương trình độ cao s(t) = k·t³ + v₀·t (m). Hãy quan sát đồng thời độ cao s(t), vận tốc tức thời v(t) = s\'(t) = 3k·t² + v₀ và gia tốc tức thời a(t) = s\'\'(t) = 6k·t.',
+        defaults: { k: 2, v0: 10, tCur: 3 },
+        sliders: [
+          { key: 'k', label: 'Hệ số tăng tốc k', min: 1, max: 5, step: 0.5, unit: '' },
+          { key: 'v0', label: 'Vận tốc đầu v₀', min: 0, max: 30, step: 5, unit: 'm/s' },
+          { key: 'tCur', label: 'Thời điểm xét t', min: 0.5, max: 5, step: 0.5, unit: 's' }
+        ],
+        modelHtml: (p) => {
+          const s = p.k * Math.pow(p.tCur, 3) + p.v0 * p.tCur;
+          const v = 3 * p.k * p.tCur * p.tCur + p.v0;
+          const a = 6 * p.k * p.tCur;
+          return `Tại t = ${p.tCur}s: <span class="math-chip">s = ${s.toFixed(1)} m</span> • <span class="math-chip">v = s'(t) = ${v.toFixed(1)} m/s</span> • <span class="math-chip">a = s''(t) = ${a.toFixed(1)} m/s²</span>.`;
+        },
+        steps: (p) => {
+          const v = 3 * p.k * p.tCur * p.tCur + p.v0;
+          const a = 6 * p.k * p.tCur;
+          return [
+            { title: 'Bước 1: Tính đạo hàm cấp một — Vận tốc tức thời v(t)', body: `<span class="math-chip">v(t) = s'(t) = ${3 * p.k}t² + ${p.v0}</span> ⇒ v(${p.tCur}) = <b>${v.toFixed(1)} m/s</b>.` },
+            { title: 'Bước 2: Tính đạo hàm cấp hai — Gia tốc tức thời a(t)', body: `<span class="math-chip">a(t) = v'(t) = s''(t) = ${6 * p.k}t</span> ⇒ a(${p.tCur}) = <b>${a.toFixed(1)} m/s²</b>.` },
+            { title: 'Bước 3: Kết luận', body: 'Đạo hàm cấp hai chính là tốc độ biến thiên của vận tốc (gia tốc tức thời) tại thời điểm t.' }
+          ];
+        },
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const s = p.k * Math.pow(p.tCur, 3) + p.v0 * p.tCur;
+          const v = 3 * p.k * p.tCur * p.tCur + p.v0;
+          const a = 6 * p.k * p.tCur;
+          setTelemetry([
+            { label: 'Độ cao s(t)', value: `${s.toFixed(1)} m`, color: '#38bdf8' },
+            { label: 'Vận tốc v = s\'(t)', value: `${v.toFixed(1)} m/s`, color: '#f59e0b' },
+            { label: 'Gia tốc a = s\'\'(t)', value: `${a.toFixed(1)} m/s²`, color: '#f43f5e' },
+            { label: 'Thời điểm t', value: `${p.tCur} giây`, color: '#10b981' }
+          ]);
+          const bg = ctx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#020617'); bg.addColorStop(1, '#1e1b4b');
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+          // Left: Animated Rocket Launch
+          const rx = w * 0.22, u = (t * 0.42) % 1;
+          const ry = h * 0.80 - Math.pow(u, 2.2) * h * 0.58;
+          // Exhaust flame
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.moveTo(rx - 8, ry + 18); ctx.lineTo(rx + 8, ry + 18); ctx.lineTo(rx, ry + 34 + Math.sin(t * 30) * 8); ctx.closePath(); ctx.fill();
+          ctx.font = '34px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('🚀', rx, ry + 14);
+          // Right: 3 synchronized live gauges s(t), v(t), a(t)
+          const gx = w * 0.42, gw = w * 0.52;
+          const bars = [
+            { lbl: `Độ cao s(${p.tCur}) = ${s.toFixed(1)} m`, frac: Math.min(1, s / 700), col: '#38bdf8' },
+            { lbl: `Vận tốc v(${p.tCur}) = s'(${p.tCur}) = ${v.toFixed(1)} m/s`, frac: Math.min(1, v / 400), col: '#f59e0b' },
+            { lbl: `Gia tốc a(${p.tCur}) = s''(${p.tCur}) = ${a.toFixed(1)} m/s²`, frac: Math.min(1, a / 150), col: '#f43f5e' }
+          ];
+          bars.forEach((b, i) => {
+            const by = h * 0.24 + i * (h * 0.23);
+            ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText(b.lbl, gx, by);
+            ctx.fillStyle = 'rgba(255,255,255,0.12)'; _rr(ctx, gx, by + 8, gw, 18, 9); ctx.fill();
+            ctx.fillStyle = b.col; _rr(ctx, gx, by + 8, Math.max(12, gw * b.frac), 18, 9); ctx.fill();
+          });
+          Studio3D.drawBadge(ctx, w * 0.5, 22, `🚀 Đạo hàm cấp hai: s(t) → v(t)=s'(t) → a(t)=s''(t) = ${a.toFixed(1)} m/s²`, '#1e1b4b', '#fde047', '#f43f5e');
+        }
+      },
+
+      {
+        id: 't12_c2_b6_md',
+        grade: 12,
+        chapter: 'Chương II',
+        badge: 'Toán 12 • Chương II',
+        source: 'SGK Toán 12 Tập 1 – Bài 6 (Mở đầu), tr. 45',
+        icon: '🏗️',
+        shortTitle: 'Quy tắc hình hộp 3 lực cáp 3D',
+        title: 'Tổng hợp 3 lực căng dây cáp trong không gian theo Quy tắc hình hộp (Mở đầu Bài 6)',
+        sfxLabel: '🏗️ Tiếng cần cẩu nâng kiện hàng bằng 3 dây cáp',
+        colorClass: 'from-violet-100 to-indigo-50 border-violet-300 text-violet-900',
+        statement: 'Một kiện hàng được nâng lên bởi 3 lực không đồng phẳng F₁⃗, F₂⃗, F₃⃗ dọc theo ba cạnh chung đỉnh của một hình hộp. Theo Quy tắc hình hộp, hợp lực F⃗ = F₁⃗ + F₂⃗ + F₃⃗ chính là vectơ đường chéo của hình hộp đó.',
+        defaults: { f1: 40, f2: 50, f3: 45 },
+        sliders: [
+          { key: 'f1', label: 'Lực thành phần F₁ (Ox)', min: 20, max: 70, step: 5, unit: 'N' },
+          { key: 'f2', label: 'Lực thành phần F₂ (Oy)', min: 20, max: 70, step: 5, unit: 'N' },
+          { key: 'f3', label: 'Lực thành phần F₃ (Oz)', min: 20, max: 70, step: 5, unit: 'N' }
+        ],
+        modelHtml: (p) => {
+          const R = Math.hypot(p.f1, p.f2, p.f3);
+          return `Quy tắc hình hộp: <span class="math-chip">F⃗ = F₁⃗ + F₂⃗ + F₃⃗</span>. Khi 3 lực đôi một vuông góc: <span class="math-chip">|F⃗| = √(${p.f1}² + ${p.f2}² + ${p.f3}²) = ${R.toFixed(1)} N</span>.`;
+        },
+        steps: (p) => {
+          const R = Math.hypot(p.f1, p.f2, p.f3);
+          return [
+            { title: 'Bước 1: Dựng hình hộp nhận 3 vectơ F₁⃗, F₂⃗, F₃⃗ làm 3 cạnh chung gốc O', body: 'Tổng hai lực đáy F₁⃗ + F₂⃗ là đường chéo mặt đáy (quy tắc hình bình hành).' },
+            { title: 'Bước 2: Cộng tiếp với lực thứ ba F₃⃗', body: 'Ta thu được vectơ đường chéo chính của hình hộp <span class="math-chip">F⃗ = F₁⃗ + F₂⃗ + F₃⃗</span>.' },
+            { title: 'Bước 3: Độ lớn hợp lực nâng kiện hàng', body: `<span class="math-chip">|F⃗| = ${R.toFixed(1)} N</span>.` }
+          ];
+        },
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const R = Math.hypot(p.f1, p.f2, p.f3);
+          setTelemetry([
+            { label: 'Lực F₁', value: `${p.f1} N`, color: '#f43f5e' },
+            { label: 'Lực F₂', value: `${p.f2} N`, color: '#10b981' },
+            { label: 'Lực F₃', value: `${p.f3} N`, color: '#38bdf8' },
+            { label: 'Hợp lực |F⃗|', value: `${R.toFixed(1)} N`, color: '#a78bfa' }
+          ]);
+          Studio3D.drawGridPaper(ctx, w, h, '#0f172a');
+          const yaw = 0.55 + Math.sin(t * 0.6) * 0.25, pitch = 0.34;
+          const cx = w * 0.5, cy = h * 0.64, sc = Math.min(w, h) / 170;
+          const pr = (x, y, z) => {
+            const rx = x * Math.cos(yaw) - y * Math.sin(yaw);
+            const ry = x * Math.sin(yaw) + y * Math.cos(yaw);
+            return [cx + rx * sc, cy + (ry * Math.sin(pitch) - z * Math.cos(pitch)) * sc];
+          };
+          const a = p.f1, b = p.f2, c = p.f3;
+          const V = [pr(0,0,0), pr(a,0,0), pr(a,b,0), pr(0,b,0), pr(0,0,c), pr(a,0,c), pr(a,b,c), pr(0,b,c)];
+          // Wireframe parallelepiped
+          ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+          [[1,2],[2,3],[4,5],[5,6],[6,7],[7,4],[1,5],[2,6],[3,7]].forEach(([i, j]) => {
+            ctx.beginPath(); ctx.moveTo(V[i][0], V[i][1]); ctx.lineTo(V[j][0], V[j][1]); ctx.stroke();
+          });
+          ctx.setLineDash([]);
+          // 3 component force vectors + glowing diagonal resultant F
+          drawArrow(V[0][0], V[0][1], V[1][0], V[1][1], '#f43f5e', 3.2, `F₁=${a}`);
+          drawArrow(V[0][0], V[0][1], V[3][0], V[3][1], '#10b981', 3.2, `F₂=${b}`);
+          drawArrow(V[0][0], V[0][1], V[4][0], V[4][1], '#38bdf8', 3.2, `F₃=${c}`);
+          ctx.save(); ctx.shadowColor = '#c084fc'; ctx.shadowBlur = 14;
+          drawArrow(V[0][0], V[0][1], V[6][0], V[6][1], '#facc15', 4.2, `F⃗ (${R.toFixed(1)}N)`);
+          ctx.restore();
+          Studio3D.drawBadge(ctx, w * 0.5, 22, `🏗️ Quy tắc hình hộp 3D: F⃗ = F₁⃗ + F₂⃗ + F₃⃗  (|F⃗| = ${R.toFixed(1)} N)`, '#1e1b4b', '#fde047', '#8b5cf6');
+        }
+      },
+
+      {
+        id: 't12_c2_b7_md',
+        grade: 12,
+        chapter: 'Chương II',
+        badge: 'Toán 12 • Chương II',
+        source: 'SGK Toán 12 Tập 1 – Bài 7 (Mở đầu), tr. 60',
+        icon: '💡',
+        shortTitle: 'Tọa độ đèn chùm & camera trong phòng Oxyz',
+        title: 'Xác định tọa độ điểm M(x; y; z) của đèn chùm / camera trong phòng học gắn hệ trục Oxyz (Mở đầu Bài 7)',
+        sfxLabel: '💡 Tiếng tia laser đo tọa độ trong phòng 3D',
+        colorClass: 'from-sky-100 to-indigo-50 border-sky-300 text-sky-900',
+        statement: 'Chọn góc phòng học làm gốc tọa độ O(0; 0; 0), hai mép tường sát sàn là trục Ox, Oy và mép tường đứng là trục Oz. Hãy kéo tọa độ (x; y; z) của chiếc đèn chùm / camera để thấy 3 khoảng cách vuông góc tới 2 bức tường và mặt sàn.',
+        defaults: { x: 4, y: 5, z: 3 },
+        sliders: [
+          { key: 'x', label: 'Khoảng cách tới tường (Oyz): x', min: 1, max: 6, step: 0.5, unit: 'm' },
+          { key: 'y', label: 'Khoảng cách tới tường (Oxz): y', min: 1, max: 7, step: 0.5, unit: 'm' },
+          { key: 'z', label: 'Độ cao so với sàn (Oxy): z', min: 1, max: 4, step: 0.5, unit: 'm' }
+        ],
+        modelHtml: (p) => `Vị trí đèn chùm trong hệ trục Oxyz là <span class="math-chip">M(${p.x}; ${p.y}; ${p.z})</span>. Khoảng cách tới gốc góc phòng: <span class="math-chip">OM = √(${p.x}²+${p.y}²+${p.z}²) = ${Math.hypot(p.x, p.y, p.z).toFixed(2)} m</span>.`,
+        steps: (p) => [
+          { title: 'Bước 1: Chiếu vuông góc điểm M xuống mặt sàn (Oxy)', body: `Thu được hình chiếu H(${p.x}; ${p.y}; 0) với độ cao z = <b>${p.z} m</b>.` },
+          { title: 'Bước 2: Chiếu H lên hai mép tường Ox và Oy', body: `Thu được hoành độ x = <b>${p.x} m</b> và tung độ y = <b>${p.y} m</b>.` },
+          { title: 'Bước 3: Kết luận tọa độ trong không gian Oxyz', body: `Tọa độ duy nhất của đèn chùm là <span class="math-chip">M(${p.x}; ${p.y}; ${p.z})</span>.` }
+        ],
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const om = Math.hypot(p.x, p.y, p.z);
+          setTelemetry([
+            { label: 'Tọa độ M(x; y; z)', value: `(${p.x}; ${p.y}; ${p.z})`, color: '#4f46e5' },
+            { label: 'Hình chiếu sàn H', value: `(${p.x}; ${p.y}; 0)`, color: '#059669' },
+            { label: 'Độ cao z', value: `${p.z} m`, color: '#0284c7' },
+            { label: 'Khoảng cách OM', value: `${om.toFixed(2)} m`, color: '#ea580c' }
+          ]);
+          Studio3D.drawGridPaper(ctx, w, h, '#f8fafc');
+          const ox = w * 0.36, oy = h * 0.72, sc = Math.min(w, h) / 11;
+          const pr = (x, y, z) => [ox + (y - x * 0.58) * sc, oy + (x * 0.34 - z) * sc];
+          // Draw 2 walls + floor of classroom corner
+          const O = pr(0,0,0), X = pr(7,0,0), Y = pr(0,8,0), Z = pr(0,0,4.8);
+          const XY = pr(7,8,0), XZ = pr(7,0,4.8), YZ = pr(0,8,4.8);
+          ctx.fillStyle = 'rgba(224,242,254,0.55)'; ctx.beginPath(); ctx.moveTo(...O); ctx.lineTo(...Y); ctx.lineTo(...YZ); ctx.lineTo(...Z); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(238,242,255,0.65)'; ctx.beginPath(); ctx.moveTo(...O); ctx.lineTo(...X); ctx.lineTo(...XZ); ctx.lineTo(...Z); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(254,243,199,0.55)'; ctx.beginPath(); ctx.moveTo(...O); ctx.lineTo(...X); ctx.lineTo(...XY); ctx.lineTo(...Y); ctx.closePath(); ctx.fill();
+          drawArrow(...O, ...X, '#f43f5e', 2.4, 'Ox');
+          drawArrow(...O, ...Y, '#10b981', 2.4, 'Oy');
+          drawArrow(...O, ...Z, '#2563eb', 2.4, 'Oz');
+          const M = pr(p.x, p.y, p.z), H = pr(p.x, p.y, 0), Px = pr(p.x, 0, 0), Py = pr(0, p.y, 0), Pz = pr(0, 0, p.z);
+          ctx.strokeStyle = '#6366f1'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(...Px); ctx.lineTo(...H); ctx.lineTo(...Py); ctx.moveTo(...H); ctx.lineTo(...M); ctx.lineTo(...Pz); ctx.stroke(); ctx.setLineDash([]);
+          // Pulsing lamp glow
+          const glow = 16 + Math.sin(t * 4) * 4;
+          ctx.fillStyle = 'rgba(250,204,21,0.35)'; ctx.beginPath(); ctx.arc(M[0], M[1], glow, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('💡', M[0], M[1] + 6);
+          Studio3D.drawBadge(ctx, M[0], M[1] - 22, `M(${p.x}; ${p.y}; ${p.z})`, '#fff', '#1e1b4b', '#6366f1');
+          Studio3D.drawBadge(ctx, w * 0.5, 22, `💡 Phòng học Oxyz: M(${p.x}; ${p.y}; ${p.z}) • OM = ${om.toFixed(2)} m`, '#1e1b4b', '#fde047', '#38bdf8');
+        }
+      },
+
+      {
+        id: 't12_c2_b8_md',
+        grade: 12,
+        chapter: 'Chương II',
+        badge: 'Toán 12 • Chương II',
+        source: 'SGK Toán 12 Tập 1 – Bài 8 (Mở đầu), tr. 66',
+        icon: '🔦',
+        shortTitle: 'Góc giữa hai tia laser trong Oxyz',
+        title: 'Tính góc giữa hai tia sáng / dây cáp trong Oxyz bằng biểu thức tọa độ tích vô hướng (Mở đầu Bài 8)',
+        sfxLabel: '🔦 Tiếng quét góc tia laser 3D',
+        colorClass: 'from-cyan-100 to-indigo-50 border-cyan-300 text-cyan-900',
+        statement: 'Từ trạm phát O(0; 0; 0), hai tia laser chiếu tới hai điểm A(3; 1; 2) và B(bx; by; 2). Dùng biểu thức tọa độ tích vô hướng tính góc φ giữa hai tia sáng và kiểm tra điều kiện vuông góc.',
+        defaults: { bx: -2, by: 4 },
+        sliders: [
+          { key: 'bx', label: 'Hoành độ mục tiêu B (bx)', min: -4, max: 4, step: 0.5, unit: 'm' },
+          { key: 'by', label: 'Tung độ mục tiêu B (by)', min: -2, max: 6, step: 0.5, unit: 'm' }
+        ],
+        modelHtml: (p) => {
+          const dot = 3 * p.bx + 1 * p.by + 2 * 2;
+          const cosV = Math.max(-1, Math.min(1, dot / (Math.hypot(3, 1, 2) * Math.hypot(p.bx, p.by, 2))));
+          const deg = Math.acos(cosV) * 180 / Math.PI;
+          return `Tích vô hướng <span class="math-chip">OA⃗ · OB⃗ = ${dot.toFixed(1)}</span> ⇒ <span class="math-chip">cos φ = ${cosV.toFixed(3)} ⇒ φ ≈ ${deg.toFixed(1)}°</span>.`;
+        },
+        steps: (p) => {
+          const dot = 3 * p.bx + 1 * p.by + 4;
+          const lA = Math.hypot(3, 1, 2), lB = Math.hypot(p.bx, p.by, 2);
+          const deg = Math.acos(Math.max(-1, Math.min(1, dot / (lA * lB)))) * 180 / Math.PI;
+          return [
+            { title: 'Bước 1: Tính tích vô hướng theo tọa độ', body: `<span class="math-chip">OA⃗ · OB⃗ = 3·(${p.bx}) + 1·(${p.by}) + 2·2 = ${dot.toFixed(1)}</span>.` },
+            { title: 'Bước 2: Tính độ dài hai vectơ', body: `|OA⃗| = √14 ≈ ${lA.toFixed(2)}, |OB⃗| = ${lB.toFixed(2)}.` },
+            { title: 'Bước 3: Suy ra góc φ giữa hai tia sáng', body: `<span class="math-chip">φ ≈ ${deg.toFixed(1)}°</span> ${Math.abs(dot) < 0.05 ? '(Hai tia <b>VUÔNG GÓC</b>!)' : ''}.` }
+          ];
+        },
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const dot = 3 * p.bx + 1 * p.by + 4;
+          const lA = Math.hypot(3, 1, 2), lB = Math.hypot(p.bx, p.by, 2);
+          const deg = Math.acos(Math.max(-1, Math.min(1, dot / (lA * lB)))) * 180 / Math.PI;
+          setTelemetry([
+            { label: 'Tích vô hướng', value: dot.toFixed(1), color: '#38bdf8' },
+            { label: 'Góc φ = (OA⃗, OB⃗)', value: `${deg.toFixed(1)}°`, color: '#facc15' },
+            { label: 'cos φ', value: (dot / (lA * lB)).toFixed(3), color: '#34d399' },
+            { label: 'Trạng thái', value: Math.abs(dot) < 0.15 ? '⊥ Vuông góc!' : (dot > 0 ? 'Góc nhọn' : 'Góc tù'), color: '#f472b6' }
+          ]);
+          Studio3D.drawGridPaper(ctx, w, h, '#020617');
+          const ox = w * 0.5, oy = h * 0.72, sc = Math.min(w, h) / 11;
+          const yaw = 0.5 + Math.sin(t * 0.5) * 0.25, pitch = 0.35;
+          const pr = (x, y, z) => {
+            const rx = x * Math.cos(yaw) - y * Math.sin(yaw);
+            const ry = x * Math.sin(yaw) + y * Math.cos(yaw);
+            return [ox + rx * sc, oy + (ry * Math.sin(pitch) - z * Math.cos(pitch)) * sc];
+          };
+          const O = pr(0,0,0), A = pr(3, 1, 2), B = pr(p.bx, p.by, 2);
+          drawArrow(...O, ...pr(5,0,0), '#475569', 1.4, 'Ox');
+          drawArrow(...O, ...pr(0,5,0), '#475569', 1.4, 'Oy');
+          drawArrow(...O, ...pr(0,0,4), '#475569', 1.4, 'Oz');
+          // Glowing dual laser beams
+          ctx.save(); ctx.shadowColor = '#06b6d4'; ctx.shadowBlur = 12;
+          drawArrow(...O, ...A, '#22d3ee', 3.4, 'A(3;1;2)');
+          ctx.shadowColor = '#ec4899';
+          drawArrow(...O, ...B, '#f472b6', 3.4, `B(${p.bx};${p.by};2)`);
+          ctx.restore();
+          // Pulsing photon beads
+          const u = (t * 0.6) % 1;
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(O[0] + (A[0] - O[0]) * u, O[1] + (A[1] - O[1]) * u, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(O[0] + (B[0] - O[0]) * u, O[1] + (B[1] - O[1]) * u, 4.5, 0, Math.PI * 2); ctx.fill();
+          Studio3D.drawBadge(ctx, w * 0.5, 22, `🔦 Góc 2 tia laser Oxyz: OA⃗·OB⃗ = ${dot.toFixed(1)} ⇒ φ ≈ ${deg.toFixed(1)}°`, '#1e1b4b', '#67e8f9', '#22d3ee');
+        }
+      },
+
+      {
+        id: 't12_c4_b13_md',
+        grade: 12,
+        chapter: 'Chương IV',
+        badge: 'Toán 12 • Chương IV',
+        source: 'SGK Toán 12 Tập 2 – Bài 13 (Mở đầu), tr. 21',
+        icon: '🏛️',
+        shortTitle: 'Chia lát mỏng tính diện tích cổng vòm (Tích phân)',
+        title: 'Ý tưởng chia nhỏ thành n hình chữ nhật để tính diện tích hình thang cong cổng vòm (Mở đầu Bài 13)',
+        sfxLabel: '🏛️ Tiếng chia lát mịn dần tính diện tích tích phân',
+        colorClass: 'from-indigo-100 to-sky-50 border-indigo-300 text-indigo-900',
+        statement: 'Một cổng vòm có mặt cắt parabol y = 4 − x² trên đoạn [−2; 2]. Hãy kéo thanh trượt số lát chia n từ 4 đến 60 để quan sát tổng diện tích các hình chữ nhật hội tụ về diện tích đúng S = ∫(4 − x²)dx = 32/3 ≈ 10,67 m².',
+        defaults: { nSlices: 10 },
+        sliders: [
+          { key: 'nSlices', label: 'Số lát hình chữ nhật n', min: 4, max: 60, step: 2, unit: 'lát' }
+        ],
+        modelHtml: (p) => {
+          const n = p.nSlices, dx = 4 / n;
+          let sum = 0;
+          for (let i = 0; i < n; i++) { const xm = -2 + (i + 0.5) * dx; sum += (4 - xm * xm) * dx; }
+          return `Tổng Riemann (${n} lát): <span class="math-chip">S_${n} ≈ ${sum.toFixed(4)} m²</span> • Diện tích tích phân chuẩn: <span class="math-chip">S = 32/3 ≈ 10,6667 m²</span>.`;
+        },
+        steps: (p) => {
+          const n = p.nSlices, dx = 4 / n;
+          let sum = 0;
+          for (let i = 0; i < n; i++) { const xm = -2 + (i + 0.5) * dx; sum += (4 - xm * xm) * dx; }
+          return [
+            { title: 'Bước 1: Chia đoạn [−2; 2] thành n = ' + n + ' phần bằng nhau', body: `Mỗi lát có bề rộng <span class="math-chip">Δx = 4 / ${n} = ${dx.toFixed(3)} m</span>.` },
+            { title: 'Bước 2: Cộng diện tích n hình chữ nhật', body: `Tổng diện tích xấp xỉ: <span class="math-chip">S_${n} ≈ ${sum.toFixed(4)} m²</span>.` },
+            { title: 'Bước 3: Cho n → +∞ thu được Tích phân xác định', body: `<span class="math-chip">S = ∫[−2 → 2] (4 − x²) dx = 32/3 ≈ 10,67 m²</span>.` }
+          ];
+        },
+        customDraw(ctx, w, h, p, t, { setTelemetry }) {
+          const n = p.nSlices || 10, dx = 4 / n;
+          let sum = 0;
+          for (let i = 0; i < n; i++) { const xm = -2 + (i + 0.5) * dx; sum += (4 - xm * xm) * dx; }
+          const exact = 32 / 3;
+          setTelemetry([
+            { label: 'Số lát chia n', value: `${n} lát`, color: '#4f46e5' },
+            { label: 'Tổng xấp xỉ S_n', value: `${sum.toFixed(4)} m²`, color: '#0284c7' },
+            { label: 'Tích phân chuẩn', value: `${exact.toFixed(4)} m²`, color: '#059669' },
+            { label: 'Sai số |S_n − S|', value: `${Math.abs(sum - exact).toFixed(4)}`, color: '#ea580c' }
+          ]);
+          Studio3D.drawGridPaper(ctx, w, h, '#f8fafc');
+          const padL = 56, padR = 36, padT = 56, padB = 46;
+          const gw = w - padL - padR, gh = h - padT - padB;
+          const toX = x => padL + ((x + 2.3) / 4.6) * gw;
+          const toY = y => padT + gh - (y / 4.6) * gh;
+          // Draw animated Riemann rectangles
+          const activeIdx = Math.floor((t * 4) % n);
+          for (let i = 0; i < n; i++) {
+            const xl = -2 + i * dx, xr = xl + dx, xm = (xl + xr) / 2, ym = 4 - xm * xm;
+            const px = toX(xl), pw = toX(xr) - px, py = toY(ym), ph = toY(0) - py;
+            ctx.fillStyle = i === activeIdx ? 'rgba(249,115,22,0.45)' : 'rgba(99,102,241,0.24)';
+            ctx.strokeStyle = i === activeIdx ? '#ea580c' : '#4f46e5';
+            ctx.lineWidth = n > 30 ? 0.8 : 1.4;
+            ctx.fillRect(px, py, pw, ph); ctx.strokeRect(px, py, pw, ph);
+          }
+          // Smooth arch curve y = 4 - x^2
+          ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let x = -2; x <= 2.001; x += 0.05) {
+            const px = toX(x), py = toY(4 - x * x);
+            if (x === -2) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          drawArrow(padL - 8, toY(0), w - padR + 10, toY(0), '#334155', 2);
+          drawArrow(toX(0), toY(0) + 8, toX(0), padT - 6, '#334155', 2);
+          Studio3D.drawBadge(ctx, w * 0.5, 22, `🏛️ Chia ${n} lát: S_${n} = ${sum.toFixed(3)} m² → Tích phân chuẩn = 10,667 m²`, '#1e1b4b', '#e0e7ff', '#6366f1');
+        }
       }
     ];
 
