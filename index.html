@@ -41399,12 +41399,36 @@ const PROBLEMS = [
             } catch (_) {}
           }
 
-          let b64 = null, directAudioUrl = null, mime = '', engine = '', quotaFallback = false;
+          let b64 = null, directAudioUrl = null, directArrayBuf = null, mime = '', engine = '', quotaFallback = false;
+          // Ưu tiên gọi GET /api/tts?v=...&t=... (được Vercel Edge CDN cache 30 ngày miễn phí không giới hạn, tải MP3 cực nhanh ~0.1s trên iPhone & PC!)
           for (const ep of endpoints) {
             const ctrl = new AbortController();
             const isRemoteEp = ep.startsWith('http');
-            const timer = setTimeout(() => ctrl.abort(), isRemoteEp ? 6000 : 15500);
+            const timer = setTimeout(() => ctrl.abort(), isRemoteEp ? 6500 : 12000);
             try {
+              const canUseGetEdge = (mode !== 'studio' || !apiKey) && spokenText.length <= 750;
+              if (canUseGetEdge) {
+                const getUrl = `${ep}?v=${encodeURIComponent(preset.geminiVoice || 'Puck')}&t=${encodeURIComponent(spokenText)}`;
+                const res = await fetch(getUrl, { method: 'GET', signal: ctrl.signal });
+                clearTimeout(timer);
+                if (res.ok && /audio/i.test(res.headers.get('Content-Type') || '')) {
+                  directArrayBuf = await res.arrayBuffer();
+                  if (directArrayBuf && directArrayBuf.byteLength > 200) {
+                    mime = 'audio/mpeg';
+                    engine = res.headers.get('X-TTS-Engine') || 'google-neural2';
+                    activeTtsEndpoint = ep;
+                    serverTtsReady = true;
+                    lastServerErr = '';
+                    updateKeyBadge();
+                    break;
+                  }
+                }
+                if (res.status === 404) {
+                  lastServerErr = '404';
+                  updateKeyBadge();
+                  throw new Error('404_NO_API_TTS');
+                }
+              }
               const res = await fetch(ep, {
                 method: 'POST',
                 signal: ctrl.signal,
@@ -41446,7 +41470,7 @@ const PROBLEMS = [
             }
           }
 
-          if (!b64 && !directAudioUrl && apiKey) {
+          if (!directArrayBuf && !b64 && !directAudioUrl && apiKey) {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
             const res = await fetch(url, {
               method: 'POST',
@@ -41467,10 +41491,13 @@ const PROBLEMS = [
             engine = 'gemini-tts';
           }
 
-          if (!b64 && !directAudioUrl) throw new Error('NO_AUDIO_DATA');
+          if (!directArrayBuf && !b64 && !directAudioUrl) throw new Error('NO_AUDIO_DATA');
 
           let arrayBuffer, blobMime;
-          if (directAudioUrl) {
+          if (directArrayBuf) {
+            arrayBuffer = directArrayBuf;
+            blobMime = 'audio/mpeg';
+          } else if (directAudioUrl) {
             const audioRes = await fetch(directAudioUrl);
             if (!audioRes.ok) throw new Error('BLOB_AUDIO_FETCH_' + audioRes.status);
             arrayBuffer = await audioRes.arrayBuffer();
