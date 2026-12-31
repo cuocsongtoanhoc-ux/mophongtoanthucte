@@ -217,6 +217,12 @@
       gap: 10px;
     }
     @media (min-width: 1024px) {
+      #mainStudioGrid.sidebar-collapsed #curriculumSidebar {
+        display: none !important;
+      }
+      #mainStudioGrid.sidebar-collapsed #stageSection {
+        grid-column: span 9 / span 9 !important;
+      }
       #stageWorkspace.with-steps {
         flex-direction: row;
         align-items: stretch;
@@ -228,7 +234,16 @@
       #stageWorkspace.with-steps #stageStepsPanel {
         flex: 0 0 34%;
         max-width: 440px;
-        min-width: 300px;
+        min-width: 280px;
+      }
+    }
+    @media (max-width: 1023px) {
+      body.sim-active #stageSection { order: 1; }
+      body.sim-active #controlsSidebar { order: 2; }
+      body.sim-active #curriculumSidebar { order: 3; }
+      body.sim-active #curriculumSidebar.mobile-collapsed #curriculumNav,
+      body.sim-active #curriculumSidebar.mobile-collapsed .sidebar-extra-block {
+        display: none;
       }
     }
     #stageCard.stage-fullscreen #stageWorkspace.with-steps #stageStepsPanel {
@@ -355,8 +370,8 @@
       #canvasHost {
         width: 100% !important;
         flex: none !important;
-        height: 290px !important;
-        min-height: 275px !important;
+        height: 340px !important;
+        min-height: 310px !important;
         touch-action: manipulation;
       }
       #stageWorkspace.with-steps #stageStepsPanel,
@@ -487,9 +502,9 @@
     </header>
 
     <!-- 3-Column Studio Workspace -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+    <main id="mainStudioGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
       <!-- LEFT COLUMN: Vertical Curriculum Sidebar (Toán 10, Toán 11, Toán 12 -> Chương -> Bài SGK) -->
-      <aside class="lg:col-span-3 cute-card p-3 space-y-2.5 flex flex-col">
+      <aside id="curriculumSidebar" class="lg:col-span-3 cute-card p-3 space-y-2.5 flex flex-col">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm font-black text-slate-800 flex items-center gap-1.5">
             <span>📚</span> Mục lục SGK KNTT
@@ -539,7 +554,7 @@
       </aside>
 
       <!-- CENTER COLUMN: Active Experiment Stage + Telemetry + Statement / Steps -->
-      <section class="lg:col-span-6 space-y-3 min-w-0">
+      <section id="stageSection" class="lg:col-span-6 space-y-3 min-w-0">
         <!-- Welcome Screen shown on initial access until user selects a simulation -->
         <div id="welcomeHero" class="cute-card p-4 sm:p-6 text-center space-y-5 bg-white/95 border-2 border-indigo-200/80">
           <!-- Impressive Illuminated Hero Banner -->
@@ -607,6 +622,9 @@
             <div class="space-y-1 w-full sm:flex-1 min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <button id="mobileJumpTocBtn" type="button" class="lg:hidden px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-600 text-white shadow-sm active:scale-95">📚 Chọn bài</button>
+                <button id="desktopToggleTocBtn" type="button" title="Ẩn/hiện cột mục lục bên trái để mở rộng khung mô phỏng" class="hidden lg:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition active:scale-95">📚 Mở rộng khung</button>
+                <button id="shareSimBtn" type="button" title="Sao chép đường dẫn trực tiếp tới bài mô phỏng này để gửi cho lớp học" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition active:scale-95">🔗 Chia sẻ</button>
+                <button id="favSimBtn" type="button" title="Đánh dấu bài mô phỏng yêu thích" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition active:scale-95">☆ Yêu thích</button>
                 <span id="problemBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-violet-100 text-violet-800 whitespace-nowrap"></span>
                 <span id="problemSource" class="text-[11px] font-bold text-slate-500"></span>
               </div>
@@ -781,6 +799,14 @@
               </div>
               <div id="mathModelBox" class="text-base sm:text-[17px] text-amber-950 font-medium leading-[1.82] space-y-1.5"></div>
             </div>
+            <!-- Active Learning Discovery Challenge Card -->
+            <div id="activeChallengeBox" class="bg-emerald-50/85 p-3.5 rounded-2xl border border-emerald-200 border-l-[5px] border-l-emerald-500 space-y-2 shadow-sm">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-black uppercase tracking-wide text-emerald-800 flex items-center gap-1.5"><span>🎯</span> Thử thách khám phá nhanh</span>
+                <button id="completeChallengeBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition active:scale-95">✅ Đã khám phá xong</button>
+              </div>
+              <p id="activeChallengeText" class="text-xs sm:text-sm font-semibold text-emerald-950 leading-relaxed"></p>
+            </div>
           </div>
 
           <!-- Step-by-Step Panel -->
@@ -813,7 +839,7 @@
       </section>
 
       <!-- RIGHT COLUMN: Playback Controls, Parameter Sliders & Expressive AI Voice Studio -->
-      <aside class="lg:col-span-3 space-y-3 lg:sticky lg:top-3">
+      <aside id="controlsSidebar" class="lg:col-span-3 space-y-3 lg:sticky lg:top-3">
         <!-- Playback Controls Card -->
         <div class="cute-card p-3.5 space-y-2.5">
           <h3 class="text-sm font-black text-slate-800 flex items-center gap-1.5">
@@ -1111,9 +1137,12 @@
                   <button type="button" data-toggle-pwd="loginPassword" aria-label="Hiện/ẩn mật khẩu" class="pwd-eye-btn absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg hover:bg-indigo-100/80 flex items-center justify-center text-indigo-600 transition">👁️</button>
                 </div>
               </div>
-              <div class="pt-1">
+              <div class="pt-1 space-y-2">
                 <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 hover:brightness-110 text-white font-black text-sm shadow-lg shadow-indigo-300/60 transition active:scale-[0.98]">
                   Đăng nhập vào lớp học →
+                </button>
+                <button id="guestPreviewBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-2 border-emerald-300 font-extrabold text-xs sm:text-sm transition active:scale-[0.98] flex items-center justify-center gap-1.5">
+                  <span>✨</span> Dùng thử ngay (Không cần đăng nhập) →
                 </button>
               </div>
             </form>
@@ -1922,11 +1951,21 @@
       if (!opts.__noAutoSplit && pw > __vw * 0.72 && __vm !== 'math' && __pid) {
         const __drawSceneFor = (sx, sy, sw, sh) => {
           if (__pid === 'oto11_212') {
-            drawCarDepreciationScene(ctx, sx, sy, sw, sh, __t, __p, (__p.u1 || 800) * Math.pow(1 - (__p.r || 15)/100, __p.n || 5));
+            const __p0 = __p.p0 !== undefined ? __p.p0 : 680;
+            const __drop = __p.drop !== undefined ? __p.drop : 55;
+            const __yrs = __p.years !== undefined ? __p.years : 5;
+            drawCarDepreciationScene(ctx, sx, sy, sw, sh, __t, { p0: __p0, drop: __drop, years: __yrs }, Math.max(0, __p0 - __yrs * __drop));
             return true;
           }
           if (__pid === 'hoitruong11_213') {
-            drawAuditoriumScene(ctx, sx, sy, sw, sh, __t, __p, __p.n || 15, 500, 40);
+            const __u1 = __p.u1 !== undefined ? __p.u1 : 15;
+            const __d = __p.d !== undefined ? __p.d : 3;
+            const __target = __p.target !== undefined ? __p.target : 870;
+            let __nMin = 1;
+            while ((__nMin * (2 * __u1 + (__nMin - 1) * __d)) / 2 < __target && __nMin < 200) __nMin++;
+            const __Sn = (__nMin * (2 * __u1 + (__nMin - 1) * __d)) / 2;
+            const __uLast = __u1 + (__nMin - 1) * __d;
+            drawAuditoriumScene(ctx, sx, sy, sw, sh, __t, __p, __nMin, __Sn, __uLast);
             return true;
           }
           if (['danso11_214', 'danso_qg11_220', 'pop12_15', 'logistic12_19', 'popexp12_145'].includes(__pid)) {
@@ -1983,13 +2022,24 @@
 
       // Title (auto-fit inside card width so it never overflows)
       ctx.save();
-      ctx.beginPath();
-      ctx.rect(x0 + 6, y0 + 2, Math.max(40, pw - 12), 28);
-      ctx.clip();
+      const __titleText = title || 'Đồ thị hàm số';
+      const __maxTitleW = Math.max(60, pw - 24);
+      let __tSz = pw < 350 ? 10.5 : 12;
+      ctx.font = `bold ${__tSz}px Inter, sans-serif`;
+      while (__tSz > 9 && ctx.measureText(__titleText).width > __maxTitleW) {
+        __tSz -= 0.5;
+        ctx.font = `bold ${__tSz}px Inter, sans-serif`;
+      }
+      let __fitTitle = __titleText;
+      if (ctx.measureText(__fitTitle).width > __maxTitleW) {
+        while (__fitTitle.length > 8 && ctx.measureText(__fitTitle + '…').width > __maxTitleW) {
+          __fitTitle = __fitTitle.slice(0, -1);
+        }
+        __fitTitle += '…';
+      }
       ctx.fillStyle = '#0f172a';
-      ctx.font = pw < 350 ? 'bold 10.5px Inter, sans-serif' : 'bold 12px Inter, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(title || 'Đồ thị hàm số', x0 + 12, y0 + 20);
+      ctx.fillText(__fitTitle, x0 + 12, y0 + 20);
       ctx.restore();
 
       // Subtle grid
@@ -2000,14 +2050,16 @@
         ctx.beginPath(); ctx.moveTo(gx, yy); ctx.lineTo(gx + gw, yy); ctx.stroke();
         const yVal = yMax - ((yMax - yMin) * i) / 4;
         ctx.fillStyle = '#64748b'; ctx.font = '10px Inter, sans-serif'; ctx.textAlign = 'right';
-        ctx.fillText(Math.abs(yVal) >= 1000 ? (yVal / 1000).toFixed(1) + 'k' : (Math.abs(yVal) < 10 ? yVal.toFixed(1) : Math.round(yVal)), gx - 6, yy + 3);
+        ctx.fillText(Math.abs(yVal) >= 10000 ? (yVal / 1000).toFixed(1) + 'k' : (Math.abs(yVal) < 10 ? yVal.toFixed(1) : Math.round(yVal)), gx - 6, yy + 3);
       }
+      const __xSpan = Math.abs(xMax - xMin);
       for (let i = 0; i <= 4; i++) {
         const xx = gx + (gw * i) / 4;
         ctx.beginPath(); ctx.moveTo(xx, gy); ctx.lineTo(xx, gy + gh); ctx.stroke();
         const xVal = xMin + ((xMax - xMin) * i) / 4;
         ctx.fillStyle = '#64748b'; ctx.font = '10px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(Math.abs(xVal) >= 1000 ? (xVal / 1000).toFixed(1) + 'k' : (Math.abs(xVal) < 10 ? xVal.toFixed(1) : Math.round(xVal)), xx, gy + gh + 14);
+        const __xStr = (Math.abs(xVal) >= 10000 && __xSpan >= 1000) ? (xVal / 1000).toFixed(1) + 'k' : (Math.abs(xVal) < 10 && __xSpan < 20 ? xVal.toFixed(1) : String(Math.round(xVal)));
+        ctx.fillText(__xStr, xx, gy + gh + 14);
       }
 
       // Axes
@@ -2585,7 +2637,7 @@
       dragging: false,
       lastX: 0,
       lastY: 0,
-      active3DIds: new Set(['pyramid11', 'basket11', 'box12', 'radar_sphere12', 'tent11', 'prism_cut11', 'greenhouse12']),
+      active3DIds: new Set(['pyramid11', 'basket11', 'box12', 'radar_sphere12', 'tent11', 'prism_cut11', 'greenhouse12', 'drone12']),
 
       syncHud(probId) {
         const hud = document.getElementById('geo3dHud');
@@ -3421,8 +3473,17 @@
         ctx.fillStyle = 'rgba(255,255,255,0.93)';
         _rr(ctx, x + 12, y + 10, w - 24, 52, 10); ctx.fill();
         ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 13px Inter, sans-serif'; ctx.textAlign = 'left';
-        ctx.fillText(`🚗 Xe ô tô sau ${p.years} năm: còn ${un} triệu đ (${Math.round(ratio * 100)}%)`, x + 22, y + 29);
+        ctx.fillStyle = '#1e3a8a'; ctx.textAlign = 'left';
+        const __carLabel = w < 290
+          ? `🚗 Sau ${p.years} năm: ${Math.round(un)} tr (${Math.round(ratio * 100)}%)`
+          : `🚗 Xe sau ${p.years} năm: còn ${Math.round(un)} triệu (${Math.round(ratio * 100)}%)`;
+        let __carFont = w < 290 ? 11 : 12.5;
+        ctx.font = `bold ${__carFont}px Inter, sans-serif`;
+        while (__carFont > 9 && ctx.measureText(__carLabel).width > w - 44) {
+          __carFont -= 0.5;
+          ctx.font = `bold ${__carFont}px Inter, sans-serif`;
+        }
+        ctx.fillText(__carLabel, x + 22, y + 29);
         ctx.fillStyle = '#dbeafe'; _rr(ctx, x + 22, y + 38, w - 44, 12, 6); ctx.fill();
         ctx.fillStyle = '#2563eb'; _rr(ctx, x + 22, y + 38, Math.max(10, (w - 44) * ratio), 12, 6); ctx.fill();
 
@@ -4037,9 +4098,58 @@
           ctx.beginPath(); ctx.arc(cx, cyCoin, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#92400e'; ctx.font = 'bold 16px Inter, sans-serif'; ctx.textAlign = 'center';
           ctx.fillText('₫', cx, cyCoin + 6);
+        } else if (id.includes('daihoc')) {
+          // University ranking podium & campus illustration
+          caption = '🎓 Bảng xếp hạng Đại học nghiên cứu';
+          const bg = ctx.createLinearGradient(x, y, x, y + h);
+          bg.addColorStop(0, '#eef2ff');
+          bg.addColorStop(1, '#e0e7ff');
+          ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
+
+          // Twinkling academic stars
+          for (let i = 0; i < 6; i++) {
+            const sx = x + 22 + ((i * 53) % Math.max(40, w - 44));
+            const sy = y + 48 + (i % 3) * 22;
+            const alpha = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.4 + i));
+            ctx.fillStyle = `rgba(245, 158, 11, ${alpha.toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(sx, sy, 2.6, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Classical University Roof & Pillars silhouette behind podium
+          const bldW = Math.min(130, w * 0.62), bldY = y + h * 0.34;
+          ctx.fillStyle = '#c7d2fe';
+          ctx.beginPath();
+          ctx.moveTo(cx - bldW * 0.56, bldY);
+          ctx.lineTo(cx, bldY - 26);
+          ctx.lineTo(cx + bldW * 0.56, bldY);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#a5b4fc';
+          for (let k = -2; k <= 2; k++) {
+            ctx.fillRect(cx + k * (bldW * 0.2) - 4, bldY, 8, h * 0.28);
+          }
+
+          // Animated Top 1-2-3 Ranking Podium
+          const baseP = y + h - 22;
+          const pwBar = Math.min(44, w * 0.22);
+          const bob = Math.sin(t * 3.0) * 2.5;
+          const podiums = [
+            { dx: -pwBar - 4, ph: h * 0.24, col: '#94a3b8', lbl: '#2', medal: '🥈' },
+            { dx: 0, ph: h * 0.34, col: '#f59e0b', lbl: '#1', medal: '🏆' },
+            { dx: pwBar + 4, ph: h * 0.18, col: '#d97706', lbl: '#3', medal: '🥉' }
+          ];
+          podiums.forEach((pd, idx) => {
+            const px = cx + pd.dx - pwBar / 2;
+            const py = baseP - pd.ph;
+            ctx.fillStyle = pd.col;
+            _rr(ctx, px, py, pwBar, pd.ph, [6, 6, 0, 0]); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(pd.lbl, cx + pd.dx, py + 18);
+            ctx.font = idx === 1 ? '20px sans-serif' : '15px sans-serif';
+            ctx.fillText(pd.medal, cx + pd.dx, py - 8 + (idx === 1 ? bob : 0));
+          });
         } else {
-          // exam / university / classroom clock
-          caption = id.includes('daihoc') ? '🎓 Xếp hạng trường Đại học nghiên cứu' : '📝 Phòng thi & đồng hồ bấm giờ';
+          // exam / classroom clock
+          caption = '📝 Phòng thi & đồng hồ bấm giờ';
           ctx.fillStyle = '#fff7ed'; ctx.fillRect(x, y, w, h);
           // Animated wall clock
           const r = Math.min(w * 0.28, h * 0.24);
@@ -4086,8 +4196,10 @@
         }
         try {
         // cfg: { title, unit, bins, series: [{ name, freqs, color, light }], mode: 'iqr'|'sd'|'both', badgeText, badgeColor, threshold }
-        const padL = 56, padR = 26, padT = 56, padB = 72;
-        const pw = w - padL - padR, ph = h - padT - padB;
+        const padL = 52, padR = 20;
+        let padT = cfg.badgeText ? 64 : 52;
+        const padB = 76;
+        const pw = Math.max(120, w - padL - padR), ph = Math.max(100, h - padT - padB);
         const bins = cfg.bins;
         const series = cfg.series;
         const k = bins.length;
@@ -4097,25 +4209,34 @@
         const mapX = v => padL + ((v - minA) / span) * pw;
         const mapY = f => padT + ph - (f / maxFreq) * ph;
 
-        // Top header banner
+        // Top header banner (auto-fit width, never collides with badgeText)
+        const __titleStr = cfg.title || 'Biểu đồ phân bố mẫu số liệu ghép nhóm';
+        let __tFont = w < 420 ? 11.5 : 13.5;
+        ctx.font = `bold ${__tFont}px Inter, sans-serif`;
+        while (__tFont > 9.5 && ctx.measureText(__titleStr).width > w - padL - padR) {
+          __tFont -= 0.5;
+          ctx.font = `bold ${__tFont}px Inter, sans-serif`;
+        }
+        const __titleW = ctx.measureText(__titleStr).width;
         ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 14px Inter, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(cfg.title || 'Biểu đồ phân bố mẫu số liệu ghép nhóm', padL, 26);
+        ctx.fillText(__titleStr, padL, 24);
 
         if (cfg.badgeText) {
-          ctx.font = 'bold 12px Inter, sans-serif';
-          const tw = ctx.measureText(cfg.badgeText).width + 20;
-          const bx = Math.max(padL + 260, w - padR - tw);
+          ctx.font = 'bold 11px Inter, sans-serif';
+          const tw = Math.min(w - padL - padR, ctx.measureText(cfg.badgeText).width + 18);
+          const sameRow = (__titleW + tw + 18 <= w - padL - padR);
+          const bx = sameRow ? (w - padR - tw) : padL;
+          const by = sameRow ? 9 : 31;
           ctx.fillStyle = (cfg.badgeColor || '#059669') + '18';
           ctx.strokeStyle = cfg.badgeColor || '#059669';
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1.4;
           ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(bx, 10, tw, 24, 12); else ctx.rect(bx, 10, tw, 24);
+          if (ctx.roundRect) ctx.roundRect(bx, by, tw, 22, 11); else ctx.rect(bx, by, tw, 22);
           ctx.fill(); ctx.stroke();
           ctx.fillStyle = cfg.badgeColor || '#059669';
           ctx.textAlign = 'center';
-          ctx.fillText(cfg.badgeText, bx + tw / 2, 26);
+          ctx.fillText(cfg.badgeText, bx + tw / 2, by + 15);
         }
 
         // Horizontal grid lines
@@ -4169,12 +4290,26 @@
               ctx.fillText(String(f), bx + slotW / 2, Math.max(padT + 10, by - 5));
             }
           }
-          // Bin label under X-axis
+          // Bin label under X-axis (auto-compact & tilt if crowded so labels never collide)
           ctx.fillStyle = '#334155';
-          ctx.font = '11px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          const lbl = `[${bins[i][0]}; ${bins[i][1]})`;
-          ctx.fillText(lbl, (x0 + x1) / 2, padT + ph + 16);
+          const fullLbl = `[${bins[i][0]}; ${bins[i][1]})`;
+          const shortLbl = `${bins[i][0]}–${bins[i][1]}`;
+          ctx.font = '10.5px Inter, sans-serif';
+          const useShort = ctx.measureText(fullLbl).width > bw - 4;
+          const lbl = useShort ? shortLbl : fullLbl;
+          ctx.font = useShort ? '9.5px Inter, sans-serif' : '10.5px Inter, sans-serif';
+          const cxLbl = (x0 + x1) / 2;
+          if (ctx.measureText(lbl).width > bw - 2) {
+            ctx.save();
+            ctx.translate(cxLbl, padT + ph + 13);
+            ctx.rotate(-0.34);
+            ctx.textAlign = 'center';
+            ctx.fillText(lbl, 0, 0);
+            ctx.restore();
+          } else {
+            ctx.textAlign = 'center';
+            ctx.fillText(lbl, cxLbl, padT + ph + 16);
+          }
         }
 
         // Axes
@@ -4323,15 +4458,26 @@
         const x0 = padL, y0 = padT + chartH;
 
         ctx.save();
-        // Title banner
+        // Title banner (auto-fit width)
         ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 14px Inter, system-ui, sans-serif';
+        const __t11 = cfg.title || 'Biểu đồ tần số ghép nhóm';
+        let __f11 = w < 420 ? 11.5 : 13.5;
+        ctx.font = `bold ${__f11}px Inter, system-ui, sans-serif`;
+        while (__f11 > 9.5 && ctx.measureText(__t11).width > w - padL - padR) {
+          __f11 -= 0.5;
+          ctx.font = `bold ${__f11}px Inter, system-ui, sans-serif`;
+        }
         ctx.textAlign = 'left';
-        ctx.fillText(cfg.title || 'Biểu đồ tần số ghép nhóm', padL, 26);
+        ctx.fillText(__t11, padL, 26);
         if (cfg.subtitle) {
           ctx.fillStyle = '#475569';
-          ctx.font = '12px Inter, system-ui, sans-serif';
-          ctx.fillText(cfg.subtitle, padL, 44);
+          let __sf11 = w < 420 ? 10.5 : 11.5;
+          ctx.font = `${__sf11}px Inter, system-ui, sans-serif`;
+          while (__sf11 > 9 && ctx.measureText(cfg.subtitle).width > w - padL - padR) {
+            __sf11 -= 0.5;
+            ctx.font = `${__sf11}px Inter, system-ui, sans-serif`;
+          }
+          ctx.fillText(cfg.subtitle, padL, 43);
         }
 
         const bins = cfg.bins || [];
@@ -4398,12 +4544,25 @@
             ctx.textAlign = 'center';
             ctx.fillText(String(freqs[i]), gx + bw / 2, y0 - bh - 5);
           }
-          // X-axis bin label
-          const lbl = (cfg.labels && cfg.labels[i]) ? cfg.labels[i] : `[${bins[i][0]};${bins[i][1]})`;
+          // X-axis bin label (auto-compact & tilt if crowded so labels never collide)
+          const rawLbl = (cfg.labels && cfg.labels[i]) ? cfg.labels[i] : `[${bins[i][0]};${bins[i][1]})`;
+          const compactLbl = (cfg.labels && cfg.labels[i]) ? cfg.labels[i] : `${bins[i][0]}–${bins[i][1]}`;
           ctx.fillStyle = '#334155';
-          ctx.font = k > 7 ? '9.5px Inter, system-ui, sans-serif' : '10.5px Inter, system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(lbl, bx + slotW / 2, y0 + 16);
+          ctx.font = '10.5px Inter, system-ui, sans-serif';
+          const needCompact = ctx.measureText(rawLbl).width > slotW - 4;
+          const lbl = needCompact ? compactLbl : rawLbl;
+          ctx.font = needCompact ? '9.2px Inter, system-ui, sans-serif' : '10.5px Inter, system-ui, sans-serif';
+          if (ctx.measureText(lbl).width > slotW - 2) {
+            ctx.save();
+            ctx.translate(bx + slotW / 2, y0 + 14);
+            ctx.rotate(-0.34);
+            ctx.textAlign = 'center';
+            ctx.fillText(lbl, 0, 0);
+            ctx.restore();
+          } else {
+            ctx.textAlign = 'center';
+            ctx.fillText(lbl, bx + slotW / 2, y0 + 16);
+          }
         }
 
         // Draw vertical marker pins for mean, Me, Q1, Q3, Mo if provided
@@ -40823,7 +40982,7 @@ const PROBLEMS = [
     }
 
     function unicodeToLatex(raw) {
-      let s = String(raw || '').trim();
+      let s = String(raw || '').normalize('NFC').trim();
       if (!s) return s;
       const subMap = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','ₙ':'n','ₖ':'k','ᵢ':'i','ₘ':'m' };
       const supMap = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+','ⁿ':'n','ᵗ':'t','ˣ':'x' };
@@ -40929,8 +41088,15 @@ const PROBLEMS = [
       // 14) Convert ALL mathematical fractions (a/b, 50x/\sqrt{x^2+16}, (a+b)/c, ...) into proper LaTeX \dfrac{...}{...}
       s = convertSlashesToFrac(s);
 
-      // 15) Wrap Vietnamese accented words inside \text{...} if any remain in math-box
-      s = s.replace(/(\\text\{[^}]*\}|\\mathrm\{[^}]*\})|([A-Za-zÀ-ỹà-ỹ]*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐ][A-Za-zÀ-ỹà-ỹ]*)/g, (m, keep, word) => keep ? keep : `\\text{${word}}`);
+      // 15) Wrap contiguous Vietnamese phrases (preserving spaces & adjacent unaccented words) inside \text{...}
+      const __viAccent = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐ]/;
+      s = s.replace(/(\\text\{[^}]*\}|\\mathrm\{[^}]*\})|((?:[A-Za-zÀ-ỹ]{2,}\s+)*[A-Za-zÀ-ỹ]*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐ][A-Za-zÀ-ỹ]*(?:\s+[A-Za-zÀ-ỹ]{2,})*)/g, (m, keep, phrase) => {
+        if (keep) return keep;
+        if (!phrase || !__viAccent.test(phrase)) return m;
+        // Avoid swallowing LaTeX command names
+        if (phrase.includes('\\')) return m;
+        return `\\,\\text{${phrase.trim()}}\\,`;
+      });
       return s.replace(/\s+/g, ' ').trim();
     }
 
@@ -41011,9 +41177,25 @@ const PROBLEMS = [
       root.querySelectorAll('.step-title, .telemetry-label, h3, h4').forEach(el => { if (!el.querySelector('.katex')) renderInlineMathInElement(el); });
       root.querySelectorAll('.math-box, .math-chip').forEach(el => {
         if (el.dataset.katexDone === '1') return;
-        const raw = el.textContent || '';
+        const raw = (el.textContent || '').normalize('NFC');
         // Skip purely Vietnamese sentence callouts without math operators or symbols
         if (!/[=≤≥≠≈⇔⇒→∫√²³₀₁₂₃πφθαωΔ⃗̄⊥∥∠△_/]|\blim\b/i.test(raw)) return;
+        // If this chip is mostly Vietnamese prose (e.g. "Nếu a² < b² thì 0 < a < b" or "Không mua món nào"),
+        // format only inline math tokens so Vietnamese words keep crisp spacing & accents!
+        const viWords = raw.match(/[A-Za-zÀ-ỹ]*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđĐ][A-Za-zÀ-ỹ]*/g) || [];
+        if (viWords.length >= 2 && !el.classList.contains('math-box')) {
+          const inlineRes = __formatInlineLatexHtml(raw);
+          if (inlineRes) {
+            el.innerHTML = inlineRes;
+            el.dataset.katexDone = '1';
+            return;
+          }
+          // Even if no inline rule matched, avoid passing long Vietnamese prose into raw math mode
+          if (viWords.length >= 3) {
+            el.dataset.katexDone = '1';
+            return;
+          }
+        }
         const isBlock = el.tagName === 'DIV';
         const tex = unicodeToLatex(raw);
         try {
@@ -42954,9 +43136,10 @@ const PROBLEMS = [
         drawArrow(ox - 10, oy, plotRight + 16, oy, '#0f172a', 2.2);
         drawArrow(ox, oy + 10, ox, plotTop - 14, '#0f172a', 2.2);
         c.fillStyle = '#0f172a'; c.font = 'italic 800 12px "Be Vietnam Pro", serif';
-        c.textAlign = 'left'; c.fillText(cfg.xLabel || 'x', plotRight + 4, oy + 16);
-        c.textAlign = 'right'; c.fillText(cfg.yLabel || 'y', ox - 8, plotTop - 4);
+        c.textAlign = 'left'; c.fillText(cfg.xLabel || 'x', plotRight + 8, oy - 6);
+        c.textAlign = 'left'; c.fillText(cfg.yLabel || 'y', ox + 8, plotTop - 5);
         c.font = '800 11px "Be Vietnam Pro", sans-serif';
+        c.textAlign = 'right';
         c.fillText('O', ox - 7, oy + 14);
 
         c.fillStyle = '#475569'; c.font = '700 10px "Be Vietnam Pro", sans-serif';
@@ -42975,7 +43158,8 @@ const PROBLEMS = [
           c.fillText(Number.isInteger(yv) ? String(yv) : yv.toFixed(1), ox - 7, py + 3.5);
         }
 
-        // 4) Labeled vertices with dashed projection lines to Ox & Oy
+        // 4) Labeled vertices with dashed projection lines to Ox & Oy (with collision avoidance)
+        const __placedVBoxes = [];
         (cfg.vertices || []).forEach((v) => {
           const vx = toX(v.x), vy = toY(v.y);
           if (v.x > 0 && v.y > 0) {
@@ -42994,13 +43178,20 @@ const PROBLEMS = [
           c.strokeStyle = '#ffffff'; c.lineWidth = 1.4; c.stroke();
 
           if (v.label) {
-            const lx = Math.max(ox + 26, Math.min(plotRight - 26, vx + (v.dx || 10)));
-            const ly = Math.max(plotTop + 14, Math.min(oy - 10, vy + (v.dy || -10)));
-            c.font = '800 10.5px "Be Vietnam Pro", sans-serif';
+            c.font = '800 10px "Be Vietnam Pro", sans-serif';
             const tw = c.measureText(v.label).width;
-            c.fillStyle = v.isOpt ? '#fff1f2' : 'rgba(255,255,255,0.92)';
+            const bw = tw + 8, bh = 16;
+            let lx = Math.max(ox + bw / 2 + 4, Math.min(plotRight - bw / 2 - 4, vx + (v.dx || 10)));
+            let ly = Math.max(plotTop + 14, Math.min(oy - 12, vy + (v.dy || -12)));
+            for (let tries = 0; tries < 5; tries++) {
+              const hit = __placedVBoxes.some(b => Math.abs(lx - b.x) < (bw + b.w) / 2 + 3 && Math.abs(ly - b.y) < (bh + b.h) / 2 + 2);
+              if (!hit) break;
+              ly = Math.max(plotTop + 14, Math.min(oy - 12, ly + (tries % 2 === 0 ? -18 : 18)));
+            }
+            __placedVBoxes.push({ x: lx, y: ly, w: bw, h: bh });
+            c.fillStyle = v.isOpt ? '#fff1f2' : 'rgba(255,255,255,0.94)';
             c.strokeStyle = v.isOpt ? '#e11d48' : '#cbd5e1'; c.lineWidth = 1.2;
-            _rr(c, lx - tw / 2 - 4, ly - 8, tw + 8, 16, 5); c.fill(); c.stroke();
+            _rr(c, lx - bw / 2, ly - 8, bw, bh, 5); c.fill(); c.stroke();
             c.fillStyle = v.isOpt ? '#be123c' : '#1e293b'; c.textAlign = 'center';
             c.fillText(v.label, lx, ly + 3.5);
           }
@@ -49546,35 +49737,129 @@ const PROBLEMS = [
       const p = state.params;
       const dist = Math.hypot(p.bx, p.by, p.bz);
       const isMath = state.viewMode === 'math';
-      Studio3D.drawGridPaper(ctx, w, h, isMath ? '#ffffff' : '#0f172a');
+      const simT = state.simTime || 0;
 
-      const ox = w * 0.36, oy = h * 0.74, sc = Math.min(w, h) / 210;
-      const proj = (x, y, z) => [ox + (y - x * 0.55) * sc, oy + (x * 0.35 - z) * sc];
+      // True interactive 3D orbit rotation via Geo3D (drag mouse/touch to rotate 360°)
+      if (typeof Geo3D !== 'undefined' && Geo3D.autoSpin && state.playing && !Geo3D.dragging) {
+        Geo3D.yaw += 0.0055 * (state.speed || 1);
+      }
+      const yaw = (typeof Geo3D !== 'undefined') ? Geo3D.yaw : 0.62;
+      const pitch = (typeof Geo3D !== 'undefined') ? Geo3D.pitch : 0.36;
 
-      // Oxyz axes with arrows
-      [[130,0,0,'Ox','#f43f5e'], [0,130,0,'Oy','#10b981'], [0,0,98,'Oz','#38bdf8']].forEach(([ax, ay, az, lbl, col]) => {
+      if (isMath) {
+        Studio3D.drawGridPaper(ctx, w, h, '#ffffff');
+      } else {
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#020617');
+        sky.addColorStop(0.55, '#0f172a');
+        sky.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+        // Twinkling night sky stars
+        for (let i = 0; i < 24; i++) {
+          const sx = ((i * 97) % 100) / 100 * w;
+          const sy = ((i * 43) % 45) / 100 * h;
+          const a = 0.25 + 0.65 * Math.abs(Math.sin(simT * 2.2 + i));
+          ctx.fillStyle = `rgba(224,242,254,${a.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(sx, sy, 1.4, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      const cx = w * 0.50, cy = h * 0.64;
+      const maxSpan = Math.max(80, Math.abs(p.bx), Math.abs(p.by), Math.abs(p.bz)) * 1.25;
+      const sc = Math.min(w, h) * 0.42 / maxSpan;
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+
+      const proj = (x, y, z) => {
+        const rx = x * cosY - y * sinY;
+        const ry = x * sinY + y * cosY;
+        const py = ry * sinP - z * cosP;
+        const depth = ry * cosP + z * sinP;
+        const persp = 1 / (1 + depth * 0.0018);
+        return [cx + rx * sc * persp, cy + py * sc * persp, persp];
+      };
+
+      // 3D Oxy Ground Plane Grid
+      const gridStep = Math.max(20, Math.round(maxSpan / 4 / 10) * 10);
+      const gridMax = gridStep * 4;
+      ctx.save();
+      ctx.strokeStyle = isMath ? 'rgba(148,163,184,0.32)' : 'rgba(56,189,248,0.16)';
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= gridMax; g += gridStep) {
+        const [x1, y1] = proj(g, 0, 0), [x2, y2] = proj(g, gridMax, 0);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        const [x3, y3] = proj(0, g, 0), [x4, y4] = proj(gridMax, g, 0);
+        ctx.beginPath(); ctx.moveTo(x3, y3); ctx.lineTo(x4, y4); ctx.stroke();
+      }
+      ctx.restore();
+
+      const [ox, oy] = proj(0, 0, 0);
+      // 3D Oxyz Axes with arrows
+      [[gridMax * 1.08, 0, 0, 'Ox', '#f43f5e'], [0, gridMax * 1.08, 0, 'Oy', '#10b981'], [0, 0, gridMax * 0.92, 'Oz', '#38bdf8']].forEach(([ax, ay, az, lbl, col]) => {
         const [ex, ey] = proj(ax, ay, az);
-        drawArrow(ox, oy, ex, ey, col, 2.4);
+        drawArrow(ox, oy, ex, ey, col, 2.5);
         ctx.fillStyle = col; ctx.font = 'bold 13px Nunito, sans-serif'; ctx.textAlign = 'left';
         ctx.fillText(lbl, ex + 6, ey + 4);
       });
 
+      // 3D Coordinate Projection Box (dashed lines to Ox, Oy, Oxy)
       const [bx, by] = proj(p.bx, p.by, p.bz);
       const [gx, gy] = proj(p.bx, p.by, 0);
-      ctx.strokeStyle = 'rgba(148,163,184,0.65)'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(gx, gy); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]);
+      const [px0, py0] = proj(p.bx, 0, 0);
+      const [py1, py2] = proj(0, p.by, 0);
+      const [pz1, pz2] = proj(0, 0, p.bz);
+      ctx.save();
+      ctx.strokeStyle = isMath ? 'rgba(100,116,139,0.55)' : 'rgba(148,163,184,0.55)';
+      ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px0, py0); ctx.lineTo(gx, gy); ctx.lineTo(py1, py2);
+      ctx.moveTo(ox, oy); ctx.lineTo(gx, gy); ctx.lineTo(bx, by);
+      ctx.moveTo(pz1, pz2); ctx.lineTo(bx, by);
+      ctx.stroke();
+      ctx.restore();
 
-      // Glowing displacement vector AB
+      // Glowing 3D displacement vector AB
+      ctx.save();
+      ctx.shadowColor = '#a78bfa'; ctx.shadowBlur = 12;
       drawArrow(ox, oy, bx, by, '#a78bfa', 3.4);
+      ctx.restore();
 
-      // Animated drone flying along AB
-      const t = ((state.simTime || 0) * 0.35) % 1;
-      const [dx, dy] = proj(p.bx * t, p.by * t, p.bz * t);
-      CinemaFX.drawLockOn(bx, by, 16, '#facc15', `B(${p.bx};${p.by};${p.bz})`);
-      ctx.font = '32px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('🚁', dx, dy + 6);
+      // Smoothly flying 3D Quadcopter Drone with spinning rotors along AB
+      const u = (simT * 0.30) % 1;
+      const hover = Math.sin(simT * 6) * 2.5;
+      const [dx, dy, dPersp] = proj(p.bx * u, p.by * u, p.bz * u);
+      const [dsx, dsy] = proj(p.bx * u, p.by * u, 0);
 
-      Studio3D.drawBadge(ctx, w * 0.5, 24, `🛸 Vectơ độ dời Oxyz: |AB⃗| = √(${p.bx}² + ${p.by}² + ${p.bz}²) = ${dist.toFixed(2)} m`, '#1e1b4b', '#ddd6fe', '#8b5cf6');
+      // Ground shadow & altitude laser drop
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56,189,248,0.45)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(dx, dy); ctx.lineTo(dsx, dsy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(56,189,248,0.28)';
+      ctx.beginPath(); ctx.ellipse(dsx, dsy, 11 * dPersp, 4.5 * dPersp, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Custom Vector Quadcopter Drone
+      ctx.translate(dx, dy + hover);
+      const dSc = Math.max(0.75, Math.min(1.25, dPersp * 1.05));
+      ctx.scale(dSc, dSc);
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-16, -6); ctx.lineTo(16, 6); ctx.moveTo(16, -6); ctx.lineTo(-16, 6); ctx.stroke();
+      // 4 Spinning Rotors
+      [[-16, -6], [16, -6], [-16, 6], [16, 6]].forEach(([rx, ry], idx) => {
+        ctx.strokeStyle = 'rgba(56,189,248,0.85)'; ctx.lineWidth = 2;
+        const rLen = 7 + 2 * Math.sin(simT * 28 + idx);
+        ctx.beginPath(); ctx.ellipse(rx, ry - 2, rLen, 2.8, 0, 0, Math.PI * 2); ctx.stroke();
+      });
+      // Drone core body + blinking LED
+      ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(0, 0, 9, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = Math.sin(simT * 10) > 0 ? '#f43f5e' : '#facc15';
+      ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      CinemaFX.drawLockOn(bx, by, 15, '#facc15', `B(${p.bx}; ${p.by}; ${p.bz})`);
+      Studio3D.drawBadge(ctx, w * 0.5, 22, `🛸 Oxyz 3D (Kéo xoay 360°): |AB⃗| = √(${p.bx}²+${p.by}²+${p.bz}²) = ${dist.toFixed(2)} m`, '#1e1b4b', '#ddd6fe', '#8b5cf6');
 
       setTelemetry([
         { label: 'Vectơ độ dời AB', value: `(${p.bx}; ${p.by}; ${p.bz})`, color: 'text-violet-600' },
@@ -52054,37 +52339,79 @@ const PROBLEMS = [
 
     function drawApprox10(w, h) {
       const p = state.params;
-      const t = state.simTime;
+      const t = state.simTime || 0;
       const rel1 = (p.d1 / p.a1) * 100, rel2 = (p.d2 / p.a2) * 100;
       drawStudioBackdrop(w, h, '#ecfdf5');
-      // 2 thanh đo trực quan lớn: Sân bóng vs Bút chì kèm khoảng sai số phát sáng
-      const drawBar = (y, label, val, err, rel, col) => {
-        ctx.save();
-        ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(w * 0.06, y, w * 0.88, h * 0.34, 16); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px "Be Vietnam Pro", sans-serif'; ctx.textAlign = 'left';
-        ctx.fillText(label, w * 0.09, y + 26);
-        const bx = w * 0.10, bw = w * 0.56, by = y + h * 0.19;
-        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + bw, by); ctx.stroke();
-        // Vùng sai số [a - d, a + d] nhấp nháy
-        const bandW = Math.max(18, Math.min(bw * 0.48, rel * 24));
-        const pulse = 0.25 + 0.15 * Math.sin(t * 3.5);
-        ctx.fillStyle = col + '44'; ctx.strokeStyle = col; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.roundRect(bx + bw / 2 - bandW / 2, by - 16, bandW, 32, 8); ctx.fill(); ctx.stroke();
-        StudioFX.sphere(bx + bw / 2, by, 7, '#ffffff', col, '#0f172a');
-        StudioFX.pill(w * 0.80, by, `δ = ${rel.toFixed(2)}%`, col + '22', col, col);
-        ctx.restore();
-      };
-      drawBar(h * 0.12, `⚽ Phép đo 1: ${p.a1} ± ${p.d1} (Sai số tuyệt đối d₁ = ${p.d1})`, p.a1, p.d1, rel1, '#059669');
-      drawBar(h * 0.54, `✏️ Phép đo 2: ${p.a2} ± ${p.d2} (Sai số tuyệt đối d₂ = ${p.d2})`, p.a2, p.d2, rel2, '#2563eb');
+
+      // Card 1: Illustrated Soccer Field + Animated Laser Rangefinder
+      const c1Y = h * 0.11, cH = h * 0.38, cX = w * 0.05, cW = w * 0.90;
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.strokeStyle = rel1 <= rel2 ? '#059669' : '#cbd5e1'; ctx.lineWidth = rel1 <= rel2 ? 2.4 : 1.5;
+      _rr(ctx, cX, c1Y, cW, cH, 16); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#065f46'; ctx.font = 'bold 13px "Be Vietnam Pro", sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(`⚽ Đo chiều dài sân bóng: a₁ = ${p.a1} ± ${p.d1} m`, cX + 14, c1Y + 22);
+      // Illustrated green soccer pitch
+      const fx = cX + 16, fy = c1Y + 34, fw = cW * 0.58, fh = cH - 48;
+      const fg = ctx.createLinearGradient(fx, fy, fx + fw, fy);
+      fg.addColorStop(0, '#10b981'); fg.addColorStop(0.5, '#059669'); fg.addColorStop(1, '#10b981');
+      ctx.fillStyle = fg; _rr(ctx, fx, fy, fw, fh, 8); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.6;
+      ctx.strokeRect(fx + 6, fy + 6, fw - 12, fh - 12);
+      ctx.beginPath(); ctx.moveTo(fx + fw / 2, fy + 6); ctx.lineTo(fx + fw / 2, fy + fh - 6); ctx.stroke();
+      ctx.beginPath(); ctx.arc(fx + fw / 2, fy + fh / 2, Math.min(18, fh * 0.28), 0, Math.PI * 2); ctx.stroke();
+      // Animated laser beam scanning pitch length + tolerance zone
+      const scanU = (t * 0.55) % 1;
+      const lx1 = fx + 6, lx2 = fx + 6 + (fw - 12) * scanU;
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(lx1, fy + fh / 2); ctx.lineTo(lx2, fy + fh / 2); ctx.stroke();
+      ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(lx2, fy + fh / 2, 4.5, 0, Math.PI * 2); ctx.fill();
+      // Right error gauge
+      const g1X = fx + fw + 16, g1W = cW - fw - 44;
+      ctx.fillStyle = '#d1fae5'; _rr(ctx, g1X, fy + fh * 0.35, g1W, 14, 7); ctx.fill();
+      ctx.fillStyle = '#059669'; _rr(ctx, g1X, fy + fh * 0.35, Math.max(8, g1W * Math.min(1, rel1 / 10)), 14, 7); ctx.fill();
+      StudioFX.pill(g1X + g1W / 2, fy + fh * 0.35 - 14, `δ₁ = ${rel1.toFixed(2)}%`, '#ecfdf5', '#065f46', '#10b981');
+      ctx.restore();
+
+      // Card 2: Illustrated Wooden Pencil + Precision Ruler
+      const c2Y = h * 0.53;
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.strokeStyle = rel2 < rel1 ? '#2563eb' : '#cbd5e1'; ctx.lineWidth = rel2 < rel1 ? 2.4 : 1.5;
+      _rr(ctx, cX, c2Y, cW, cH, 16); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 13px "Be Vietnam Pro", sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(`✏️ Đo chiều dài vật mẫu: a₂ = ${p.a2} ± ${p.d2}`, cX + 14, c2Y + 22);
+      const px = cX + 16, py = c2Y + 34, pw2 = cW * 0.58, ph2 = cH - 48;
+      // Ruler body
+      ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.4;
+      _rr(ctx, px, py + ph2 * 0.48, pw2, ph2 * 0.42, 6); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.2;
+      for (let i = 0; i <= 16; i++) {
+        const tx = px + 8 + (i / 16) * (pw2 - 16);
+        ctx.beginPath(); ctx.moveTo(tx, py + ph2 * 0.48); ctx.lineTo(tx, py + ph2 * 0.48 + (i % 4 === 0 ? 11 : 6)); ctx.stroke();
+      }
+      // Illustrated Pencil above ruler with gentle caliper oscillation
+      const penW = pw2 * 0.72, penY = py + ph2 * 0.14;
+      ctx.fillStyle = '#f59e0b'; _rr(ctx, px + 8, penY, penW - 18, 16, 3); ctx.fill();
+      ctx.fillStyle = '#f43f5e'; _rr(ctx, px + 8, penY, 14, 16, 3); ctx.fill(); // eraser
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.moveTo(px + 8 + penW - 18, penY); ctx.lineTo(px + 8 + penW, penY + 8); ctx.lineTo(px + 8 + penW - 18, penY + 16); ctx.closePath(); ctx.fill();
+      // Pulsing error tolerance bracket at tip
+      const errBand = Math.max(10, Math.min(34, rel2 * 4)) + Math.sin(t * 4) * 2;
+      ctx.fillStyle = 'rgba(37,99,235,0.22)'; ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.8;
+      _rr(ctx, px + 8 + penW - errBand / 2, penY - 4, errBand, 24, 5); ctx.fill(); ctx.stroke();
+      // Right error gauge
+      const g2X = px + pw2 + 16, g2W = cW - pw2 - 44;
+      ctx.fillStyle = '#dbeafe'; _rr(ctx, g2X, py + ph2 * 0.35, g2W, 14, 7); ctx.fill();
+      ctx.fillStyle = '#2563eb'; _rr(ctx, g2X, py + ph2 * 0.35, Math.max(8, g2W * Math.min(1, rel2 / 10)), 14, 7); ctx.fill();
+      StudioFX.pill(g2X + g2W / 2, py + ph2 * 0.35 - 14, `δ₂ = ${rel2.toFixed(2)}%`, '#eff6ff', '#1e40af', '#3b82f6');
+      ctx.restore();
+
       StudioFX.pill(w * 0.5, 22, rel1 < rel2 ? '✅ Phép đo 1 chính xác hơn (δ₁ < δ₂)' : '✅ Phép đo 2 chính xác hơn (δ₂ ≤ δ₁)', '#0f172a', '#fde047');
-  
+
       const r1 = rel1, r2 = rel2;
       setTelemetry([
         { label: 'Sai số sân δ₁', value: `${r1.toFixed(2)}%`, color: 'text-sky-600' },
-        { label: 'Sai số sách δ₂', value: `${r2.toFixed(2)}%`, color: 'text-orange-600' },
-        { label: 'Chính xác hơn', value: r1 <= r2 ? 'Đo sân bóng' : 'Đo quyển sách', color: 'text-emerald-600' },
+        { label: 'Sai số mẫu δ₂', value: `${r2.toFixed(2)}%`, color: 'text-orange-600' },
+        { label: 'Chính xác hơn', value: r1 <= r2 ? 'Đo sân bóng' : 'Đo vật mẫu', color: 'text-emerald-600' },
         { label: 'Tiêu chí so sánh', value: 'δ = d / |a|', color: 'text-indigo-600' }
       ]);
     }
@@ -58775,13 +59102,13 @@ const PROBLEMS = [
       c.save();
 
       const drawCornerBadge = (emoji, borderCol) => {
-        const vx = w - 34, vy = 32 + Math.sin(t * 3.2) * 2.8;
-        c.fillStyle = 'rgba(255,255,255,0.92)';
+        const vx = w - 22, vy = h - 22 + Math.sin(t * 3.2) * 2;
+        c.fillStyle = 'rgba(255,255,255,0.88)';
         c.strokeStyle = borderCol || '#93c5fd';
-        c.lineWidth = 1.5;
-        c.beginPath(); c.arc(vx, vy, 16, 0, Math.PI * 2); c.fill(); c.stroke();
-        c.font = '15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillText(emoji, vx, vy + 1);
+        c.lineWidth = 1.3;
+        c.beginPath(); c.arc(vx, vy, 13, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.font = '13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(emoji, vx, vy + 0.5);
       };
 
       // CHƯƠNG I — Ứng dụng đạo hàm khảo sát & tối ưu hàm số (39 bài)
@@ -58895,13 +59222,13 @@ const PROBLEMS = [
           beam.addColorStop(0.5, 'rgba(59, 130, 246, 0.12)');
           beam.addColorStop(1, 'rgba(59, 130, 246, 0)');
           c.fillStyle = beam; c.fillRect(sweepX - 36, h * 0.10, 72, h * 0.80);
-          const bx = w - 34, by = 32;
+          const bx = w - 22, by = h - 22;
           c.save(); c.translate(bx, by);
-          c.fillStyle = 'rgba(255,255,255,0.90)'; c.strokeStyle = '#93c5fd'; c.lineWidth = 1.5;
-          c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = 'rgba(255,255,255,0.88)'; c.strokeStyle = '#93c5fd'; c.lineWidth = 1.3;
+          c.beginPath(); c.arc(0, 0, 13, 0, Math.PI * 2); c.fill(); c.stroke();
           c.rotate(t * 0.95);
-          c.strokeStyle = '#2563eb'; c.lineWidth = 1.6;
-          c.beginPath(); c.moveTo(0, 0); c.lineTo(10, 0); c.moveTo(0, 0); c.lineTo(0, -10); c.moveTo(0, 0); c.lineTo(-7, 7); c.stroke();
+          c.strokeStyle = '#2563eb'; c.lineWidth = 1.4;
+          c.beginPath(); c.moveTo(0, 0); c.lineTo(8, 0); c.moveTo(0, 0); c.lineTo(0, -8); c.moveTo(0, 0); c.lineTo(-5.5, 5.5); c.stroke();
           c.restore();
         }
       }
@@ -59022,14 +59349,14 @@ const PROBLEMS = [
           beam.addColorStop(1, 'rgba(99, 102, 241, 0)');
           c.fillStyle = beam; c.fillRect(sweepX - 38, h * 0.10, 76, h * 0.80);
 
-          const bx = w - 34, by = 32;
+          const bx = w - 22, by = h - 22;
           c.save(); c.translate(bx, by);
-          c.fillStyle = 'rgba(255,255,255,0.90)'; c.strokeStyle = '#a5b4fc'; c.lineWidth = 1.5;
-          c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill(); c.stroke();
-          c.strokeStyle = '#4f46e5'; c.lineWidth = 1.4;
-          c.beginPath(); c.arc(0, 0, 9.5, 0, Math.PI * 2); c.stroke();
-          c.beginPath(); c.ellipse(0, 0, 9.5, Math.max(2, Math.abs(Math.sin(t * 1.2)) * 8), 0, 0, Math.PI * 2); c.stroke();
-          c.beginPath(); c.ellipse(0, 0, Math.max(2, Math.abs(Math.cos(t * 1.2)) * 8), 9.5, 0, 0, Math.PI * 2); c.stroke();
+          c.fillStyle = 'rgba(255,255,255,0.88)'; c.strokeStyle = '#a5b4fc'; c.lineWidth = 1.3;
+          c.beginPath(); c.arc(0, 0, 13, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.strokeStyle = '#4f46e5'; c.lineWidth = 1.3;
+          c.beginPath(); c.arc(0, 0, 7.5, 0, Math.PI * 2); c.stroke();
+          c.beginPath(); c.ellipse(0, 0, 7.5, Math.max(1.8, Math.abs(Math.sin(t * 1.2)) * 6.5), 0, 0, Math.PI * 2); c.stroke();
+          c.beginPath(); c.ellipse(0, 0, Math.max(1.8, Math.abs(Math.cos(t * 1.2)) * 6.5), 7.5, 0, 0, Math.PI * 2); c.stroke();
           c.restore();
         }
       }
@@ -59130,10 +59457,10 @@ const PROBLEMS = [
         c.fillStyle = beam;
         c.fillRect(scanX - 28, h * 0.14, 56, h * 0.70);
 
-        const vx = w - 34, vy = 32 + Math.sin(t * 3.2) * 3;
-        c.fillStyle = 'rgba(255,255,255,0.92)'; c.strokeStyle = '#6ee7b7'; c.lineWidth = 1.5;
-        c.beginPath(); c.arc(vx, vy, 16, 0, Math.PI * 2); c.fill(); c.stroke();
-        c.font = '15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        const vx = w - 22, vy = h - 22 + Math.sin(t * 3.2) * 2;
+        c.fillStyle = 'rgba(255,255,255,0.88)'; c.strokeStyle = '#6ee7b7'; c.lineWidth = 1.3;
+        c.beginPath(); c.arc(vx, vy, 13, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.font = '13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
         const iconMap = {
           bmi11_b8: '⚖️', sanpham11_32: '🏭', ngoaihanganh11_33: '⚽', xemtivi11_lt1: '📺',
           cayna11_hd2: '🌱', quangvot11_lt2: '🎾', cauhoithi11_lt4: '⏱️', quangduong11_34: '🚗',
@@ -59155,17 +59482,17 @@ const PROBLEMS = [
         c.fillStyle = beam;
         c.fillRect(sweepX - 38, h * 0.10, 76, h * 0.80);
 
-        // Animated rotating 3D indicator badge at top-right
-        const bx = w - 34, by = 32;
+        // Animated rotating 3D indicator badge at bottom-right (safe-zone)
+        const bx = w - 22, by = h - 22;
         c.save(); c.translate(bx, by);
-        c.fillStyle = 'rgba(255,255,255,0.88)'; c.strokeStyle = '#a5b4fc'; c.lineWidth = 1.4;
-        c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = 'rgba(255,255,255,0.86)'; c.strokeStyle = '#a5b4fc'; c.lineWidth = 1.3;
+        c.beginPath(); c.arc(0, 0, 13, 0, Math.PI * 2); c.fill(); c.stroke();
         c.rotate(t * 0.9);
-        c.strokeStyle = '#4f46e5'; c.lineWidth = 1.6;
-        c.strokeRect(-7, -7, 14, 14);
+        c.strokeStyle = '#4f46e5'; c.lineWidth = 1.4;
+        c.strokeRect(-5.5, -5.5, 11, 11);
         c.rotate(Math.PI / 4);
-        c.strokeStyle = '#0ea5e9'; c.lineWidth = 1.2;
-        c.strokeRect(-6, -6, 12, 12);
+        c.strokeStyle = '#0ea5e9'; c.lineWidth = 1.1;
+        c.strokeRect(-5, -5, 10, 10);
         c.restore();
       }
 
@@ -59218,10 +59545,10 @@ const PROBLEMS = [
         c.fillStyle = '#7c3aed'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.8;
         c.beginPath(); c.arc(px, py, 4.6, 0, Math.PI * 2); c.fill(); c.stroke();
 
-        const vx = w - 34, vy = 32 + Math.sin(t * 3.2) * 3;
-        c.fillStyle = 'rgba(255,255,255,0.92)'; c.strokeStyle = '#c4b5fd'; c.lineWidth = 1.5;
-        c.beginPath(); c.arc(vx, vy, 16, 0, Math.PI * 2); c.fill(); c.stroke();
-        c.font = '15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        const vx = w - 22, vy = h - 22 + Math.sin(t * 3.2) * 2;
+        c.fillStyle = 'rgba(255,255,255,0.88)'; c.strokeStyle = '#c4b5fd'; c.lineWidth = 1.3;
+        c.beginPath(); c.arc(vx, vy, 13, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.font = '13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
         const mIcon = {
           carbon11: '🏺', t11_c6_b19_bt613: '🏔️', t11_c6_b20_bt618: '☢️',
           t11_c6_b21_bt625: '🌡️', t11_c6_on_bt639: '🦠', t11_c6_on_bt640: '📊',
@@ -59239,10 +59566,10 @@ const PROBLEMS = [
         c.beginPath(); c.arc(px, py, 10 + 3 * Math.sin(t * 6), 0, Math.PI * 2); c.fill();
         c.fillStyle = '#ec4899'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.6;
         c.beginPath(); c.arc(px, py, 4.4, 0, Math.PI * 2); c.fill(); c.stroke();
-        const vx = w - 34, vy = 32 + Math.sin(t * 3.4) * 3;
-        c.fillStyle = 'rgba(255,255,255,0.92)'; c.strokeStyle = '#f9a8d4'; c.lineWidth = 1.4;
-        c.beginPath(); c.arc(vx, vy, 16, 0, Math.PI * 2); c.fill(); c.stroke();
-        c.font = '15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        const vx = w - 22, vy = h - 22 + Math.sin(t * 3.4) * 2;
+        c.fillStyle = 'rgba(255,255,255,0.88)'; c.strokeStyle = '#f9a8d4'; c.lineWidth = 1.3;
+        c.beginPath(); c.arc(vx, vy, 13, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.font = '13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
         const pIcon = {
           t11_c8_b28_bt84_85: '🐇', t11_c8_b29_lt2_bt86: '🎱', t11_c8_b29_lt3_bt87: '⚽',
           t11_c8_b29_bt88_89_810: '📚', t11_c8_on_bt818_825: '✈️', interview11: '💼', disease11: '🚨'
@@ -59291,35 +59618,16 @@ const PROBLEMS = [
       const ch = prob.chapter || '';
       c.save();
 
-      // A. Chương II — Quy hoạch tuyến tính (thuexe10_23, maytinh10_vd, thitbo10_26, traiphieu10_215, quangcao10_216)
+      // A. Chương II — Quy hoạch tuyến tính (drawSGKLinearSystem đã tự vẽ đường mức F(x;y) trong khung Oxy; chỉ gắn badge tinh tế góc dưới phải)
       if (['thuexe10_23', 'maytinh10_vd', 'thitbo10_26', 'traiphieu10_215', 'quangcao10_216'].includes(pid)) {
-        const sweep = 0.5 + 0.5 * Math.sin(t * 1.15);
-        const x1 = w * (0.18 + sweep * 0.36);
-        const y1 = h * 0.22;
-        const x2 = x1 + w * 0.26;
-        const y2 = h * 0.78;
-        c.strokeStyle = 'rgba(234, 88, 12, 0.72)';
-        c.lineWidth = 2.4;
-        c.setLineDash([7, 5]);
-        c.lineDashOffset = -t * 24;
-        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
-        c.setLineDash([]);
-        // Pulsing optimal beacon along sweep
-        const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5;
-        const rPulse = 7 + 4 * Math.sin(t * 5);
-        c.fillStyle = 'rgba(249, 115, 22, 0.22)';
-        c.beginPath(); c.arc(mx, my, rPulse + 4, 0, Math.PI * 2); c.fill();
-        c.fillStyle = '#ea580c';
-        c.beginPath(); c.arc(mx, my, 4.5, 0, Math.PI * 2); c.fill();
-        // Themed corner vignette pill
         const themeMap = {
-          thuexe10_23: '🚗 Quãng đường thuê xe • Quét miền nghiệm',
-          maytinh10_vd: '💻 Nhập máy tính A & B • Quét đường F(x;y)',
-          thitbo10_26: '🥩 Dinh dưỡng Protein–Lipid • Tối thiểu chi phí',
-          traiphieu10_215: '📈 Phân bổ trái phiếu • Tối đa tiền lãi',
-          quangcao10_216: '📺 Ngân sách TV & Radio • Quét tối ưu'
+          thuexe10_23: '🚗 Quãng đường thuê xe • Miền nghiệm',
+          maytinh10_vd: '💻 Nhập máy tính A & B • Tối ưu F(x;y)',
+          thitbo10_26: '🥩 Dinh dưỡng Protein–Lipid • Chi phí min',
+          traiphieu10_215: '📈 Phân bổ trái phiếu • Lãi tối đa',
+          quangcao10_216: '📺 Ngân sách TV & Radio • Tối ưu'
         };
-        Studio3D.drawBadge(c, w - 135, h - 18, themeMap[pid] || '📊 Quét đường mức F(x;y)', '#fff7ed', '#9a3412', '#fb923c');
+        Studio3D.drawBadge(c, w - 132, h - 16, themeMap[pid] || '📊 Đường mức F(x;y)', '#fff7ed', '#9a3412', '#fb923c');
       }
 
       // B. Chương III & IV — Tam giác, Heron, Khối tâm thanh đòn, Tàu biển, Ca nô, Gió
@@ -59378,13 +59686,13 @@ const PROBLEMS = [
         c.fillStyle = '#4f46e5';
         c.beginPath(); c.arc(scanX, h * 0.86, 3.8, 0, Math.PI * 2); c.fill();
 
-        // Contextual animated vignette icon at top-right corner (never blocks title)
-        const vx = w - 34, vy = 32;
-        const bob = Math.sin(t * 3.2) * 3;
+        // Contextual animated vignette icon at bottom-right corner (safe-zone, never blocks title)
+        const vx = w - 22, vy = h - 22;
+        const bob = Math.sin(t * 3.2) * 2;
         c.fillStyle = 'rgba(255,255,255,0.88)';
         c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.2;
-        c.beginPath(); c.arc(vx, vy + bob, 16, 0, Math.PI * 2); c.fill(); c.stroke();
-        c.font = '15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.beginPath(); c.arc(vx, vy + bob, 13, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.font = '13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
         const iconMap = {
           shoe10: '👟', height10: '🏀', round10: '🏔️', outlier10: '📊', approx10: '📏',
           t10_c5_b13_hd5: '👟', t10_c5_b13_bt510: '🏟️', t10_c5_b13_lt2: '🐋',
@@ -59467,11 +59775,11 @@ const PROBLEMS = [
           c.beginPath(); c.arc(px, py, 10 + 3 * Math.sin(t * 6), 0, Math.PI * 2); c.fill();
           c.fillStyle = '#8b5cf6'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.6;
           c.beginPath(); c.arc(px, py, 4.2, 0, Math.PI * 2); c.fill(); c.stroke();
-          // Floating animated probability/dice/route icon badge
-          const vx = w - 34, vy = 32 + Math.sin(t * 3.4) * 3;
-          c.fillStyle = 'rgba(255,255,255,0.9)'; c.strokeStyle = '#c4b5fd'; c.lineWidth = 1.4;
-          c.beginPath(); c.arc(vx, vy, 16, 0, Math.PI * 2); c.fill(); c.stroke();
-          c.font = '15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+          // Floating animated probability/dice/route icon badge at bottom-right safe-zone
+          const vx = w - 22, vy = h - 22 + Math.sin(t * 3.4) * 2;
+          c.fillStyle = 'rgba(255,255,255,0.88)'; c.strokeStyle = '#c4b5fd'; c.lineWidth = 1.3;
+          c.beginPath(); c.arc(vx, vy, 13, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.font = '13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
           c.fillText(ch === 'Chương IX' ? '🎲' : '🎯', vx, vy + 1);
         }
       }
@@ -60347,15 +60655,33 @@ const PROBLEMS = [
       } catch (_) {}
     });
 
+    function syncDesktopSidebarForSteps() {
+      const grid = document.getElementById('mainStudioGrid');
+      const ws = document.getElementById('stageWorkspace');
+      const tocBtn = document.getElementById('desktopToggleTocBtn');
+      if (!grid || !ws) return;
+      const shouldCollapse = ws.classList.contains('with-steps') && !state.welcomeMode;
+      grid.classList.toggle('sidebar-collapsed', shouldCollapse);
+      if (tocBtn) {
+        tocBtn.textContent = grid.classList.contains('sidebar-collapsed') ? '📚 Hiện mục lục' : '📚 Mở rộng khung';
+      }
+    }
+
     function enterSimulationMode() {
       state.welcomeMode = false;
+      document.body.classList.add('sim-active');
       const hero = document.getElementById('welcomeHero');
       const stage = document.getElementById('stageCard');
       const details = document.getElementById('detailsCard');
-      if (!hero || hero.classList.contains('hidden')) return false;
+      if (!hero || hero.classList.contains('hidden')) {
+        syncDesktopSidebarForSteps();
+        return false;
+      }
       hero.classList.add('hidden');
       if (stage) stage.classList.remove('hidden');
       if (details) details.classList.remove('hidden');
+      syncDesktopSidebarForSteps();
+      setTimeout(() => { resizeCanvas(); drawFrame(); }, 40);
       return true;
     }
 
@@ -60514,6 +60840,17 @@ const PROBLEMS = [
       const isHidden = panel.classList.toggle('hidden');
       ws.classList.toggle('with-steps', !isHidden);
       toggleStageStepsBtn.textContent = isHidden ? '📖 Hiện lời giải cạnh' : '📖 Ẩn lời giải cạnh';
+      syncDesktopSidebarForSteps();
+      SoundFX.pop();
+      setTimeout(() => { resizeCanvas(); drawFrame(); }, 40);
+    });
+
+    const desktopToggleTocBtn = document.getElementById('desktopToggleTocBtn');
+    if (desktopToggleTocBtn) desktopToggleTocBtn.addEventListener('click', () => {
+      const grid = document.getElementById('mainStudioGrid');
+      if (!grid) return;
+      const collapsed = grid.classList.toggle('sidebar-collapsed');
+      desktopToggleTocBtn.textContent = collapsed ? '📚 Hiện mục lục' : '📚 Mở rộng khung';
       SoundFX.pop();
       setTimeout(() => { resizeCanvas(); drawFrame(); }, 40);
     });
@@ -60606,10 +60943,121 @@ const PROBLEMS = [
       lastTs = null;
       rafId = requestAnimationFrame(loop);
     }
+    // === DEEP-LINK, SHARE, FAVORITES & ACTIVE LEARNING ENHANCEMENTS ===
+    const FAVS_KEY = 'mptt_favs_v1';
+    const DONE_KEY = 'mptt_done_v1';
+    function __getIdSet(key) {
+      try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')); } catch (_) { return new Set(); }
+    }
+    function __saveIdSet(key, setObj) {
+      try { localStorage.setItem(key, JSON.stringify([...setObj])); } catch (_) {}
+    }
+    function syncSimEnhancements() {
+      const prob = currentProblem();
+      if (!prob) return;
+      // 1) Update URL hash deep-link when actively viewing a simulation
+      if (!state.welcomeMode && typeof history !== 'undefined' && history.replaceState) {
+        const targetHash = '#sim=' + encodeURIComponent(prob.id);
+        if (location.hash !== targetHash) {
+          try { history.replaceState(null, '', targetHash); } catch (_) {}
+        }
+      }
+      // 2) Sync Favorite button
+      const favBtn = document.getElementById('favSimBtn');
+      if (favBtn) {
+        const isFav = __getIdSet(FAVS_KEY).has(prob.id);
+        favBtn.textContent = isFav ? '⭐ Đã yêu thích' : '☆ Yêu thích';
+        favBtn.classList.toggle('bg-amber-400', isFav);
+        favBtn.classList.toggle('text-white', isFav);
+        favBtn.classList.toggle('bg-amber-50', !isFav);
+        favBtn.classList.toggle('text-amber-700', !isFav);
+      }
+      // 3) Sync Active Learning Challenge card
+      const chText = document.getElementById('activeChallengeText');
+      const chBtn = document.getElementById('completeChallengeBtn');
+      if (chText && chBtn) {
+        const sliders = prob.sliders || [];
+        const sNames = sliders.slice(0, 2).map(s => `<b>${s.label}</b>`).join(' và ');
+        const done = __getIdSet(DONE_KEY).has(prob.id);
+        chText.innerHTML = sliders.length > 0
+          ? `Hãy thử thay đổi ${sNames} rồi quan sát sự biến thiên trên hình minh họa và bấm <b>Bước tiếp theo</b> để kiểm chứng kết quả toán học.`
+          : `Hãy quan sát kỹ hình minh họa ở cả 3 chế độ <b>Thực tế – Kết hợp – Mô hình</b> và bấm <b>Bước tiếp theo</b> để nắm chắc lập luận.`;
+        chBtn.textContent = done ? '🏆 Đã hoàn thành' : '✅ Đã khám phá xong';
+        chBtn.classList.toggle('bg-amber-500', done);
+        chBtn.classList.toggle('bg-emerald-600', !done);
+      }
+    }
+
+    const __origRenderAllForEnhance = renderAll;
+    renderAll = function() {
+      __origRenderAllForEnhance();
+      try { syncSimEnhancements(); } catch (_) {}
+    };
+
+    document.getElementById('shareSimBtn')?.addEventListener('click', async () => {
+      const prob = currentProblem();
+      if (!prob) return;
+      const url = `${location.origin}${location.pathname}#sim=${encodeURIComponent(prob.id)}`;
+      const btn = document.getElementById('shareSimBtn');
+      try {
+        await navigator.clipboard.writeText(url);
+        if (btn) {
+          btn.textContent = '✅ Đã chép link!';
+          setTimeout(() => { btn.textContent = '🔗 Chia sẻ'; }, 1800);
+        }
+        SoundFX.pop();
+      } catch (_) {
+        prompt('Sao chép đường dẫn trực tiếp tới bài mô phỏng này:', url);
+      }
+    });
+
+    document.getElementById('favSimBtn')?.addEventListener('click', () => {
+      const prob = currentProblem();
+      if (!prob) return;
+      const set = __getIdSet(FAVS_KEY);
+      if (set.has(prob.id)) set.delete(prob.id); else set.add(prob.id);
+      __saveIdSet(FAVS_KEY, set);
+      syncSimEnhancements();
+      SoundFX.pop();
+    });
+
+    document.getElementById('completeChallengeBtn')?.addEventListener('click', () => {
+      const prob = currentProblem();
+      if (!prob) return;
+      const set = __getIdSet(DONE_KEY);
+      if (set.has(prob.id)) {
+        set.delete(prob.id);
+      } else {
+        set.add(prob.id);
+        SoundFX.victory();
+        if (typeof confetti === 'function') confetti({ particleCount: 45, spread: 55, origin: { y: 0.7 } });
+      }
+      __saveIdSet(DONE_KEY, set);
+      syncSimEnhancements();
+    });
+
+    function getRequestedDeepLinkSimId() {
+      const qs = new URLSearchParams(location.search || '');
+      const fromQuery = qs.get('sim');
+      if (fromQuery) return fromQuery;
+      const m = (location.hash || '').match(/^#sim=(.+)$/);
+      return m ? decodeURIComponent(m[1]) : null;
+    }
+
     function bootApp() {
       if (__appBooted) { ensureLoopRunning(); return; }
       __appBooted = true;
       try { AIVoice.init(); } catch (e) { console.warn('AIVoice init:', e); }
+      const deepId = getRequestedDeepLinkSimId();
+      if (deepId && typeof PROBLEMS !== 'undefined') {
+        const targetProb = PROBLEMS.find(p => p.id === deepId);
+        if (targetProb) {
+          state.problemId = targetProb.id;
+          state.openGrade = targetProb.grade;
+          if (state.openChapters) state.openChapters[`${targetProb.grade}::${targetProb.chapter}`] = true;
+          try { enterSimulationMode(); } catch (_) {}
+        }
+      }
       try { initParams(currentProblem()); } catch (e) { console.warn('initParams:', e); }
       try { resizeCanvas(); } catch (e) { console.warn('resizeCanvas:', e); }
       try { renderAll(); } catch (e) { console.warn('renderAll:', e); }
@@ -61519,13 +61967,20 @@ QUY TẮC BẮT BUỘC CHO THÍ NGHIỆM & MÔ PHỎNG ĐỘNG:
       }
 
       function applySessionUI() {
-        const user = getSession();
+        let user = getSession();
+        // If user opened a direct shared simulation link (#sim=...), auto-enable Guest Preview for zero-friction classroom access
+        if (!user && typeof getRequestedDeepLinkSimId === 'function' && getRequestedDeepLinkSimId()) {
+          user = { id: 'guest', email: 'guest@mophongtoanthucte.vn', name: 'Khách dùng thử', role: 'Khách', isGuest: true, isAdmin: false };
+          setSession(user);
+        }
         if (user) {
           gate?.classList.add('hidden');
           headerUserBar?.classList.remove('hidden');
-          if (headerUserAvatar) headerUserAvatar.textContent = user.isAdmin ? '🛡️' : '👤';
+          if (headerUserAvatar) headerUserAvatar.textContent = user.isAdmin ? '🛡️' : (user.isGuest ? '✨' : '👤');
           if (headerUserName) headerUserName.textContent = user.name || user.email;
           if (openAdminBtn) openAdminBtn.classList.toggle('hidden', !user.isAdmin);
+          if (openProfileBtn) openProfileBtn.classList.toggle('hidden', !!user.isGuest);
+          if (logoutBtn) logoutBtn.textContent = user.isGuest ? 'Đăng nhập' : 'Đăng xuất';
           if (typeof window.reloadUserCustomSims === 'function') window.reloadUserCustomSims();
         } else {
           gate?.classList.remove('hidden');
@@ -61533,6 +61988,21 @@ QUY TẮC BẮT BUỘC CHO THÍ NGHIỆM & MÔ PHỎNG ĐỘNG:
           if (typeof window.reloadUserCustomSims === 'function') window.reloadUserCustomSims();
         }
       }
+
+      document.getElementById('guestPreviewBtn')?.addEventListener('click', () => {
+        showAuthErr('');
+        const guestUser = {
+          id: 'guest',
+          email: 'guest@mophongtoanthucte.vn',
+          name: 'Khách dùng thử',
+          role: 'Khách',
+          isGuest: true,
+          isAdmin: false
+        };
+        setSession(guestUser);
+        applySessionUI();
+        SoundFX.pop();
+      });
 
       // Tabs
       tabLogin?.addEventListener('click', () => {
