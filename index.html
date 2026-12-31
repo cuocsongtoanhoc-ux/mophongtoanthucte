@@ -251,6 +251,10 @@
       max-width: 600px;
       min-width: 380px;
     }
+    button {
+      user-select: none;
+      -webkit-user-select: none;
+    }
     #stageStepsPanel {
       background: rgba(255, 255, 255, 0.96);
       border: 2px solid #c7d2fe;
@@ -260,6 +264,18 @@
       overflow: hidden;
       height: 550px;
       box-shadow: 0 4px 14px rgba(79, 70, 229, 0.08);
+    }
+    #stageStepsPanel.hidden {
+      display: none !important;
+    }
+    #stageCard.stage-fullscreen #stageWorkspace.with-steps {
+      flex-direction: row !important;
+      align-items: stretch !important;
+    }
+    #stageCard.stage-fullscreen #stageStepsPanel {
+      min-height: 0 !important;
+      height: 100% !important;
+      max-height: none !important;
     }
     #stageStepsBody .solution-step-card {
       padding: 12px 14px;
@@ -41110,7 +41126,8 @@ const PROBLEMS = [
       }
 
       function unlockTtsAudioSync() {
-        // Gọi ĐỒNG BỘ ngay trong thao tác bấm của người dùng (trước mọi await fetch) để iOS/Android/Chrome không bao giờ chặn tiếng!
+        // Gọi ĐỒNG BỘ ngay trong thao tác bấm của người dùng (trước mọi await fetch) để mở khóa cả Web Audio API lẫn thẻ <audio> trên iOS/Android/Chrome!
+        unlockAudio();
         const ctx = ensureTtsAudioCtx();
         if (ctx) {
           try {
@@ -41355,7 +41372,8 @@ const PROBLEMS = [
         const wantMaleTurn = (preset.edgeVoice === 'vi-VN-NamMinhNeural') || (mode !== 'studio' && autoVoiceGender === 'male');
         const effectiveEdgeVoice = wantMaleTurn ? 'vi-VN-NamMinhNeural' : 'vi-VN-HoaiMyNeural';
         const effectiveEdgeRate = preset.edgeRate || (mode === 'fast' ? '+2%' : '+0%');
-        const cacheKey = `${mode}|${effectiveEdgeVoice}|${selectedVoiceId}|${preset.geminiVoice}|${spokenText}`;
+        // Hợp nhất cacheKey theo giọng + nội dung (không phụ thuộc mode) để prefetch & speak dùng chung 100% cache, không bắn trùng POST /api/tts!
+        const cacheKey = `${effectiveEdgeVoice}|${preset.geminiVoice}|${spokenText}`;
         if (rawBufferCache.has(cacheKey)) return rawBufferCache.get(cacheKey);
         if (pendingTtsFetches.has(cacheKey)) return pendingTtsFetches.get(cacheKey);
 
@@ -41488,13 +41506,12 @@ const PROBLEMS = [
       }
 
       function prefetchGemini(rawText) {
-        // Nhờ đã có Vercel Blob Global CDN Cache trên server, tải ngầm câu chào mừng / bước kế tiếp sẽ hit cache ~80ms
-        // giúp bấm phát là nghe ngay lập tức mà KHÔNG tốn thêm lượt API!
+        // Chỉ tải ngầm câu đầu tiên (trùng khớp 100% với speakServerAI) để hit Vercel Blob CDN ~80ms mà không bắn thừa request!
         if (!enabled || !rawText) return;
         const preset = SOUTHERN_VOICES[selectedVoiceId] || SOUTHERN_VOICES.video_mc_nam;
         const spoken = toSpokenVi(rawText);
         const firstChunk = splitFastSentences(spoken)[0];
-        if (firstChunk) fetchServerAudioPacket(firstChunk, preset, 'studio').catch(() => {});
+        if (firstChunk) fetchServerAudioPacket(firstChunk, preset, 'auto').catch(() => {});
       }
 
       function splitFastSentences(text) {
@@ -41668,36 +41685,22 @@ const PROBLEMS = [
           ? `${personaName} (AI Ngữ điệu)`
           : personaName;
 
-        // Xử lý ngữ điệu sư phạm: giữ liền mạch trong đoạn, dừng đúng chỗ chuyển bước / câu hỏi / kết luận
-        const prosodySegs = segmentTeacherProsody(spokenText, preset, isAutoFast ? 310 : 460);
-        if (!prosodySegs.length) return false;
-
-        // Gom các câu cùng mạch (flow/clause/sentence) vào nhóm tối ưu cho Neural TTS (nhưng luôn TÁCH tại heading, question, conclusion để có nhịp dừng giáo viên thực thụ!)
-        const chunks = [];
-        for (const seg of prosodySegs) {
-          const prev = chunks[chunks.length - 1];
-          const canMerge = prev
-            && prev.role !== 'heading'
-            && prev.role !== 'question'
-            && prev.role !== 'conclusion'
-            && seg.role !== 'heading'
-            && seg.role !== 'conclusion'
-            && (prev.text.length + 1 + seg.text.length) <= (isAutoFast ? 320 : 480);
-          if (canMerge) {
-            prev.text = prev.text + ' ' + seg.text;
-            prev.pauseAfterMs = seg.pauseAfterMs;
-            prev.role = seg.role;
-          } else {
-            chunks.push({ ...seg });
-          }
-        }
+        // Gom trọn bước giải (≤ 460 ký tự) thành ĐÚNG 1 đoạn duy nhất để khớp 100% file MP3 đã thu sẵn trên Vercel Blob
+        // (không cắt vụn thành 3-4 request trùng lặp gây trễ / abort!)
+        const fastParts = splitFastSentences(spokenText);
+        const chunks = fastParts.map((txt, idx) => ({
+          text: txt,
+          pauseAfterMs: idx < fastParts.length - 1 ? 140 : 0,
+          rateMul: 1.0
+        }));
+        if (!chunks.length) return false;
 
         if (chunks.length === 1) {
           const c0 = chunks[0];
-          const cacheKey = `${forceMode || ttsMode}|${preset.edgeVoice}|${selectedVoiceId}|${preset.geminiVoice}|${c0.text}`;
+          const cacheKey = `${preset.edgeVoice}|${preset.geminiVoice}|${c0.text}`;
           if (!rawBufferCache.has(cacheKey)) {
-            setVisualState(true, `⏳ ${voiceLabel} đang chuẩn bị đọc (1–2 giây)...`);
-            showVoiceToast(true, `🎙️ ${voiceLabel} đang chuẩn bị giọng đọc tự nhiên...`);
+            setVisualState(true, `⏳ ${voiceLabel} đang chuẩn bị đọc...`);
+            showVoiceToast(true, `🎙️ ${voiceLabel} đang chuẩn bị giọng đọc...`);
           }
           const packet = await fetchServerAudioPacket(c0.text, preset, forceMode);
           if (!packet || token !== playToken) return Boolean(packet);
@@ -44326,8 +44329,8 @@ const PROBLEMS = [
         // 3) Crisp Ox, Oy axes with arrowheads + tick numbers
         drawArrow(ox - 10, oy, plotRight + 16, oy, '#0f172a', 2.2);
         drawArrow(ox, oy + 10, ox, plotTop - 14, '#0f172a', 2.2);
-        c.fillStyle = '#0f172a'; c.font = 'italic 800 12px "Be Vietnam Pro", serif';
-        c.textAlign = 'left'; c.fillText(cfg.xLabel || 'x', plotRight + 8, oy - 6);
+        c.fillStyle = '#0f172a'; c.font = 'italic 800 11.5px "Be Vietnam Pro", serif';
+        c.textAlign = 'right'; c.fillText(cfg.xLabel || 'x', plotRight + 14, oy - 12);
         c.textAlign = 'left'; c.fillText(cfg.yLabel || 'y', ox + 8, plotTop - 5);
         c.font = '800 11px "Be Vietnam Pro", sans-serif';
         c.textAlign = 'right';
@@ -44404,8 +44407,13 @@ const PROBLEMS = [
           const mlbl = tp.label || `M(${tp.x}; ${tp.y})`;
           c.font = '800 10.5px "Be Vietnam Pro", sans-serif';
           const tw = c.measureText(mlbl).width;
-          const bx = Math.max(ox + tw / 2 + 6, Math.min(plotRight - tw / 2 - 6, mx));
-          const by = Math.max(plotTop + 14, my - 16);
+          let bx = Math.max(ox + tw / 2 + 6, Math.min(plotRight - tw / 2 - 6, mx));
+          let by = Math.max(plotTop + 14, my - 18);
+          for (let tries = 0; tries < 4; tries++) {
+            const hit = __placedVBoxes.some(b => Math.abs(bx - b.x) < (tw + 10 + b.w) / 2 + 4 && Math.abs(by - b.y) < (16 + b.h) / 2 + 3);
+            if (!hit) break;
+            by = Math.max(plotTop + 14, Math.min(oy - 14, by + (tries % 2 === 0 ? 22 : -22)));
+          }
           c.fillStyle = tp.ok ? '#ecfdf5' : '#fff1f2';
           c.strokeStyle = tp.ok ? '#10b981' : '#e11d48'; c.lineWidth = 1.4;
           _rr(c, bx - tw / 2 - 5, by - 8, tw + 10, 16, 6); c.fill(); c.stroke();
@@ -61844,16 +61852,18 @@ const PROBLEMS = [
     document.addEventListener('click', handleFirstUserGesture);
     document.addEventListener('keydown', handleFirstUserGesture);
 
-    // On page load: connect Vercel /api/tts, pre-warm & auto-play welcome greeting on desktop (on mobile iOS/Android, wait for first tap so browser never blocks audio!)
+    // On page load: connect Vercel /api/tts; chỉ prefetch & phát lời chào khi KHÔNG còn màn hình đăng nhập che phía trên
     window.addEventListener('load', async () => {
       try {
         if (AIVoice.probeServer) await AIVoice.probeServer();
-        if (AIVoice.prefetch) AIVoice.prefetch(WELCOME_GREETING_TEXT);
-        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
         const gate = document.getElementById('authGateOverlay');
         const gateOpen = gate && !gate.classList.contains('hidden');
-        if (!isMobile && !gateOpen && !welcomeAudioPlayed && state.welcomeMode && AIVoice.isEnabled()) {
-          playWelcomeIntro(false);
+        if (!gateOpen) {
+          if (AIVoice.prefetch) AIVoice.prefetch(WELCOME_GREETING_TEXT);
+          const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+          if (!isMobile && !welcomeAudioPlayed && state.welcomeMode && AIVoice.isEnabled()) {
+            playWelcomeIntro(false);
+          }
         }
       } catch (_) {}
     });
@@ -61979,6 +61989,9 @@ const PROBLEMS = [
 
     const autoStepsBtn = document.getElementById('autoStepsBtn');
     if (autoStepsBtn) autoStepsBtn.addEventListener('click', () => {
+      // Mở khóa âm thanh ĐỒNG BỘ ngay trong thao tác bấm nút (bắt buộc cho iPhone/Android/Chrome!)
+      SoundFX.unlock();
+      AIVoice.unlockAudio();
       if (isAutoStepping) {
         stopAutoSteps();
         AIVoice.stop();
