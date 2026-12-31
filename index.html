@@ -592,8 +592,8 @@
                 Chọn khối <b>Toán 10</b>, <b>Toán 11</b> hoặc <b>Toán 12</b> ở mục lục bên trái để khám phá trực quan 3D sống động, lời giải từng bước chuẩn LaTeX và giọng đọc AI Miền Nam.
               </p>
               <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
-                <button id="playWelcomeGreetingBtn" type="button" class="px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-black bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-slate-950 shadow-lg hover:brightness-110 active:scale-95 transition flex items-center gap-2">
-                  <span>🎵</span> Nghe nhạc chào mừng &amp; giọng AI
+                <button id="playWelcomeGreetingBtn" type="button" class="animate-pulse px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-black bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-slate-950 shadow-lg shadow-amber-400/30 ring-2 ring-amber-200/80 hover:brightness-110 active:scale-95 transition flex items-center gap-2">
+                  <span>🎹</span> Nghe nhạc Piano chào mừng &amp; giọng AI
                 </button>
               </div>
             </div>
@@ -637,8 +637,9 @@
           <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
             <div class="space-y-1 w-full sm:flex-1 min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <button id="mobileJumpTocBtn" type="button" class="lg:hidden px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-600 text-white shadow-sm active:scale-95">📚 Chọn bài</button>
-                <button id="desktopToggleTocBtn" type="button" title="Ẩn/hiện cột mục lục bên trái để mở rộng khung mô phỏng" class="hidden lg:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition active:scale-95">📚 Mở rộng khung</button>
+                <button id="backToWelcomeBtn" type="button" title="Trở về màn hình chào mừng & chọn khối Toán 10–11–12" class="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-black bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/25 hover:brightness-110 transition active:scale-95">🏠 Trở về</button>
+                <button id="mobileJumpTocBtn" type="button" class="lg:hidden inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-black bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/30 ring-2 ring-indigo-200 active:scale-95">📚 Mục lục bài</button>
+                <button id="desktopToggleTocBtn" type="button" title="Ẩn/hiện cột mục lục bên trái để chọn bài khác hoặc mở rộng khung mô phỏng" class="hidden lg:inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-black bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/30 ring-2 ring-indigo-200 hover:brightness-110 transition active:scale-95">📚 Hiện mục lục</button>
                 <button id="shareSimBtn" type="button" title="Sao chép đường dẫn trực tiếp tới bài mô phỏng này để gửi cho lớp học" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition active:scale-95">🔗 Chia sẻ</button>
                 <button id="favSimBtn" type="button" title="Đánh dấu bài mô phỏng yêu thích" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition active:scale-95">☆ Yêu thích</button>
                 <span id="problemBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-violet-100 text-violet-800 whitespace-nowrap"></span>
@@ -1684,21 +1685,100 @@
         cardFlip() { filteredNoise(0.08, 'highpass', 1600, 800, 1.5, 0.09); },
         taxiHonk() { tone(440, 0.14, 'sawtooth', 0.07); tone(554.37, 0.14, 'sawtooth', 0.06); setTimeout(() => { tone(440, 0.18, 'sawtooth', 0.07); tone(554.37, 0.18, 'sawtooth', 0.06); }, 180); },
         welcomeFanfare() {
-          // Lush uplifting harp/piano chord arpeggio (C major 9 shimmer)
-          const seq = [
-            { f: 261.63, t: 0, d: 0.55, v: 0.11 },
-            { f: 329.63, t: 95, d: 0.55, v: 0.11 },
-            { f: 392.00, t: 190, d: 0.55, v: 0.12 },
-            { f: 493.88, t: 285, d: 0.6, v: 0.12 },
-            { f: 523.25, t: 380, d: 0.7, v: 0.13 },
-            { f: 659.25, t: 490, d: 0.75, v: 0.13 },
-            { f: 783.99, t: 600, d: 0.9, v: 0.14 },
-            { f: 1046.50, t: 730, d: 1.1, v: 0.13 }
+          // Warm acoustic Grand Piano intro (Cmaj9 -> Am7 -> Fmaj7 -> G9 -> Cmaj9)
+          const c = ensureCtx();
+          if (!c) return;
+          const base = c.currentTime + 0.03;
+
+          // Concert-hall sustain pedal warmth via gentle stereo-like delay feedback
+          const master = c.createGain();
+          master.gain.setValueAtTime(0.85, base);
+          master.connect(c.destination);
+
+          const delay = c.createDelay(0.5);
+          delay.delayTime.setValueAtTime(0.19, base);
+          const fb = c.createGain();
+          fb.gain.setValueAtTime(0.22, base);
+          const wet = c.createGain();
+          wet.gain.setValueAtTime(0.24, base);
+          const wetFlt = c.createBiquadFilter();
+          wetFlt.type = 'lowpass';
+          wetFlt.frequency.setValueAtTime(2200, base);
+          delay.connect(wetFlt);
+          wetFlt.connect(fb);
+          fb.connect(delay);
+          wetFlt.connect(wet);
+          wet.connect(master);
+
+          const playPianoNote = (freq, offsetSec, durSec, vel) => {
+            const t0 = base + offsetSec;
+            const voiceGain = c.createGain();
+            voiceGain.gain.setValueAtTime(0.0001, t0);
+            voiceGain.gain.linearRampToValueAtTime(vel, t0 + 0.012);
+            voiceGain.gain.exponentialRampToValueAtTime(vel * 0.42, t0 + Math.min(0.32, durSec * 0.35));
+            voiceGain.gain.exponentialRampToValueAtTime(0.0008, t0 + durSec);
+
+            // Piano string lowpass filter: bright on hammer strike, mellows smoothly
+            const flt = c.createBiquadFilter();
+            flt.type = 'lowpass';
+            flt.frequency.setValueAtTime(Math.min(5400, freq * 6.5), t0);
+            flt.frequency.exponentialRampToValueAtTime(Math.max(380, freq * 1.65), t0 + Math.min(0.75, durSec * 0.65));
+
+            // 3 partials: fundamental (triangle) + 2nd & 3rd harmonics (sine)
+            const partials = [
+              { mult: 1, type: 'triangle', amp: 1.0, decay: durSec },
+              { mult: 2, type: 'sine', amp: 0.42, decay: durSec * 0.72 },
+              { mult: 3, type: 'sine', amp: 0.14, decay: durSec * 0.45 }
+            ];
+            partials.forEach(p => {
+              const osc = c.createOscillator();
+              const pg = c.createGain();
+              osc.type = p.type;
+              osc.frequency.setValueAtTime(freq * p.mult, t0);
+              pg.gain.setValueAtTime(p.amp, t0);
+              pg.gain.exponentialRampToValueAtTime(0.001, t0 + p.decay);
+              osc.connect(pg);
+              pg.connect(flt);
+              osc.start(t0);
+              osc.stop(t0 + p.decay + 0.05);
+            });
+
+            flt.connect(voiceGain);
+            voiceGain.connect(master);
+            voiceGain.connect(delay);
+          };
+
+          // Expressive Grand Piano arpeggio (~3.6s, fading gently under the AI greeting)
+          const notes = [
+            // Bar 1: Cmaj9 warm rise
+            { f: 130.81, t: 0.00, d: 2.1, v: 0.11 }, // C3 bass
+            { f: 196.00, t: 0.12, d: 1.8, v: 0.09 }, // G3
+            { f: 261.63, t: 0.24, d: 1.7, v: 0.10 }, // C4
+            { f: 329.63, t: 0.36, d: 1.6, v: 0.11 }, // E4
+            { f: 392.00, t: 0.50, d: 1.5, v: 0.11 }, // G4
+            { f: 493.88, t: 0.65, d: 1.5, v: 0.11 }, // B4
+            { f: 587.33, t: 0.82, d: 1.6, v: 0.12 }, // D5
+            // Bar 2: Am7 singing melody
+            { f: 110.00, t: 1.15, d: 1.9, v: 0.09 }, // A2 bass
+            { f: 220.00, t: 1.26, d: 1.6, v: 0.08 }, // A3
+            { f: 329.63, t: 1.38, d: 1.5, v: 0.09 }, // E4
+            { f: 523.25, t: 1.52, d: 1.5, v: 0.11 }, // C5
+            { f: 493.88, t: 1.72, d: 1.3, v: 0.09 }, // B4
+            { f: 392.00, t: 1.92, d: 1.3, v: 0.09 }, // G4
+            // Bar 3: Fmaj7 -> G6 -> Cmaj9 gentle resolution (soft under voice)
+            { f: 174.61, t: 2.20, d: 1.7, v: 0.075 }, // F3
+            { f: 261.63, t: 2.34, d: 1.5, v: 0.07 },  // C4
+            { f: 440.00, t: 2.48, d: 1.5, v: 0.08 },  // A4
+            { f: 392.00, t: 2.72, d: 1.4, v: 0.075 }, // G4
+            // Final Cmaj9 shimmer chord
+            { f: 130.81, t: 3.00, d: 2.4, v: 0.07 },  // C3
+            { f: 261.63, t: 3.04, d: 2.3, v: 0.065 }, // C4
+            { f: 329.63, t: 3.08, d: 2.2, v: 0.065 }, // E4
+            { f: 392.00, t: 3.12, d: 2.2, v: 0.065 }, // G4
+            { f: 523.25, t: 3.18, d: 2.3, v: 0.07 },  // C5
+            { f: 587.33, t: 3.24, d: 2.3, v: 0.06 }   // D5
           ];
-          seq.forEach(n => setTimeout(() => {
-            marimba(n.f, n.v, n.d);
-            tone(n.f * 2, n.d * 0.45, 'sine', n.v * 0.25);
-          }, n.t));
+          notes.forEach(n => playPianoNote(n.f, n.t, n.d, n.v));
         },
         waterPour,
         jetRumble,
@@ -42389,8 +42469,8 @@ const PROBLEMS = [
 
     function renderInlineMathInElement(el) {
       if (!el || typeof window === 'undefined' || !window.katex) return;
-      // CRITICAL: Never re-read textContent once KaTeX nodes exist (avoids duplicating <annotation> as "P⇒QP \Rightarrow QP⇒Q")!
-      if (el.querySelector && el.querySelector('.katex')) return;
+      // CRITICAL: Never re-read textContent once KaTeX nodes or formatted statement lines exist!
+      if (el.querySelector && el.querySelector('.katex, .statement-lines')) return;
       const rawText = el.textContent || '';
       if (el.dataset && el.dataset.inlineMathSrc === rawText) return;
       const htmlRes = __formatInlineLatexHtml(rawText);
@@ -43371,23 +43451,81 @@ const PROBLEMS = [
       });
     }
 
+    function formatStatementHtml(raw) {
+      const text = String(raw || '').trim();
+      const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      // Mask inline $...$ math so we never split inside a math expression
+      const mathSpans = [];
+      const masked = text.replace(/\$[^$]+\$/g, (m) => {
+        const idx = mathSpans.length;
+        mathSpans.push(m);
+        return `@@MATH_${idx}@@`;
+      });
+      const unmask = (s) => s.replace(/@@MATH_(\d+)@@/g, (_, i) => esc(mathSpans[Number(i)] || ''));
+
+      const hasAbcd = /(?:^|[\s.;:?!:])a\)\s+/.test(masked) && /(?:[\s.;:?!:])b\)\s+/.test(masked);
+      const hasNumList = !hasAbcd && /(?:^|[\s.;:?!:])\(1\)\s+/.test(masked) && /(?:[\s.;:?!:])\(2\)\s+/.test(masked);
+
+      if (!hasAbcd && !hasNumList) {
+        return esc(text);
+      }
+
+      const splitRe = hasAbcd
+        ? /(?:^|(?<=[\s.;:?!:]))([a-d]\))\s+/g
+        : /(?:^|(?<=[\s.;:?!:]))(\([1-6]\))\s+/g;
+
+      const matches = [];
+      let m;
+      while ((m = splitRe.exec(masked)) !== null) {
+        matches.push({ index: m.index, label: m[1], end: m.index + m[0].length });
+      }
+      if (matches.length < 2) return esc(text);
+
+      const intro = masked.slice(0, matches[0].index).trim();
+      const parts = [];
+      if (intro) {
+        parts.push(`<div class="statement-intro leading-relaxed">${unmask(esc(intro))}</div>`);
+      }
+      for (let i = 0; i < matches.length; i++) {
+        const cur = matches[i];
+        const nextIdx = i + 1 < matches.length ? matches[i + 1].index : masked.length;
+        const body = masked.slice(cur.end, nextIdx).trim();
+        parts.push(
+          `<div class="statement-item pl-2.5 border-l-2 border-indigo-200/90 leading-relaxed">` +
+          `<span class="font-black text-indigo-700 mr-1">${esc(cur.label)}</span>` +
+          `<span class="statement-item-text">${unmask(esc(body))}</span></div>`
+        );
+      }
+      return `<div class="statement-lines space-y-1.5">${parts.join('')}</div>`;
+    }
+
+    function applyFormattedStatement(el, rawStatement) {
+      if (!el) return;
+      el.innerHTML = formatStatementHtml(rawStatement);
+      const subTargets = el.querySelectorAll('.statement-intro, .statement-item-text');
+      if (subTargets.length > 0) {
+        subTargets.forEach(t => renderInlineMathInElement(t));
+      } else {
+        renderInlineMathInElement(el);
+      }
+      renderLatexInContainer(el);
+    }
+
     function renderProblemInfo() {
       const prob = currentProblem();
       document.getElementById('problemBadge').textContent = prob.badge || `Toán ${prob.grade} • ${prob.chapter}`;
       document.getElementById('problemSource').textContent = prob.source;
       document.getElementById('problemTitle').textContent = `${prob.icon || '📐'} ${prob.title}`;
-      document.getElementById('problemStatement').textContent = prob.statement;
+      const __psEl = document.getElementById('problemStatement');
+      applyFormattedStatement(__psEl, prob.statement);
       document.getElementById('mathModelBox').innerHTML = prob.modelHtml(state.params);
       document.getElementById('soundEffectBadge').textContent = prob.sfxLabel || '📐 Mô phỏng 3D';
       renderLatexInContainer(document.getElementById('overviewPanel'));
       renderInlineMathInElement(document.getElementById('problemTitle'));
-      renderInlineMathInElement(document.getElementById('stageProblemBannerText'));
-      renderInlineMathInElement(document.getElementById('problemStatement'));
       const __spText = document.getElementById('stageProblemBannerText');
       const __spSrc = document.getElementById('stageProblemBannerSource');
       if (__spText) {
-        __spText.textContent = prob.statement;
-        renderLatexInContainer(__spText);
+        applyFormattedStatement(__spText, prob.statement);
       }
       if (__spSrc) __spSrc.textContent = `${prob.grade} • ${prob.chapter} — ${prob.source}`;
     }
@@ -61877,13 +62015,25 @@ const PROBLEMS = [
       if (now - lastWelcomeClickAt < 1800) return;
       lastWelcomeClickAt = now;
       const btn = document.getElementById('playWelcomeGreetingBtn');
-      if (btn) btn.classList.remove('animate-bounce');
+      if (btn) btn.classList.remove('animate-bounce', 'animate-pulse');
       if (welcomeSpeakTimer) { clearTimeout(welcomeSpeakTimer); welcomeSpeakTimer = null; }
       if (SoundFX.isEnabled()) SoundFX.welcomeFanfare();
       // Chỉ đánh dấu welcomeAudioPlayed = true khi gọi thành công (nếu trình duyệt chặn autoplay khi mới load, chạm lần đầu sẽ tự đọc ngay!)
       if (state.welcomeMode && AIVoice.isEnabled()) {
         if (force) welcomeAudioPlayed = true;
-        AIVoice.speak(WELCOME_GREETING_TEXT, '', false, () => { welcomeAudioPlayed = true; });
+        AIVoice.unlockAudio();
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
+        if (isIOS) {
+          // iOS bắt buộc gọi .play() đồng bộ trong cử chỉ chạm đầu tiên; nhạc Piano vẫn vang nhẹ làm nền!
+          AIVoice.speak(WELCOME_GREETING_TEXT, '', false, () => { welcomeAudioPlayed = true; });
+        } else {
+          // Trên máy tính/Android: để đoạn nhạc Piano dạo đầu vang ~0.85s thật mượt rồi giọng AI cất lời chào
+          welcomeSpeakTimer = setTimeout(() => {
+            if (state.welcomeMode && AIVoice.isEnabled()) {
+              AIVoice.speak(WELCOME_GREETING_TEXT, '', false, () => { welcomeAudioPlayed = true; });
+            }
+          }, 850);
+        }
       }
     }
 
@@ -61924,16 +62074,49 @@ const PROBLEMS = [
       } catch (_) {}
     });
 
+    function updateDesktopTocBtnStyle(collapsed) {
+      const tocBtn = document.getElementById('desktopToggleTocBtn');
+      if (!tocBtn) return;
+      if (collapsed) {
+        tocBtn.textContent = '📚 Hiện mục lục';
+        tocBtn.className = 'hidden lg:inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-black bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/30 ring-2 ring-indigo-200 hover:brightness-110 transition active:scale-95';
+      } else {
+        tocBtn.textContent = '📚 Ẩn mục lục';
+        tocBtn.className = 'hidden lg:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition active:scale-95';
+      }
+    }
+
     function syncDesktopSidebarForSteps() {
       const grid = document.getElementById('mainStudioGrid');
       const ws = document.getElementById('stageWorkspace');
-      const tocBtn = document.getElementById('desktopToggleTocBtn');
       if (!grid || !ws) return;
       const shouldCollapse = ws.classList.contains('with-steps') && !state.welcomeMode;
       grid.classList.toggle('sidebar-collapsed', shouldCollapse);
-      if (tocBtn) {
-        tocBtn.textContent = grid.classList.contains('sidebar-collapsed') ? '📚 Hiện mục lục' : '📚 Mở rộng khung';
-      }
+      updateDesktopTocBtnStyle(grid.classList.contains('sidebar-collapsed'));
+    }
+
+    function returnToWelcomeScreen() {
+      if (typeof stopAutoSteps === 'function') stopAutoSteps();
+      if (typeof AIVoice !== 'undefined' && AIVoice.stop) AIVoice.stop();
+      if (state.isFullscreen && typeof setStageFullscreen === 'function') setStageFullscreen(false);
+      state.welcomeMode = true;
+      document.body.classList.remove('sim-active');
+      const grid = document.getElementById('mainStudioGrid');
+      if (grid) grid.classList.remove('sidebar-collapsed');
+      updateDesktopTocBtnStyle(false);
+      const hero = document.getElementById('welcomeHero');
+      const stage = document.getElementById('stageCard');
+      const details = document.getElementById('detailsCard');
+      if (stage) stage.classList.add('hidden');
+      if (details) details.classList.add('hidden');
+      if (hero) hero.classList.remove('hidden');
+      try {
+        if (typeof history !== 'undefined' && history.replaceState) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      } catch (_) {}
+      SoundFX.pop();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function enterSimulationMode() {
@@ -62115,12 +62298,17 @@ const PROBLEMS = [
       setTimeout(() => { resizeCanvas(); drawFrame(); }, 40);
     });
 
+    const backToWelcomeBtn = document.getElementById('backToWelcomeBtn');
+    if (backToWelcomeBtn) backToWelcomeBtn.addEventListener('click', () => {
+      returnToWelcomeScreen();
+    });
+
     const desktopToggleTocBtn = document.getElementById('desktopToggleTocBtn');
     if (desktopToggleTocBtn) desktopToggleTocBtn.addEventListener('click', () => {
       const grid = document.getElementById('mainStudioGrid');
       if (!grid) return;
       const collapsed = grid.classList.toggle('sidebar-collapsed');
-      desktopToggleTocBtn.textContent = collapsed ? '📚 Hiện mục lục' : '📚 Mở rộng khung';
+      updateDesktopTocBtnStyle(collapsed);
       SoundFX.pop();
       setTimeout(() => { resizeCanvas(); drawFrame(); }, 40);
     });
