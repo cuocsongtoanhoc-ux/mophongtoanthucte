@@ -41538,11 +41538,18 @@ const PROBLEMS = [
               : (packet.engine === 'edge-neural' ? 'Edge Neural VN' : 'Google VN')));
         const statusMsg = `${labelText} (${engineTag})`;
 
-        // Ưu tiên 1: Web Audio API (đã mở khóa đồng bộ ngay lúc bấm -> KHÔNG BAO GIỜ bị chặn trên iPhone/Android/Chrome!)
-        const ctx = ensureTtsAudioCtx();
+        // Trên iPhone/iPad (iOS), Web Audio API bị im lặng khi gạt nút chuông im lặng bên hông máy,
+        // trong khi phần tử <audio> HTML5 vẫn phát to rõ bình thường -> ưu tiên HTML5 <audio> trên iOS!
+        const isIOS = typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
+        // Ưu tiên 1 (Desktop / Android): Web Audio API với chuỗi Mastering phòng thu
+        const ctx = !isIOS ? ensureTtsAudioCtx() : null;
         if (ctx && packet.arrayBuffer) {
           try {
-            if (ctx.state === 'suspended') await ctx.resume();
+            if (ctx.state === 'suspended') {
+              await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 350))]);
+            }
+            if (ctx.state !== 'running') throw new Error('AudioContext not running');
             const copyBuf = packet.arrayBuffer.slice(0);
             const audioBuf = await new Promise((res, rej) => {
               const p = ctx.decodeAudioData(copyBuf, res, rej);
@@ -61837,14 +61844,15 @@ const PROBLEMS = [
     document.addEventListener('click', handleFirstUserGesture);
     document.addEventListener('keydown', handleFirstUserGesture);
 
-    // On page load: connect Vercel /api/tts, pre-warm & auto-play welcome greeting if user already signed in
+    // On page load: connect Vercel /api/tts, pre-warm & auto-play welcome greeting on desktop (on mobile iOS/Android, wait for first tap so browser never blocks audio!)
     window.addEventListener('load', async () => {
       try {
         if (AIVoice.probeServer) await AIVoice.probeServer();
         if (AIVoice.prefetch) AIVoice.prefetch(WELCOME_GREETING_TEXT);
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
         const gate = document.getElementById('authGateOverlay');
         const gateOpen = gate && !gate.classList.contains('hidden');
-        if (!gateOpen && !welcomeAudioPlayed && state.welcomeMode && AIVoice.isEnabled()) {
+        if (!isMobile && !gateOpen && !welcomeAudioPlayed && state.welcomeMode && AIVoice.isEnabled()) {
           playWelcomeIntro(false);
         }
       } catch (_) {}

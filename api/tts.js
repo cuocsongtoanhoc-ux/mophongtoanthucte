@@ -330,11 +330,23 @@ async function saveToVercelBlobCache(blobToken, cacheKeyHash, audioBuffer, ext =
   }
 }
 
-async function fetchGoogleCloudNeural2Mp3(gttsKey, text, isMale = true, timeoutMs = 6000) {
+async function fetchGoogleCloudNeural2Mp3(gttsKey, text, isMale = true, timeoutMs = 6000, geminiVoice = 'Puck') {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const voiceName = isMale ? 'vi-VN-Neural2-D' : 'vi-VN-Neural2-A';
+    // Đa dạng 4 giọng tiếng Việt tự nhiên (Nam & Nữ, đều nằm trong gói miễn phí Google Cloud!)
+    const voiceMap = {
+      Puck: { name: 'vi-VN-Neural2-D', rate: 1.07, pitch: 0.6 },       // Nam MC sôi động
+      Charon: { name: 'vi-VN-Wavenet-B', rate: 1.02, pitch: -0.6 },    // Nam trầm ấm, chững chạc
+      Fenrir: { name: 'vi-VN-Wavenet-D', rate: 1.04, pitch: 0.0 },     // Nam podcast rõ ràng
+      Orus: { name: 'vi-VN-Wavenet-B', rate: 1.00, pitch: -0.8 },      // Nam trầm
+      Aoede: { name: 'vi-VN-Neural2-A', rate: 1.05, pitch: 0.8 },      // Nữ cô giáo ngọt ngào
+      Zephyr: { name: 'vi-VN-Wavenet-A', rate: 1.08, pitch: 1.2 },     // Nữ trẻ trung, tươi vui
+      Leda: { name: 'vi-VN-Wavenet-C', rate: 1.03, pitch: 0.4 },       // Nữ truyền cảm
+      Kore: { name: 'vi-VN-Neural2-A', rate: 1.04, pitch: 0.4 }        // Nữ dịu dàng
+    };
+    const picked = voiceMap[geminiVoice] || (isMale ? voiceMap.Puck : voiceMap.Aoede);
+    const voiceName = picked.name;
     const ssmlBody = escapeXml(text)
       .replace(/(Bước\s*\d+\.)\s*/gi, "$1<break time='240ms'/> ")
       .replace(/([.!?])\s+/g, "$1<break time='200ms'/> ")
@@ -349,8 +361,8 @@ async function fetchGoogleCloudNeural2Mp3(gttsKey, text, isMale = true, timeoutM
         voice: { languageCode: 'vi-VN', name: voiceName },
         audioConfig: {
           audioEncoding: 'MP3',
-          speakingRate: isMale ? 1.07 : 1.05,
-          pitch: isMale ? 0.6 : 0.8,
+          speakingRate: picked.rate,
+          pitch: picked.pitch,
           effectsProfileId: ['headphone-class-device']
         }
       })
@@ -512,10 +524,10 @@ module.exports = async function handler(req, res) {
     const isMaleVoice = edgeVoice === 'vi-VN-NamMinhNeural' || ['Puck', 'Charon', 'Fenrir', 'Orus'].includes(voiceName);
     const preferGemini = Boolean(body.preferGemini);
 
-    // 1) Ưu tiên 1 (Siêu nhanh ~0.3s, 1M ký tự miễn phí/tháng): Google Cloud Neural2 MP3 -> lưu vĩnh viễn vào Vercel Blob
+    // 1) Ưu tiên 1 (Siêu nhanh ~0.3s, 1M ký tự miễn phí/tháng): Google Cloud Neural2/WaveNet MP3 -> lưu vĩnh viễn vào Vercel Blob
     if (!preferGemini && gttsKey) {
       try {
-        const gRes = await fetchGoogleCloudNeural2Mp3(gttsKey, text, isMaleVoice, 6000);
+        const gRes = await fetchGoogleCloudNeural2Mp3(gttsKey, text, isMaleVoice, 6000, voiceName);
         if (blobToken && gRes?.data) {
           const mp3Buf = Buffer.from(gRes.data, 'base64');
           const savedUrl = await saveToVercelBlobCache(blobToken, cacheHash, mp3Buf, 'mp3', 'audio/mpeg');
