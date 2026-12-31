@@ -7331,18 +7331,20 @@ const PROBLEMS = [
           const R = 6400 + p.hOrb;
           const rad = (p.deg * Math.PI) / 180;
           const L = R * rad;
-          return `Bán kính quỹ đạo <span class="math-chip">R = 6400 + ${p.hOrb} = ${R.toLocaleString('vi-VN')} km</span>. Đổi <span class="math-chip">α = ${p.deg}° = ${(p.deg/180).toFixed(3)}π rad</span>. Độ dài cung tròn ISS đi được: <span class="math-chip">l = R·α ≈ ${Math.round(L).toLocaleString('vi-VN')} km</span>.`;
+          const fSp = n => Math.round(n).toLocaleString('vi-VN').replace(/\./g, ' ');
+          return `Bán kính quỹ đạo <span class="math-chip">R = 6 400 + ${p.hOrb} = ${fSp(R)} km</span>. Đổi <span class="math-chip">α = ${p.deg}° = ${(p.deg/180).toFixed(3)}π rad</span>. Độ dài cung tròn ISS đi được: <span class="math-chip">l = R·α ≈ ${fSp(L)} km</span>.`;
         },
         steps: (p) => {
           const R = 6400 + p.hOrb;
           const rad = (p.deg * Math.PI) / 180;
           const L = R * rad;
           const piCoef = (R * p.deg) / 180;
+          const fSp = n => Math.round(n).toLocaleString('vi-VN').replace(/\./g, ' ');
           return [
-            { title: 'Bước 1: Tính bán kính quỹ đạo tròn R của trạm ISS', body: `Bán kính quỹ đạo tính từ tâm Trái Đất:<br><span class="math-chip">R = R₀ + h = 6400 + ${p.hOrb} = ${R.toLocaleString('vi-VN')} km</span>.` },
+            { title: 'Bước 1: Tính bán kính quỹ đạo tròn R của trạm ISS', body: `Bán kính quỹ đạo tính từ tâm Trái Đất:<br><span class="math-chip">R = R₀ + h = 6 400 + ${p.hOrb} = ${fSp(R)} km</span>.` },
             { title: 'Bước 2: Đổi góc ở tâm α từ độ sang radian', body: `Áp dụng công thức đổi đơn vị góc:<br><span class="math-chip">α = ${p.deg}° · (π / 180°) ≈ ${rad.toFixed(4)} rad</span>${p.deg === 45 ? ' (đúng bằng <b>π/4 rad</b>)' : ''}.` },
-            { title: 'Bước 3: Áp dụng công thức độ dài cung tròn l = R·α', body: `Quãng đường trạm ISS đi được là độ dài cung tròn bán kính R, số đo α rad:<br><span class="math-chip">l = ${R.toLocaleString('vi-VN')} · ${rad.toFixed(4)} = ${Number.isInteger(piCoef) ? piCoef.toLocaleString('vi-VN') + 'π' : piCoef.toFixed(1) + 'π'} ≈ ${Math.round(L).toLocaleString('vi-VN')} km</span>.` },
-            { title: 'Bước 4: Kết luận', body: `Trạm ISS đã di chuyển quãng đường khoảng <b>${Math.round(L).toLocaleString('vi-VN')} km</b>${p.hOrb === 400 && p.deg === 45 ? ' (đúng 1 700π ≈ <b>5 341 km</b> theo SGK!)' : ''}.` }
+            { title: 'Bước 3: Áp dụng công thức độ dài cung tròn l = R·α', body: `Quãng đường trạm ISS đi được là độ dài cung tròn bán kính R, số đo α rad:<br><span class="math-chip">l = ${fSp(R)} · ${rad.toFixed(4)} = ${Number.isInteger(piCoef) ? fSp(piCoef) + 'π' : piCoef.toFixed(1) + 'π'} ≈ ${fSp(L)} km</span>.` },
+            { title: 'Bước 4: Kết luận', body: `Trạm ISS đã di chuyển quãng đường khoảng <b>${fSp(L)} km</b>${p.hOrb === 400 && p.deg === 45 ? ' (đúng 1 700π ≈ <b>5 341 km</b> theo SGK!)' : ''}.` }
           ];
         },
         customDraw(ctx, w, h, p, t, { drawStudioBackdrop, setTelemetry, viewMode }) {
@@ -40723,7 +40725,8 @@ const PROBLEMS = [
         s = s.replace(/\)\s*\(/g, ') nhân (');
         s = s.replace(/\)\s*([xytzn])(?![A-Za-zÀ-ỹ])/g, (_, v) => `) nhân ${spellVar(v)}`);
 
-        // 4C. Chuẩn hóa cụm số thứ tự "Câu (1)" -> "Câu 1" và chữ IN HOA tiếng Việt (ĐÚNG, SAI, MỆNH ĐỀ, KHÔNG...) thành chữ thường để TTS không đánh vần từng chữ cái!
+        // 4C. Loại bỏ các chú thích trích dẫn SGK khô khan trong ngoặc (vd: "(đúng chuẩn ... SGK tr. 51!)", "(HĐ2, tr. 7)", "(Mở đầu Bài 1)") để giọng đọc tự nhiên như giáo viên thật!
+        s = s.replace(/\([^)]*(?:SGK|sách giáo khoa|tr\.\s*\d|HĐ\d|Hoạt động\s*\d|Bài\s*\d+\.\d+|Bài tập\s*\d|Mở đầu|Vận dụng|Luyện tập|H\.\d)[^)]*\)/gi, '');
         s = s.replace(/\b(Câu|Ý|Mục|Phần|Bước)\s*\((\d+)\)/gi, '$1 $2');
         s = s.replace(/(?<![A-Za-zÀ-ỹ])\((\d+)\)\s*/g, 'Ý $1: ');
         // Chuyển các từ/cụm từ tiếng Việt viết IN HOA toàn bộ (có dấu tiếng Việt hoặc từ phổ biến như SAI, CÓ, LÀ...) về chữ thường
@@ -40766,6 +40769,11 @@ const PROBLEMS = [
         s = s.replace(/\^([−\-]?\d+|[A-Za-z])/g, (_, e) => ` mũ ${e.replace(/[−\-]/, 'âm ')} `);
         // Subscripts
         s = s.replace(/([₀₁₂₃₄₅₆₇₈₉ₙᵢ]+)/g, (m) => ' ' + [...m].map(c => SUB_MAP[c] || c).join(''));
+
+        // Gộp dấu cách & dấu chấm phân cách hàng nghìn (6 400 -> 6400, 6.800 -> 6800, 5.341 -> 5341, 42.726 -> 42726)
+        // TRƯỚC khi đổi dấu chấm thập phân (0.7854, 12.5) thành "phẩy", giúp AI KHÔNG BAO GIỜ đọc nhầm 6.400 thành "6 phẩy 4"!
+        s = s.replace(/(?<![\d.,])(\d{1,3})\s+(\d{3})(?:\s+(\d{3}))?(?!\d)/g, (_, a, b, c) => a + b + (c || ''));
+        s = s.replace(/(?<![\d.,])([1-9]\d{0,2})\.(\d{3})(?:\.(\d{3}))?(?!\d)/g, (_, a, b, c) => a + b + (c || ''));
 
         // Decimal comma/dot between digits -> "phẩy"
         s = s.replace(/(\d),(\d)/g, '$1 phẩy $2');
@@ -43261,6 +43269,11 @@ const PROBLEMS = [
             restorePos();
             const lockedNavScroll = nav.scrollTop;
             resetSim(true);
+            // Tự động đọc đề bài ngay khi bấm vào bất kỳ mô phỏng nào (nằm trực tiếp trong click nên chạy tốt cả trên iPhone/Android/PC!)
+            // Còn lời giải từng bước chỉ đọc khi giáo viên bấm "Tự động đủ bước" hoặc bấm từng bước.
+            if (AIVoice.isEnabled() && typeof readCurrentStatement === 'function') {
+              readCurrentStatement();
+            }
             setTimeout(() => {
               resizeCanvas();
               drawFrame();
@@ -61457,17 +61470,40 @@ const PROBLEMS = [
       }
     })();
 
+    function buildTeacherStepSpeech(st, idx, total) {
+      const cleanTitle = String(st.title || '')
+        .replace(/^(?:Bước\s*\d+|B\d+|\d+\.)\s*[:.\-–]?\s*/i, '')
+        .trim();
+      const body = String(st.body || '').trim();
+      const isLast = (idx === total - 1);
+      if (isLast && /^kết luận/i.test(cleanTitle)) {
+        return `Cuối cùng, ta rút ra kết luận. ${body}`;
+      }
+      const lcFirst = cleanTitle ? (cleanTitle[0].toLowerCase() + cleanTitle.slice(1)) : '';
+      const startsWithVerb = /^(tính|đổi|áp dụng|tìm|xác định|lập|viết|đặt|nhớ|loại bỏ|so sánh|chọn|kiểm tra|phân tích|thay|rút gọn|suy ra|nhận diện|biểu diễn|chuyển|đếm|dựng|chiếu|chia|cộng)/i.test(cleanTitle);
+      let lead = '';
+      if (idx === 0) {
+        lead = startsWithVerb ? `Đầu tiên, ta ${lcFirst}. ` : `Đầu tiên, ${cleanTitle}. `;
+      } else if (isLast) {
+        lead = startsWithVerb ? `Cuối cùng, ta ${lcFirst}. ` : `Cuối cùng, ${cleanTitle}. `;
+      } else if (idx === 1) {
+        lead = startsWithVerb ? `Tiếp theo, ta ${lcFirst}. ` : `Tiếp theo, ${cleanTitle}. `;
+      } else {
+        lead = startsWithVerb ? `Sau đó, ta ${lcFirst}. ` : `Sau đó, ${cleanTitle}. `;
+      }
+      return `${lead}${body}`;
+    }
+
     function readCurrentStatement() {
       const prob = currentProblem();
       setStageProblemVisible(true, true);
       try {
         const steps = typeof prob.steps === 'function' ? prob.steps(state.params) : [];
         if (steps && steps.length > 0 && AIVoice.prefetch) {
-          const t0 = String(steps[0].title || '').replace(/^Bước\s*\d+\s*[:\-–.]?\s*/i, '').trim();
-          AIVoice.prefetch(`Bước 1. ${t0}. ${steps[0].body}`);
+          AIVoice.prefetch(buildTeacherStepSpeech(steps[0], 0, steps.length));
         }
       } catch (_) {}
-      AIVoice.speak(prob.statement, `Bài toán thực tế: ${prob.title}`, false, () => {
+      AIVoice.speak(prob.statement, 'Các em cùng lắng nghe đề bài nhé', false, () => {
         const banner = document.getElementById('stageProblemBanner');
         const badge = document.getElementById('stageProblemReadingBadge');
         if (banner) banner.classList.remove('reading-active');
@@ -61476,7 +61512,7 @@ const PROBLEMS = [
     }
     function readCurrentModel() {
       const prob = currentProblem();
-      AIVoice.speak(prob.modelHtml(state.params), 'Mô hình toán học hóa');
+      AIVoice.speak(prob.modelHtml(state.params), 'Ta mô hình hóa bài toán như sau');
     }
     function readCurrentStep(onFinished = null) {
       const prob = currentProblem();
@@ -61489,13 +61525,10 @@ const PROBLEMS = [
       const idx = Math.max(0, Math.min(state.stepIndex, steps.length - 1));
       const st = steps[idx];
       if (!st) { if (typeof onFinished === 'function') onFinished(); return; }
-      const cleanTitle = st.title.replace(/^Bước\s*\d+\s*[:.\-–]?\s*/i, '').trim();
-      const spokenText = `Bước ${idx + 1}. ${cleanTitle}. ${st.body}`;
+      const spokenText = buildTeacherStepSpeech(st, idx, steps.length);
       // Tải trước bước kế tiếp trong lúc đang đọc bước hiện tại để chuyển bước gần như 0 giây trễ!
       if (steps[idx + 1] && AIVoice.prefetch) {
-        const nextSt = steps[idx + 1];
-        const nextTitle = nextSt.title.replace(/^Bước\s*\d+\s*[:.\-–]?\s*/i, '').trim();
-        AIVoice.prefetch(`Bước ${idx + 2}. ${nextTitle}. ${nextSt.body}`);
+        AIVoice.prefetch(buildTeacherStepSpeech(steps[idx + 1], idx + 1, steps.length));
       }
       AIVoice.speak(spokenText, '', false, onFinished);
     }
@@ -61841,16 +61874,16 @@ const PROBLEMS = [
       if (!force && welcomeAudioPlayed) return;
       if (!state.welcomeMode || !AIVoice.isEnabled()) return;
       const now = Date.now();
-      if (now - lastWelcomeClickAt < 1800) return; // Chống bấm liên tục làm ngắt giọng AI
+      if (now - lastWelcomeClickAt < 1800) return;
       lastWelcomeClickAt = now;
-      welcomeAudioPlayed = true;
       const btn = document.getElementById('playWelcomeGreetingBtn');
       if (btn) btn.classList.remove('animate-bounce');
       if (welcomeSpeakTimer) { clearTimeout(welcomeSpeakTimer); welcomeSpeakTimer = null; }
       if (SoundFX.isEnabled()) SoundFX.welcomeFanfare();
-      // Gọi AIVoice.speak ĐỒNG BỘ ngay trong thao tác chạm (KHÔNG bọc setTimeout) để iPhone/Safari không chặn tiếng!
+      // Chỉ đánh dấu welcomeAudioPlayed = true khi gọi thành công (nếu trình duyệt chặn autoplay khi mới load, chạm lần đầu sẽ tự đọc ngay!)
       if (state.welcomeMode && AIVoice.isEnabled()) {
-        AIVoice.speak(WELCOME_GREETING_TEXT);
+        if (force) welcomeAudioPlayed = true;
+        AIVoice.speak(WELCOME_GREETING_TEXT, '', false, () => { welcomeAudioPlayed = true; });
       }
     }
 
@@ -61860,14 +61893,14 @@ const PROBLEMS = [
       playWelcomeIntro(true);
     });
 
-    // Tự động bật lời chào AI ngay khi vào ứng dụng (hoặc ngay cú chạm/click đầu tiên nếu trình duyệt chặn autoplay)
+    // Tự động bật lời chào AI ngay khi vào ứng dụng (hoặc ngay cú chạm/click đầu tiên nếu trình duyệt chặn autoplay khi mới mở tab)
     const handleFirstUserGesture = () => {
       SoundFX.unlock();
       AIVoice.unlockAudio();
       const gate = document.getElementById('authGateOverlay');
       const gateOpen = gate && !gate.classList.contains('hidden');
       if (!gateOpen && !welcomeAudioPlayed && state.welcomeMode && AIVoice.isEnabled()) {
-        playWelcomeIntro(false);
+        playWelcomeIntro(true);
       }
     };
     document.addEventListener('touchstart', handleFirstUserGesture, { passive: true });

@@ -334,23 +334,23 @@ async function fetchGoogleCloudNeural2Mp3(gttsKey, text, isMale = true, timeoutM
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    // Đa dạng 4 giọng tiếng Việt tự nhiên (Nam & Nữ, đều nằm trong gói miễn phí Google Cloud!)
+    // Đa dạng 4 giọng tiếng Việt tự nhiên với tốc độ sư phạm chậm rãi, rõ chữ, dễ hiểu cho học sinh
     const voiceMap = {
-      Puck: { name: 'vi-VN-Neural2-D', rate: 1.07, pitch: 0.6 },       // Nam MC sôi động
-      Charon: { name: 'vi-VN-Wavenet-B', rate: 1.02, pitch: -0.6 },    // Nam trầm ấm, chững chạc
-      Fenrir: { name: 'vi-VN-Wavenet-D', rate: 1.04, pitch: 0.0 },     // Nam podcast rõ ràng
-      Orus: { name: 'vi-VN-Wavenet-B', rate: 1.00, pitch: -0.8 },      // Nam trầm
-      Aoede: { name: 'vi-VN-Neural2-A', rate: 1.05, pitch: 0.8 },      // Nữ cô giáo ngọt ngào
-      Zephyr: { name: 'vi-VN-Wavenet-A', rate: 1.08, pitch: 1.2 },     // Nữ trẻ trung, tươi vui
-      Leda: { name: 'vi-VN-Wavenet-C', rate: 1.03, pitch: 0.4 },       // Nữ truyền cảm
-      Kore: { name: 'vi-VN-Neural2-A', rate: 1.04, pitch: 0.4 }        // Nữ dịu dàng
+      Puck: { name: 'vi-VN-Neural2-D', rate: 0.99, pitch: 0.4 },       // Nam giảng bài rõ ràng, ấm áp
+      Charon: { name: 'vi-VN-Wavenet-B', rate: 0.96, pitch: -0.6 },    // Nam trầm ấm, chững chạc
+      Fenrir: { name: 'vi-VN-Wavenet-D', rate: 0.98, pitch: 0.0 },     // Nam podcast dễ nghe
+      Orus: { name: 'vi-VN-Wavenet-B', rate: 0.95, pitch: -0.8 },      // Nam trầm
+      Aoede: { name: 'vi-VN-Neural2-A', rate: 0.98, pitch: 0.6 },      // Nữ cô giáo ngọt ngào, truyền cảm
+      Zephyr: { name: 'vi-VN-Wavenet-A', rate: 1.00, pitch: 0.9 },     // Nữ trẻ trung, tươi vui
+      Leda: { name: 'vi-VN-Wavenet-C', rate: 0.97, pitch: 0.3 },       // Nữ truyền cảm
+      Kore: { name: 'vi-VN-Neural2-A', rate: 0.97, pitch: 0.3 }        // Nữ dịu dàng
     };
     const picked = voiceMap[geminiVoice] || (isMale ? voiceMap.Puck : voiceMap.Aoede);
     const voiceName = picked.name;
     const ssmlBody = escapeXml(text)
-      .replace(/(Bước\s*\d+\.)\s*/gi, "$1<break time='240ms'/> ")
-      .replace(/([.!?])\s+/g, "$1<break time='200ms'/> ")
-      .replace(/:\s+/g, ":<break time='140ms'/> ");
+      .replace(/([.!?])\s+/g, "$1<break time='340ms'/> ")
+      .replace(/:\s+/g, ":<break time='220ms'/> ")
+      .replace(/,\s+(suy ra|do đó|vì vậy|nên|từ đó|ta có|ta được)/gi, ",<break time='180ms'/> $1");
     const ssml = `<speak>${ssmlBody}</speak>`;
     const res = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(gttsKey)}`, {
       method: 'POST',
