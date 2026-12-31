@@ -336,8 +336,9 @@ async function fetchGoogleCloudNeural2Mp3(gttsKey, text, isMale = true, timeoutM
   try {
     const voiceName = isMale ? 'vi-VN-Neural2-D' : 'vi-VN-Neural2-A';
     const ssmlBody = escapeXml(text)
-      .replace(/(Bước\s*\d+\.)\s*/gi, "$1<break time='260ms'/> ")
-      .replace(/([.!?])\s+/g, "$1<break time='210ms'/> ");
+      .replace(/(Bước\s*\d+\.)\s*/gi, "$1<break time='240ms'/> ")
+      .replace(/([.!?])\s+/g, "$1<break time='200ms'/> ")
+      .replace(/:\s+/g, ":<break time='140ms'/> ");
     const ssml = `<speak>${ssmlBody}</speak>`;
     const res = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(gttsKey)}`, {
       method: 'POST',

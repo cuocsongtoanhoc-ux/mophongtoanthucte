@@ -40707,9 +40707,23 @@ const PROBLEMS = [
         s = s.replace(/\)\s*\(/g, ') nhân (');
         s = s.replace(/\)\s*([xytzn])(?![A-Za-zÀ-ỹ])/g, (_, v) => `) nhân ${spellVar(v)}`);
 
-        // 5. Geometric segments & uppercase points: MC -> Mờ Xê, AM -> A Mờ, BM -> Bê Mờ, CB -> Xê Bê
-        s = s.replace(/\b([A-Z]['′]?[A-Z]['′]?(?:[A-Z]['′]?){0,2})\b/g, (m) => {
-          if (KEEP_ACRONYMS.has(m)) return m;
+        // 4C. Chuẩn hóa cụm số thứ tự "Câu (1)" -> "Câu 1" và chữ IN HOA tiếng Việt (ĐÚNG, SAI, MỆNH ĐỀ, KHÔNG...) thành chữ thường để TTS không đánh vần từng chữ cái!
+        s = s.replace(/\b(Câu|Ý|Mục|Phần|Bước)\s*\((\d+)\)/gi, '$1 $2');
+        s = s.replace(/(?<![A-Za-zÀ-ỹ])\((\d+)\)\s*/g, 'Ý $1: ');
+        // Chuyển các từ/cụm từ tiếng Việt viết IN HOA toàn bộ (có dấu tiếng Việt hoặc từ phổ biến như SAI, CÓ, LÀ...) về chữ thường
+        const VI_UPPER_WORDS = new Set(['SAI', 'CO', 'LA', 'VA', 'DA', 'DO', 'BA', 'HAI', 'NAM', 'SAU', 'DAT', 'CAN', 'GIA', 'HOA', 'TOA', 'LOI', 'KHI', 'CHO', 'NEN', 'HAY', 'NHU', 'TU', 'DEN', 'VOI', 'CUA', 'MOT', 'BON', 'TAM', 'BAY', 'MUOI', 'TRAM', 'NGAN', 'PHAN', 'BIEN', 'TINH', 'CHON', 'TANG', 'GIAM', 'BANG', 'KHAC', 'NHON', 'VUONG', 'DUONG', 'TRONG', 'NGOAI', 'KHONG']);
+        s = s.replace(/(?<![A-Za-zÀ-ỹ])([A-ZÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]{2,})(?![A-Za-zÀ-ỹ])/g, (word) => {
+          if (KEEP_ACRONYMS.has(word)) return word;
+          const hasViAccent = /[ÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]/.test(word);
+          if (hasViAccent || VI_UPPER_WORDS.has(word) || word.length >= 4) {
+            return word.toLowerCase();
+          }
+          return word;
+        });
+
+        // 5. Geometric segments & uppercase points: MC -> Mờ Xê, AM -> A Mờ (dùng ranh giới Unicode tiếng Việt để KHÔNG cắt chữ có dấu!)
+        s = s.replace(/(?<![A-Za-zÀ-ỹ])([A-Z]['′]?[A-Z]['′]?(?:[A-Z]['′]?){0,2})(?![A-Za-zÀ-ỹ])/g, (m) => {
+          if (KEEP_ACRONYMS.has(m) || VI_UPPER_WORDS.has(m)) return m;
           return spellLetters(m);
         });
         s = s.replace(
@@ -40823,15 +40837,15 @@ const PROBLEMS = [
         for (const [re, val] of reps) s = s.replace(re, val);
         // Ngắt nghỉ tự nhiên, không đọc các dấu câu hay dấu chấm đầu dòng
         s = s
-          .replace(/;\s*/g, ', ')
-          .replace(/:\s*/g, ', ')
+          .replace(/;\s*/g, '. ')
+          .replace(/:\s*/g, ': ')
           .replace(/\s*[–—]\s*/g, ', ')
           .replace(/^\s*[.,;:]+\s*/g, '')
           .replace(/([.,])\s*[.,]+/g, '$1 ')
           .replace(/\(\s*/g, ', ')
           .replace(/\s*\)/g, ', ')
           .replace(/\s*[.,]\s*[.,]+\s*/g, '. ').replace(/\s*,\s*,+/g, ', ')
-          .replace(/\s+([.,])/g, '$1')
+          .replace(/\s+([.,:])/g, '$1')
           .replace(/\s+/g, ' ')
           .replace(/^,\s*/, '')
           .replace(/,\s*$/, '')
@@ -61782,7 +61796,8 @@ const PROBLEMS = [
     let lastWelcomeClickAt = 0;
 
     function playWelcomeIntro(force = false) {
-      if (!force) return;
+      if (!force && welcomeAudioPlayed) return;
+      if (!state.welcomeMode || !AIVoice.isEnabled()) return;
       const now = Date.now();
       if (now - lastWelcomeClickAt < 1800) return; // Chống bấm liên tục làm ngắt giọng AI
       lastWelcomeClickAt = now;
@@ -61798,7 +61813,7 @@ const PROBLEMS = [
         if (state.welcomeMode && AIVoice.isEnabled()) {
           AIVoice.speak(WELCOME_GREETING_TEXT);
         }
-      }, 850);
+      }, 260);
     }
 
     const playWelcomeBtn = document.getElementById('playWelcomeGreetingBtn');
@@ -61807,21 +61822,31 @@ const PROBLEMS = [
       playWelcomeIntro(true);
     });
 
-    // Global mobile/desktop audio unlock silently on first gesture (KHÔNG tự đọc lời chào mừng)
+    // Tự động bật lời chào AI ngay khi vào ứng dụng (hoặc ngay cú chạm/click đầu tiên nếu trình duyệt chặn autoplay)
     const handleFirstUserGesture = () => {
       SoundFX.unlock();
       AIVoice.unlockAudio();
+      const gate = document.getElementById('authGateOverlay');
+      const gateOpen = gate && !gate.classList.contains('hidden');
+      if (!gateOpen && !welcomeAudioPlayed && state.welcomeMode && AIVoice.isEnabled()) {
+        playWelcomeIntro(false);
+      }
     };
-    document.addEventListener('touchstart', handleFirstUserGesture, { once: true, passive: true });
-    document.addEventListener('pointerdown', handleFirstUserGesture, { once: true });
-    document.addEventListener('click', handleFirstUserGesture, { once: true });
-    document.addEventListener('keydown', handleFirstUserGesture, { once: true });
+    document.addEventListener('touchstart', handleFirstUserGesture, { passive: true });
+    document.addEventListener('pointerdown', handleFirstUserGesture);
+    document.addEventListener('click', handleFirstUserGesture);
+    document.addEventListener('keydown', handleFirstUserGesture);
 
-    // On page load: connect Vercel /api/tts & pre-warm welcome greeting silently in background
+    // On page load: connect Vercel /api/tts, pre-warm & auto-play welcome greeting if user already signed in
     window.addEventListener('load', async () => {
       try {
         if (AIVoice.probeServer) await AIVoice.probeServer();
         if (AIVoice.prefetch) AIVoice.prefetch(WELCOME_GREETING_TEXT);
+        const gate = document.getElementById('authGateOverlay');
+        const gateOpen = gate && !gate.classList.contains('hidden');
+        if (!gateOpen && !welcomeAudioPlayed && state.welcomeMode && AIVoice.isEnabled()) {
+          playWelcomeIntro(false);
+        }
       } catch (_) {}
     });
 
@@ -63172,6 +63197,7 @@ QUY TẮC BẮT BUỘC CHO THÍ NGHIỆM & MÔ PHỎNG ĐỘNG:
         setSession(guestUser);
         applySessionUI();
         SoundFX.pop();
+        if (typeof playWelcomeIntro === 'function') setTimeout(() => playWelcomeIntro(true), 120);
       });
 
       // Tabs
@@ -63211,6 +63237,7 @@ QUY TẮC BẮT BUỘC CHO THÍ NGHIỆM & MÔ PHỎNG ĐỘNG:
         setSession(found);
         applySessionUI();
         SoundFX.victory();
+        if (typeof playWelcomeIntro === 'function') setTimeout(() => playWelcomeIntro(true), 180);
       });
 
       // Register
