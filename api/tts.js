@@ -253,7 +253,79 @@ async function fetchGoogleViMp3(text, timeoutMs = 4500) {
 }
 
 // Gọi Gemini TTS với xoay vòng model (Flash TTS -> Pro TTS) để tận dụng tối đa hạn mức miễn phí
-async function fetchGeminiTtsSingle(apiKey, model, text, voiceName, stylePrompt, timeoutMs = 6800) {
+function pcmBase64ToWavBufferServer(b64, sampleRate = 24000) {
+  const pcm = Buffer.from(b64, 'base64');
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + pcm.length, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20); // PCM
+  header.writeUInt16LE(1, 22); // Mono
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(sampleRate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([header, pcm]);
+}
+
+async function lookupVercelBlobCache(blobToken, cacheKeyHash) {
+  if (!blobToken) return null;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 2200);
+  try {
+    const prefix = `tts-v2/${cacheKeyHash}.wav`;
+    const res = await fetch(`https://blob.vercel-storage.com?prefix=${encodeURIComponent(prefix)}&limit=1`, {
+      method: 'GET',
+      signal: ctrl.signal,
+      headers: {
+        'Authorization': `Bearer ${blobToken}`,
+        'x-api-version': '7'
+      }
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const hit = Array.isArray(data?.blobs) ? data.blobs.find(b => b.pathname === prefix || b.pathname?.startsWith(`tts-v2/${cacheKeyHash}`)) : null;
+    return hit && hit.url ? hit.url : null;
+  } catch (_) {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+async function saveToVercelBlobCache(blobToken, cacheKeyHash, wavBuffer) {
+  if (!blobToken || !wavBuffer || wavBuffer.length < 200) return null;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const pathname = `tts-v2/${cacheKeyHash}.wav`;
+    const res = await fetch(`https://blob.vercel-storage.com/${pathname}`, {
+      method: 'PUT',
+      signal: ctrl.signal,
+      headers: {
+        'Authorization': `Bearer ${blobToken}`,
+        'x-api-version': '7',
+        'x-content-type': 'audio/wav',
+        'x-cache-control-max-age': '31536000',
+        'x-add-random-suffix': '0'
+      },
+      body: wavBuffer
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data?.url || null;
+  } catch (_) {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+async function fetchGeminiTtsSingle(apiKey, model, text, voiceName, stylePrompt, timeoutMs = 11500) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -303,7 +375,7 @@ async function fetchGeminiTtsWithPool(apiKeys, text, voiceName, stylePrompt) {
   for (const key of apiKeys) {
     for (const model of models) {
       try {
-        return await fetchGeminiTtsSingle(key, model, text, voiceName, stylePrompt, 6800);
+        return await fetchGeminiTtsSingle(key, model, text, voiceName, stylePrompt, 11500);
       } catch (e) {
         if (e?.status === 429) sawQuota = true;
         errs.push(`${model}:${e?.status || e?.message}`);
@@ -323,6 +395,7 @@ module.exports = async function handler(req, res) {
 
   const rawKeys = (process.env.GEMINI_API_KEY || '').trim();
   const apiKeys = rawKeys.split(/[,\n;]+/).map(k => k.trim()).filter(Boolean);
+  const blobToken = (process.env.BLOB_READ_WRITE_TOKEN || '').trim();
 
   if (req.method === 'GET') {
     res.setHeader('Cache-Control', 'no-store');
@@ -331,7 +404,8 @@ module.exports = async function handler(req, res) {
       hasKey: apiKeys.length > 0,
       keyCount: apiKeys.length,
       geminiConfigured: apiKeys.length > 0,
-      engines: [...(apiKeys.length ? ['gemini-tts'] : []), 'edge-neural', 'google-vi']
+      blobCacheReady: blobToken.length > 0,
+      engines: [...(blobToken ? ['vercel-blob-cdn'] : []), ...(apiKeys.length ? ['gemini-tts'] : []), 'edge-neural', 'google-vi']
     });
   }
 
@@ -349,20 +423,59 @@ module.exports = async function handler(req, res) {
     const reqVoice = String(body.voiceName || 'Aoede').trim();
     const voiceName = allowedVoices.has(reqVoice) ? reqVoice : 'Aoede';
     const stylePrompt = String(
-      body.stylePrompt || 'Đọc tiếng Việt giọng Miền Nam tự nhiên, rõ ràng, ấm áp:'
-    ).trim().slice(0, 200);
+      body.stylePrompt || 'Đọc hoàn toàn bằng Tiếng Việt giọng Miền Nam (Sài Gòn) trẻ trung, sôi động, ấm áp, truyền cảm và cuốn hút như MC giáo dục:'
+    ).trim().slice(0, 280);
 
     const edgeVoice = (body.edgeVoice === 'vi-VN-NamMinhNeural') ? 'vi-VN-NamMinhNeural' : 'vi-VN-HoaiMyNeural';
     const edgeRate = /^[+-]\d{1,2}%$/.test(String(body.edgeRate || '')) ? String(body.edgeRate) : '+6%';
     const edgePitch = /^[+-]\d{1,2}Hz$/.test(String(body.edgePitch || '')) ? String(body.edgePitch) : '+0Hz';
 
+    // 0) Tầng 0 — Vercel Blob Global CDN Cache (Singapore Edge): phát tức thì ~0.1s, 0 tốn quota Gemini!
+    const cacheHash = crypto
+      .createHash('sha256')
+      .update(`v2|${mode}|${voiceName}|${stylePrompt}|${text}`)
+      .digest('hex')
+      .slice(0, 32);
+
+    if (mode === 'studio' && blobToken) {
+      const cachedUrl = await lookupVercelBlobCache(blobToken, cacheHash);
+      if (cachedUrl) {
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        return res.status(200).json({
+          url: cachedUrl,
+          mimeType: 'audio/wav',
+          engine: 'gemini-tts',
+          cached: true
+        });
+      }
+    }
+
     const errors = [];
     let geminiQuotaExceeded = false;
 
-    // 1) Ưu tiên 1: Giọng AI Miền Nam Gemini (tự xoay vòng Flash TTS -> Pro TTS & nhiều key nếu có)
+    // 1) Ưu tiên 1: Giọng AI Miền Nam Gemini -> tự động lưu vĩnh viễn vào Vercel Blob cho mọi người dùng sau!
     if (mode === 'studio' && apiKeys.length > 0) {
       try {
         const gem = await fetchGeminiTtsWithPool(apiKeys, text, voiceName, stylePrompt);
+        if (blobToken && gem && gem.data) {
+          const srMatch = String(gem.mimeType || '').match(/rate=(\d+)/);
+          const sr = srMatch ? parseInt(srMatch[1], 10) : 24000;
+          const wavBuf = /wav|mpeg|mp3/i.test(gem.mimeType || '')
+            ? Buffer.from(gem.data, 'base64')
+            : pcmBase64ToWavBufferServer(gem.data, sr);
+          const savedUrl = await saveToVercelBlobCache(blobToken, cacheHash, wavBuf);
+          if (savedUrl) {
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+            return res.status(200).json({
+              url: savedUrl,
+              mimeType: 'audio/wav',
+              engine: 'gemini-tts',
+              model: gem.model,
+              cached: false,
+              savedToBlob: true
+            });
+          }
+        }
         res.setHeader('Cache-Control', 'public, max-age=86400');
         return res.status(200).json(gem);
       } catch (e) {

@@ -40316,9 +40316,9 @@ const PROBLEMS = [
           edgeRate: '+8%',
           edgePitch: '+2Hz',
           fptVoice: 'giahuy',
-          label: '🎬 MC Video Toán Thực Tế (Nam • Lưu loát, cuốn hút như video)',
-          shortStyle: 'Nói bằng giọng nam Việt Nam lưu loát, năng lượng, gãy gọn và cực kỳ cuốn hút như MC video giải toán thực tế:',
-          stylePrompt: 'Đọc hoàn toàn bằng Tiếng Việt 100% theo phong cách MC video giải toán thực tế chuyên nghiệp (nhịp nói lưu loát, gãy gọn, tự tin, giàu năng lượng, nhấn nhá rõ ràng vào số liệu, công thức và kết luận, ngắt nghỉ tự nhiên không rề rà, tuyệt đối không đều đều như máy):',
+          label: '🎬 MC Video Miền Nam (Nam Sài Gòn • Sôi động, cuốn hút)',
+          shortStyle: 'Nói hoàn toàn bằng giọng nam Miền Nam (Sài Gòn) trẻ trung, lưu loát, sôi động, giàu năng lượng và cực kỳ cuốn hút như MC video giải toán thực tế:',
+          stylePrompt: 'Đọc hoàn toàn bằng Tiếng Việt 100% giọng nam Miền Nam (Sài Gòn) trẻ trung, sôi động, tự tin, giàu năng lượng như MC video giải toán thực tế chuyên nghiệp, nhấn nhá cuốn hút vào số liệu, công thức và kết luận, ngắt nghỉ tự nhiên:',
           fallbackRate: 1.07,
           preservesPitch: true,
           pauseMs: 85,
@@ -40331,9 +40331,9 @@ const PROBLEMS = [
           edgeRate: '+6%',
           edgePitch: '+2Hz',
           fptVoice: 'lannhi',
-          label: '✨ Cô Giáo Video Trực Quan (Nữ • Mượt mà, truyền cảm, rõ chữ)',
-          shortStyle: 'Nói bằng giọng nữ Việt Nam trong trẻo, lưu loát, truyền cảm và sinh động như cô giáo giảng bài qua video:',
-          stylePrompt: 'Đọc hoàn toàn bằng Tiếng Việt 100% bằng giọng nữ trong trẻo, lưu loát, mượt mà và truyền cảm như cô giáo giảng bài toán trực quan trên video, phát âm số liệu và ký hiệu cực kỳ rõ chữ, nhịp điệu tự nhiên lôi cuốn:',
+          label: '✨ Cô Giáo Miền Nam (Nữ Sài Gòn • Ngọt ngào, truyền cảm)',
+          shortStyle: 'Nói hoàn toàn bằng giọng nữ Miền Nam (Sài Gòn) trong trẻo, ngọt ngào, sôi nổi và truyền cảm như cô giáo giảng bài qua video:',
+          stylePrompt: 'Đọc hoàn toàn bằng Tiếng Việt 100% giọng nữ Miền Nam (Sài Gòn) trong trẻo, ngọt ngào, mượt mà và truyền cảm như cô giáo trẻ giảng bài toán trực quan trên video, phát âm số liệu rõ chữ, nhịp điệu tự nhiên lôi cuốn:',
           fallbackRate: 1.05,
           preservesPitch: true,
           pauseMs: 95,
@@ -41347,11 +41347,11 @@ const PROBLEMS = [
 
         const shortStyle = ((preset.shortStyle || preset.stylePrompt || 'Đọc tiếng Việt Miền Nam tự nhiên, ấm áp, rõ ràng:') + ' Ngắt nghỉ đúng ngữ cảnh sư phạm như giáo viên thực thụ: dừng nhẹ sau tiêu đề bước giải và câu hỏi, đọc liền mạch trọn cụm công thức và nhấn ấm vào kết quả.').slice(0, 280);
         const job = (async () => {
-          // Kiểm tra bộ nhớ đệm bền vững của trình duyệt (CacheStorage) để đọc lại tốn 0 lượt API!
-          const persistUrl = 'https://ttk-voice-cache.local/' + encodeURIComponent(cacheKey.slice(0, 220)) + '_' + cacheKey.length;
+          // Kiểm tra bộ nhớ đệm bền vững của trình duyệt (CacheStorage v2) để đọc lại tốn 0ms & 0 lượt API!
+          const persistUrl = 'https://ttk-voice-cache.local/v2/' + encodeURIComponent(cacheKey.slice(0, 220)) + '_' + cacheKey.length;
           if (typeof caches !== 'undefined') {
             try {
-              const c = await caches.open('ttk-ai-voice-v1');
+              const c = await caches.open('ttk-ai-voice-v2');
               const hit = await c.match(persistUrl);
               if (hit) {
                 const ab = await hit.arrayBuffer();
@@ -41367,11 +41367,11 @@ const PROBLEMS = [
             } catch (_) {}
           }
 
-          let b64 = null, mime = '', engine = '', quotaFallback = false;
+          let b64 = null, directAudioUrl = null, mime = '', engine = '', quotaFallback = false;
           for (const ep of endpoints) {
             const ctrl = new AbortController();
             const isRemoteEp = ep.startsWith('http');
-            const timer = setTimeout(() => ctrl.abort(), isRemoteEp ? 5000 : 14500);
+            const timer = setTimeout(() => ctrl.abort(), isRemoteEp ? 6000 : 15500);
             try {
               const res = await fetch(ep, {
                 method: 'POST',
@@ -41398,8 +41398,9 @@ const PROBLEMS = [
                 throw new Error(`HTTP_${res.status}:${errTxt.slice(0, 80)}`);
               }
               const data = await res.json();
-              b64 = data?.data;
-              mime = data?.mimeType || 'audio/mpeg';
+              directAudioUrl = data?.url || null;
+              b64 = data?.data || null;
+              mime = data?.mimeType || (directAudioUrl ? 'audio/wav' : 'audio/mpeg');
               engine = data?.engine || 'server-ai';
               quotaFallback = Boolean(data?.quotaFallback);
               activeTtsEndpoint = ep;
@@ -41413,7 +41414,7 @@ const PROBLEMS = [
             }
           }
 
-          if (!b64 && apiKey) {
+          if (!b64 && !directAudioUrl && apiKey) {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
             const res = await fetch(url, {
               method: 'POST',
@@ -41434,10 +41435,15 @@ const PROBLEMS = [
             engine = 'gemini-tts';
           }
 
-          if (!b64) throw new Error('NO_AUDIO_DATA');
+          if (!b64 && !directAudioUrl) throw new Error('NO_AUDIO_DATA');
 
           let arrayBuffer, blobMime;
-          if (/mpeg|mp3|wav|ogg/i.test(mime)) {
+          if (directAudioUrl) {
+            const audioRes = await fetch(directAudioUrl);
+            if (!audioRes.ok) throw new Error('BLOB_AUDIO_FETCH_' + audioRes.status);
+            arrayBuffer = await audioRes.arrayBuffer();
+            blobMime = (audioRes.headers.get('Content-Type') || mime || 'audio/wav').split(';')[0];
+          } else if (/mpeg|mp3|wav|ogg/i.test(mime)) {
             arrayBuffer = b64ToArrayBuffer(b64);
             blobMime = mime.split(';')[0] || 'audio/mpeg';
           } else {
@@ -41450,9 +41456,9 @@ const PROBLEMS = [
           const blobUrl = URL.createObjectURL(new Blob([arrayBuffer], { type: blobMime }));
           const packet = { arrayBuffer, blobUrl, blobMime, engine, quotaFallback, wantMale: wantMaleTurn };
           rawBufferCache.set(cacheKey, packet);
-          // Lưu lâu dài vào CacheStorage nếu là giọng Gemini AI để lần sau mở lại web đọc ngay không tốn lượt API
+          // Lưu lâu dài vào CacheStorage v2 để lần sau mở lại web đọc ngay 0ms
           if ((engine === 'gemini-tts' || engine === 'edge-neural' || engine === 'google-vi') && typeof caches !== 'undefined') {
-            caches.open('ttk-ai-voice-v1').then(c => c.put(persistUrl, new Response(arrayBuffer.slice(0), {
+            caches.open('ttk-ai-voice-v2').then(c => c.put(persistUrl, new Response(arrayBuffer.slice(0), {
               headers: { 'Content-Type': blobMime, 'X-TTS-Engine': engine }
             }))).catch(() => {});
           }
@@ -41467,10 +41473,14 @@ const PROBLEMS = [
         }
       }
 
-      function prefetchGemini() {
-        // Tắt tự động gọi ngầm để tiết kiệm tối đa hạn mức miễn phí Gemini API (10 lượt/ngày/model).
-        // Chỉ gọi API đúng lúc giáo viên bấm nghe và lưu bền vững vào CacheStorage.
-        return;
+      function prefetchGemini(rawText) {
+        // Nhờ đã có Vercel Blob Global CDN Cache trên server, tải ngầm câu chào mừng / bước kế tiếp sẽ hit cache ~80ms
+        // giúp bấm phát là nghe ngay lập tức mà KHÔNG tốn thêm lượt API!
+        if (!enabled || !rawText) return;
+        const preset = SOUTHERN_VOICES[selectedVoiceId] || SOUTHERN_VOICES.video_mc_nam;
+        const spoken = toSpokenVi(rawText);
+        const firstChunk = splitFastSentences(spoken)[0];
+        if (firstChunk) fetchServerAudioPacket(firstChunk, preset, 'studio').catch(() => {});
       }
 
       function splitFastSentences(text) {
