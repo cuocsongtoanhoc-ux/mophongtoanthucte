@@ -1589,6 +1589,127 @@
         setTimeout(() => tone(3300, 0.22, 'triangle', 0.07, 3100), 45);
       }
 
+      let welcomePianoAudio = null;
+      let welcomePianoUrl = null;
+
+      function buildGrandPianoWavUrl() {
+        if (welcomePianoUrl) return welcomePianoUrl;
+        const sr = 22050;
+        const totalSec = 5.0;
+        const numSamples = Math.floor(sr * totalSec);
+        const mix = new Float32Array(numSamples);
+
+        // Warm uplifting Grand Piano intro (Cmaj9 -> Am7 -> Fmaj7 -> G6 -> Cmaj9)
+        const notes = [
+          // Bar 1: Cmaj9 bright & inviting opening (0.00s - 1.35s)
+          { f: 130.81, t: 0.00, d: 2.2, v: 0.85 }, // C3 bass
+          { f: 196.00, t: 0.11, d: 1.9, v: 0.72 }, // G3
+          { f: 261.63, t: 0.22, d: 1.8, v: 0.82 }, // C4
+          { f: 329.63, t: 0.34, d: 1.7, v: 0.86 }, // E4
+          { f: 392.00, t: 0.48, d: 1.6, v: 0.88 }, // G4
+          { f: 493.88, t: 0.64, d: 1.6, v: 0.88 }, // B4
+          { f: 587.33, t: 0.82, d: 1.8, v: 0.96 }, // D5 (hero sparkle)
+          { f: 523.25, t: 1.06, d: 1.6, v: 0.84 }, // C5
+          // Bar 2: Am7 lyrical bridge (1.32s - 2.45s, gently softening for AI voice)
+          { f: 110.00, t: 1.32, d: 2.0, v: 0.52 }, // A2 bass
+          { f: 220.00, t: 1.44, d: 1.7, v: 0.46 }, // A3
+          { f: 329.63, t: 1.56, d: 1.6, v: 0.48 }, // E4
+          { f: 523.25, t: 1.70, d: 1.5, v: 0.50 }, // C5
+          { f: 493.88, t: 1.92, d: 1.4, v: 0.44 }, // B4
+          { f: 392.00, t: 2.14, d: 1.4, v: 0.42 }, // G4
+          // Bar 3: Fmaj7 -> G6 -> Cmaj9 warm sustain under AI greeting
+          { f: 174.61, t: 2.44, d: 1.8, v: 0.38 }, // F3
+          { f: 261.63, t: 2.58, d: 1.6, v: 0.34 }, // C4
+          { f: 440.00, t: 2.74, d: 1.5, v: 0.38 }, // A4
+          { f: 392.00, t: 3.00, d: 1.4, v: 0.34 }, // G4
+          // Final Cmaj9 resolution chord
+          { f: 130.81, t: 3.28, d: 1.7, v: 0.36 }, // C3
+          { f: 261.63, t: 3.32, d: 1.65, v: 0.32 }, // C4
+          { f: 329.63, t: 3.36, d: 1.6, v: 0.32 }, // E4
+          { f: 392.00, t: 3.40, d: 1.55, v: 0.32 }, // G4
+          { f: 523.25, t: 3.46, d: 1.5, v: 0.34 }, // C5
+          { f: 587.33, t: 3.52, d: 1.45, v: 0.30 } // D5
+        ];
+
+        const twoPi = Math.PI * 2;
+        for (let ni = 0; ni < notes.length; ni++) {
+          const n = notes[ni];
+          const startIdx = Math.floor(n.t * sr);
+          const lenIdx = Math.min(numSamples - startIdx, Math.floor(n.d * sr));
+          if (lenIdx <= 0) continue;
+          const w1 = twoPi * n.f;
+          const w2 = twoPi * n.f * 2.0012; // authentic acoustic piano string stiffness
+          const w3 = twoPi * n.f * 3.0035;
+          const w4 = twoPi * n.f * 4.0070;
+          const w5 = twoPi * n.f * 5.0120;
+          const k1 = 1.65 / n.d;
+          const k2 = 2.95 / n.d;
+          const k3 = 4.40 / n.d;
+          const k4 = 6.20 / n.d;
+          const k5 = 8.60 / n.d;
+
+          for (let i = 0; i < lenIdx; i++) {
+            const dt = i / sr;
+            const attack = dt < 0.014 ? (1 - Math.exp(-dt / 0.0035)) : 1.0;
+            const s =
+              1.00 * Math.exp(-k1 * dt) * Math.sin(w1 * dt) +
+              0.48 * Math.exp(-k2 * dt) * Math.sin(w2 * dt) +
+              0.22 * Math.exp(-k3 * dt) * Math.sin(w3 * dt) +
+              0.10 * Math.exp(-k4 * dt) * Math.sin(w4 * dt) +
+              0.04 * Math.exp(-k5 * dt) * Math.sin(w5 * dt);
+            mix[startIdx + i] += s * attack * n.v;
+          }
+        }
+
+        // Concert-hall sustain pedal reflections (3-tap warm reverb)
+        const d1 = Math.floor(0.059 * sr);
+        const d2 = Math.floor(0.097 * sr);
+        const d3 = Math.floor(0.151 * sr);
+        for (let i = d3; i < numSamples; i++) {
+          mix[i] += mix[i - d1] * 0.21 + mix[i - d2] * 0.14 + mix[i - d3] * 0.09;
+        }
+
+        // Smooth fade-out on final 0.35s and normalize clearly to -1.5 dB peak
+        const fadeLen = Math.floor(0.35 * sr);
+        let peak = 0.001;
+        for (let i = 0; i < numSamples; i++) {
+          if (i >= numSamples - fadeLen) {
+            mix[i] *= (numSamples - i) / fadeLen;
+          }
+          const a = Math.abs(mix[i]);
+          if (a > peak) peak = a;
+        }
+        const norm = 0.84 / peak;
+
+        // Encode 16-bit mono PCM WAV
+        const dataBytes = numSamples * 2;
+        const buf = new ArrayBuffer(44 + dataBytes);
+        const view = new DataView(buf);
+        const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + dataBytes, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sr, true);
+        view.setUint32(28, sr * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, dataBytes, true);
+        let off = 44;
+        for (let i = 0; i < numSamples; i++) {
+          const clamped = Math.max(-1, Math.min(1, mix[i] * norm));
+          view.setInt16(off, clamped < 0 ? clamped * 0x8000 : clamped * 0x7FFF, true);
+          off += 2;
+        }
+        const blob = new Blob([buf], { type: 'audio/wav' });
+        welcomePianoUrl = URL.createObjectURL(blob);
+        return welcomePianoUrl;
+      }
+
       return {
         unlock,
         isEnabled: () => enabled,
@@ -1685,100 +1806,28 @@
         cardFlip() { filteredNoise(0.08, 'highpass', 1600, 800, 1.5, 0.09); },
         taxiHonk() { tone(440, 0.14, 'sawtooth', 0.07); tone(554.37, 0.14, 'sawtooth', 0.06); setTimeout(() => { tone(440, 0.18, 'sawtooth', 0.07); tone(554.37, 0.18, 'sawtooth', 0.06); }, 180); },
         welcomeFanfare() {
-          // Warm acoustic Grand Piano intro (Cmaj9 -> Am7 -> Fmaj7 -> G9 -> Cmaj9)
-          const c = ensureCtx();
-          if (!c) return;
-          const base = c.currentTime + 0.03;
-
-          // Concert-hall sustain pedal warmth via gentle stereo-like delay feedback
-          const master = c.createGain();
-          master.gain.setValueAtTime(0.85, base);
-          master.connect(c.destination);
-
-          const delay = c.createDelay(0.5);
-          delay.delayTime.setValueAtTime(0.19, base);
-          const fb = c.createGain();
-          fb.gain.setValueAtTime(0.22, base);
-          const wet = c.createGain();
-          wet.gain.setValueAtTime(0.24, base);
-          const wetFlt = c.createBiquadFilter();
-          wetFlt.type = 'lowpass';
-          wetFlt.frequency.setValueAtTime(2200, base);
-          delay.connect(wetFlt);
-          wetFlt.connect(fb);
-          fb.connect(delay);
-          wetFlt.connect(wet);
-          wet.connect(master);
-
-          const playPianoNote = (freq, offsetSec, durSec, vel) => {
-            const t0 = base + offsetSec;
-            const voiceGain = c.createGain();
-            voiceGain.gain.setValueAtTime(0.0001, t0);
-            voiceGain.gain.linearRampToValueAtTime(vel, t0 + 0.012);
-            voiceGain.gain.exponentialRampToValueAtTime(vel * 0.42, t0 + Math.min(0.32, durSec * 0.35));
-            voiceGain.gain.exponentialRampToValueAtTime(0.0008, t0 + durSec);
-
-            // Piano string lowpass filter: bright on hammer strike, mellows smoothly
-            const flt = c.createBiquadFilter();
-            flt.type = 'lowpass';
-            flt.frequency.setValueAtTime(Math.min(5400, freq * 6.5), t0);
-            flt.frequency.exponentialRampToValueAtTime(Math.max(380, freq * 1.65), t0 + Math.min(0.75, durSec * 0.65));
-
-            // 3 partials: fundamental (triangle) + 2nd & 3rd harmonics (sine)
-            const partials = [
-              { mult: 1, type: 'triangle', amp: 1.0, decay: durSec },
-              { mult: 2, type: 'sine', amp: 0.42, decay: durSec * 0.72 },
-              { mult: 3, type: 'sine', amp: 0.14, decay: durSec * 0.45 }
-            ];
-            partials.forEach(p => {
-              const osc = c.createOscillator();
-              const pg = c.createGain();
-              osc.type = p.type;
-              osc.frequency.setValueAtTime(freq * p.mult, t0);
-              pg.gain.setValueAtTime(p.amp, t0);
-              pg.gain.exponentialRampToValueAtTime(0.001, t0 + p.decay);
-              osc.connect(pg);
-              pg.connect(flt);
-              osc.start(t0);
-              osc.stop(t0 + p.decay + 0.05);
-            });
-
-            flt.connect(voiceGain);
-            voiceGain.connect(master);
-            voiceGain.connect(delay);
-          };
-
-          // Expressive Grand Piano arpeggio (~3.6s, fading gently under the AI greeting)
-          const notes = [
-            // Bar 1: Cmaj9 warm rise
-            { f: 130.81, t: 0.00, d: 2.1, v: 0.11 }, // C3 bass
-            { f: 196.00, t: 0.12, d: 1.8, v: 0.09 }, // G3
-            { f: 261.63, t: 0.24, d: 1.7, v: 0.10 }, // C4
-            { f: 329.63, t: 0.36, d: 1.6, v: 0.11 }, // E4
-            { f: 392.00, t: 0.50, d: 1.5, v: 0.11 }, // G4
-            { f: 493.88, t: 0.65, d: 1.5, v: 0.11 }, // B4
-            { f: 587.33, t: 0.82, d: 1.6, v: 0.12 }, // D5
-            // Bar 2: Am7 singing melody
-            { f: 110.00, t: 1.15, d: 1.9, v: 0.09 }, // A2 bass
-            { f: 220.00, t: 1.26, d: 1.6, v: 0.08 }, // A3
-            { f: 329.63, t: 1.38, d: 1.5, v: 0.09 }, // E4
-            { f: 523.25, t: 1.52, d: 1.5, v: 0.11 }, // C5
-            { f: 493.88, t: 1.72, d: 1.3, v: 0.09 }, // B4
-            { f: 392.00, t: 1.92, d: 1.3, v: 0.09 }, // G4
-            // Bar 3: Fmaj7 -> G6 -> Cmaj9 gentle resolution (soft under voice)
-            { f: 174.61, t: 2.20, d: 1.7, v: 0.075 }, // F3
-            { f: 261.63, t: 2.34, d: 1.5, v: 0.07 },  // C4
-            { f: 440.00, t: 2.48, d: 1.5, v: 0.08 },  // A4
-            { f: 392.00, t: 2.72, d: 1.4, v: 0.075 }, // G4
-            // Final Cmaj9 shimmer chord
-            { f: 130.81, t: 3.00, d: 2.4, v: 0.07 },  // C3
-            { f: 261.63, t: 3.04, d: 2.3, v: 0.065 }, // C4
-            { f: 329.63, t: 3.08, d: 2.2, v: 0.065 }, // E4
-            { f: 392.00, t: 3.12, d: 2.2, v: 0.065 }, // G4
-            { f: 523.25, t: 3.18, d: 2.3, v: 0.07 },  // C5
-            { f: 587.33, t: 3.24, d: 2.3, v: 0.06 }   // D5
-          ];
-          notes.forEach(n => playPianoNote(n.f, n.t, n.d, n.v));
+          if (!enabled) return;
+          try {
+            const url = buildGrandPianoWavUrl();
+            if (!welcomePianoAudio) {
+              welcomePianoAudio = new Audio(url);
+              welcomePianoAudio.preload = 'auto';
+              welcomePianoAudio.playsInline = true;
+            }
+            welcomePianoAudio.pause();
+            welcomePianoAudio.currentTime = 0;
+            welcomePianoAudio.volume = 0.92;
+            const p = welcomePianoAudio.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } catch (_) {}
+        },
+        stopWelcomeFanfare() {
+          try {
+            if (welcomePianoAudio) {
+              welcomePianoAudio.pause();
+              welcomePianoAudio.currentTime = 0;
+            }
+          } catch (_) {}
         },
         waterPour,
         jetRumble,
@@ -62022,18 +62071,12 @@ const PROBLEMS = [
       if (state.welcomeMode && AIVoice.isEnabled()) {
         if (force) welcomeAudioPlayed = true;
         AIVoice.unlockAudio();
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
-        if (isIOS) {
-          // iOS bắt buộc gọi .play() đồng bộ trong cử chỉ chạm đầu tiên; nhạc Piano vẫn vang nhẹ làm nền!
-          AIVoice.speak(WELCOME_GREETING_TEXT, '', false, () => { welcomeAudioPlayed = true; });
-        } else {
-          // Trên máy tính/Android: để đoạn nhạc Piano dạo đầu vang ~0.85s thật mượt rồi giọng AI cất lời chào
-          welcomeSpeakTimer = setTimeout(() => {
-            if (state.welcomeMode && AIVoice.isEnabled()) {
-              AIVoice.speak(WELCOME_GREETING_TEXT, '', false, () => { welcomeAudioPlayed = true; });
-            }
-          }, 850);
-        }
+        // Để đoạn nhạc Grand Piano dạo mở đầu vang rõ ~1.3s rồi giọng AI cất lời chào mượt mà trên nền piano ngân nhẹ
+        welcomeSpeakTimer = setTimeout(() => {
+          if (state.welcomeMode && AIVoice.isEnabled()) {
+            AIVoice.speak(WELCOME_GREETING_TEXT, '', false, () => { welcomeAudioPlayed = true; });
+          }
+        }, 1300);
       }
     }
 
@@ -62121,6 +62164,8 @@ const PROBLEMS = [
 
     function enterSimulationMode() {
       state.welcomeMode = false;
+      if (welcomeSpeakTimer) { clearTimeout(welcomeSpeakTimer); welcomeSpeakTimer = null; }
+      if (typeof SoundFX !== 'undefined' && SoundFX.stopWelcomeFanfare) SoundFX.stopWelcomeFanfare();
       document.body.classList.add('sim-active');
       const hero = document.getElementById('welcomeHero');
       const stage = document.getElementById('stageCard');
